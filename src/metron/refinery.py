@@ -113,7 +113,7 @@ def _stage(asset: Asset, stage: Path, now: datetime, memory: str, threads: int) 
         db.execute(f"CREATE TEMP TABLE typed AS SELECT *, {typed} FROM (SELECT {text} FROM shaped)")
         cases = " ".join(f"WHEN {sql} THEN '{rule}'" for rule, sql in _rules(asset, now))
         db.execute(f"CREATE TEMP TABLE judged AS SELECT *, CASE {cases} END AS violated_rule FROM typed")
-        rows_in, bad = db.execute("SELECT count(*), count(violated_rule) FROM judged").fetchone()
+        rows_in, bad = db.execute("SELECT count(*), count(violated_rule) FROM judged").fetchall()[0]
         rules = dict(db.execute("SELECT violated_rule, count(*) FROM judged WHERE violated_rule IS NOT NULL "
                                 "GROUP BY 1 ORDER BY 1").fetchall())
         order = ", ".join(_quote(k) for k in asset.key)
@@ -127,7 +127,7 @@ def _stage(asset: Asset, stage: Path, now: datetime, memory: str, threads: int) 
         # The content of the table, not of the file: a Parquet file differs between library versions.
         line = " || '|' || ".join(f"coalesce('=' || CAST({_quote(n)} AS VARCHAR), '-')" for n in names)
         found = db.execute(f"SELECT count(*), sha256(coalesce(string_agg(sha256({line}), '' ORDER BY {order}), '')) "
-                           "FROM good").fetchone()
+                           "FROM good").fetchall()[0]
         shutil.rmtree(stage / "spill", ignore_errors=True)
         return {"rows_in": rows_in, "rows": found[0], "quarantined": bad, "rules": rules, "data_sha256": found[1]}
 
