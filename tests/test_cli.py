@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from metron.cli import find, main
 from test_refinery import ASSET, GOOD
+
+from metron.cli import find, main
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 
