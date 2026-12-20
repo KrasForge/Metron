@@ -4,6 +4,7 @@ noesis_path	path_here	note
 .github/workflows/dbt-duckdb.yml	imported/workflows/dbt-duckdb.yml	
 .github/workflows/mlops-ci.yml	imported/workflows/mlops-ci.yml	
 .github/workflows/semantic-layer-ci.yml	imported/workflows/semantic-layer-ci.yml	
+Makefile	imported/Makefile	the targets for Airflow, dbt and MLflow left Noesis; a copy of the whole file
 airflow/dags/example_pipeline.py	imported/airflow/dags/example_pipeline.py	
 airflow/dags/iceberg_maintenance.py	imported/airflow/dags/iceberg_maintenance.py	
 airflow/dags/news_pipeline.py	imported/airflow/dags/news_pipeline.py	
@@ -64,8 +65,6 @@ artifacts/_mlruns_ci/390175407796713606/c7f4266d1e6f4fa79a09786bdac419d2/tags/ml
 artifacts/_mlruns_ci/390175407796713606/c7f4266d1e6f4fa79a09786bdac419d2/tags/mlflow.user	imported/legacy-noesis/artifacts/_mlruns_ci/390175407796713606/c7f4266d1e6f4fa79a09786bdac419d2/tags/mlflow.user	
 artifacts/_mlruns_ci/390175407796713606/c7f4266d1e6f4fa79a09786bdac419d2/tags/pipeline	imported/legacy-noesis/artifacts/_mlruns_ci/390175407796713606/c7f4266d1e6f4fa79a09786bdac419d2/tags/pipeline	
 artifacts/_mlruns_ci/390175407796713606/meta.yaml	imported/legacy-noesis/artifacts/_mlruns_ci/390175407796713606/meta.yaml	
-configs/chunking.yaml	imported/configs/chunking.yaml	
-configs/indexer.yaml	imported/configs/indexer.yaml	
 connectors/README.md	imported/connectors/README.md	
 connectors/postgres-articles-connector.json	imported/connectors/postgres-articles-connector.json	
 connectors/postgres-articles.json	imported/connectors/postgres-articles.json	
@@ -73,12 +72,6 @@ data_quality/checks.py	imported/data_quality/checks.py
 data_quality/ci_integration.sh	imported/data_quality/ci_integration.sh	
 data_quality/expectations/articles.yml	imported/data_quality/expectations/articles.yml	
 data_quality/expectations/ask_requests.yml	imported/data_quality/expectations/ask_requests.yml	
-db/migrations/pg/0001_init_pgvector.sql	imported/db/migrations/pg/0001_init_pgvector.sql	
-db/migrations/pg/0002_schema_chunks.sql	imported/db/migrations/pg/0002_schema_chunks.sql	
-db/migrations/pg/0003_add_indexer_columns.sql	imported/db/migrations/pg/0003_add_indexer_columns.sql	
-db/migrations/pg/0004_fts.sql	imported/db/migrations/pg/0004_fts.sql	
-db/migrations/pg/0005_document_model.sql	imported/db/migrations/pg/0005_document_model.sql	
-db/seed/001_articles.sql	imported/db/seed/001_articles.sql	
 dbt/README.md	imported/dbt/README.md	
 dbt/dbt_project.yml	imported/dbt/dbt_project.yml	
 dbt/docker-compose.spark.yml	imported/dbt/docker-compose.spark.yml	
@@ -203,9 +196,6 @@ docker/mlflow/logs/.gitkeep	imported/compose/mlflow/logs/.gitkeep	same content
 docker/mlflow/mlruns/.gitignore	imported/compose/mlflow/mlruns/.gitignore	
 docker/mlflow/mlruns/.gitkeep	imported/compose/mlflow/mlruns/.gitkeep	same content
 docker/mlflow/start-mlflow.py	imported/compose/mlflow/start-mlflow.py	same content
-docker/vector/docker-compose.qdrant.yml	imported/compose/vector/docker-compose.qdrant.yml	same content
-docker/vector/docker-compose.rag.yml	imported/compose/vector/docker-compose.rag.yml	same content
-docker/vector/init/01-init-pgvector.sh	imported/compose/vector/init/01-init-pgvector.sh	same content
 docs/archive/demo/demo_ai_summarization.py	imported/demo/demo_ai_summarization.py	
 docs/archive/demo/demo_airflow_bootstrap.py	imported/demo/demo_airflow_bootstrap.py	same content
 docs/archive/demo/demo_airflow_marquez_env_config.py	imported/demo/demo_airflow_marquez_env_config.py	same content
@@ -248,11 +238,7 @@ docs/archive/demo/results/keyword_topic_demo_results.json	imported/demo/results/
 docs/archive/demo/results/sentiment_analysis_results.json	imported/demo/results/sentiment_analysis_results.json	
 examples/demo_model_registry.py	imported/examples/demo_model_registry.py	
 examples/train_sklearn_demo.py	imported/examples/train_sklearn_demo.py	
-jobs/__init__.py	imported/jobs/__init__.py	
 jobs/iceberg_contract_check.py	imported/jobs/iceberg_contract_check.py	
-jobs/rag/__init__.py	imported/jobs/rag/__init__.py	
-jobs/rag/cli_indexer.py	imported/jobs/rag/cli_indexer.py	
-jobs/rag/indexer.py	imported/jobs/rag/indexer.py	
 jobs/spark/batch_backfill_kafka.py	imported/jobs/spark/batch_backfill_kafka.py	
 jobs/spark/batch_write_raw.py	imported/jobs/spark/batch_write_raw.py	
 jobs/spark/batch_write_raw_with_lineage.py	imported/jobs/spark/batch_write_raw_with_lineage.py	
@@ -309,17 +295,11 @@ legacy/validation/evals/run_eval_enhanced.py	imported/legacy-noesis/legacy/valid
 legacy/validation/evals/run_eval_original.py	imported/legacy-noesis/legacy/validation/evals/run_eval_original.py	
 marquez/config/marquez.yml	imported/marquez/config/marquez.yml	
 marquez/init/01-init.sql	imported/marquez/init/01-init.sql	
-migrations/pg/0001_init_pgvector.sql	imported/db/migrations/pg/0001_init_pgvector.sql	same content
-migrations/pg/0002_schema_chunks.sql	imported/db/migrations/pg/0002_schema_chunks.sql	same content
-migrations/pg/0003_add_indexer_columns.sql	imported/db/migrations/pg/0003_add_indexer_columns.sql	same content
-migrations/pg/0004_fts.sql	imported/db/migrations/pg/0004_fts.sql	same content
-migrations/pg/0005_document_model.sql	imported/db/migrations/pg/0005_document_model.sql	same content
 notebooks/mlflow_autolog_demo.ipynb	imported/notebooks/mlflow_autolog_demo.ipynb	
 requirements-dbt.txt	imported/requirements-dbt.txt	
 scripts/Makefile	imported/scripts/Makefile	
 scripts/README.md	imported/scripts/README.md	
 scripts/airflow_bootstrap.sh	imported/scripts/airflow_bootstrap.sh	
-scripts/backfill_evidence_independence.py	imported/scripts/backfill_evidence_independence.py	
 scripts/ci-cd/ci_cd_package_check.py	imported/legacy-noesis/scripts/ci-cd/ci_cd_package_check.py	
 scripts/ci_cd_package_check.py	imported/legacy-noesis/scripts/ci_cd_package_check.py	
 scripts/cleanup.py	imported/legacy-noesis/scripts/cleanup.py	
@@ -412,7 +392,6 @@ spark/download_jars.sh	imported/spark/download_jars.sh
 spark/jobs/cdc_to_iceberg.py	imported/spark/jobs/cdc_to_iceberg.py	
 spark/requirements.txt	imported/spark/requirements.txt	
 spark/test_iceberg_setup.sh	imported/spark/test_iceberg_setup.sh	
-test_data/sample.jsonl	imported/test_data/sample.jsonl	
 tests/api/test_cache_and_ratelimit.py	imported/tests/api/test_cache_and_ratelimit.py	
 tests/dags/__init__.py	imported/tests/dags/__init__.py	
 tests/dags/conftest.py	imported/tests/dags/conftest.py	
@@ -453,3 +432,5 @@ validation/validate_multi_language.py	imported/validation/validate_multi_languag
 validation/validate_scrapers_k8s.py	imported/validation/validate_scrapers_k8s.py	
 validation/validate_sentiment_trend_analysis.py	imported/validation/validate_sentiment_trend_analysis.py	
 validation/verify_containerization.py	imported/validation/verify_containerization.py	
+tests/unit/test_mlflow_callbacks.py	imported/tests/unit/test_mlflow_callbacks.py	
+tests/unit/api/routes/test_quicksight_routes_coverage.py	imported/tests/unit/test_quicksight_routes_coverage.py	
