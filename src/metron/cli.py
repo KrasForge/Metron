@@ -77,7 +77,7 @@ def _doctor(options, assets, catalog, wrong) -> int:
     failed = len(wrong)
     for key in catalog.assets():
         try:
-            rows = duckdb.sql(f"SELECT count(*) FROM read_parquet('{catalog.path(key)}')").fetchone()[0]
+            rows = duckdb.execute(f"SELECT count(*) FROM read_parquet('{catalog.path(key)}')").fetchone()[0]
             if rows != catalog.snapshot(key)["rows"]:
                 raise CatalogError(f"{rows} rows, its receipt says {catalog.snapshot(key)['rows']}")
         except (CatalogError, duckdb.Error) as error:
