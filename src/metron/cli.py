@@ -1,0 +1,129 @@
+"""``metron``: build, list and inspect published tables."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+import duckdb
+
+from . import __version__
+from .catalog import Catalog, CatalogError
+from .contract import Asset, ContractError, load
+from .refinery import Refused, build
+
+
+def find(directories: list[Path]) -> tuple[dict[str, Asset], list[str]]:
+    """Every asset below ``directories``, and what is wrong with the ones that cannot be read."""
+    assets: dict[str, Asset] = {}
+    wrong = []
+    for directory in directories:
+        for path in sorted(directory.rglob("asset.toml")):
+            try:
+                asset = load(path.parent)
+                if asset.id in assets:
+                    raise ContractError(f"{path}: {asset.id} is defined twice")
+                assets[asset.id] = asset
+            except ContractError as error:
+                wrong.append(str(error))
+    return assets, wrong
+
+
+def main(arguments: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="metron", description=__doc__)
+    parser.add_argument("--version", action="version", version=__version__)
+    parser.add_argument("--assets", type=Path, action="append",
+                        help="a directory of assets (default: ./assets and $METRON_ASSETS)")
+    parser.add_argument("--root", type=Path, default=Path(os.environ.get("METRON_ROOT", "lakehouse")))
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("list", help="the assets and their current snapshots")
+    commands.add_parser("doctor", help="read every definition and every published table")
+    one = commands.add_parser("build", help="run assets through the gate")
+    one.add_argument("ids", nargs="*", help="asset ids (default: all)")
+    one.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2GB"))
+    one.add_argument("--threads", type=int, default=int(os.environ.get("METRON_THREADS", "3")))
+    path = commands.add_parser("path", help="the Parquet file of a table, now or at a time")
+    path.add_argument("id")
+    path.add_argument("--as-of", help="UTC time, for example 2026-12-20T12:00:00")
+    bad = commands.add_parser("quarantine", help="the rows the last run set aside, by the rule they broke")
+    bad.add_argument("id")
+    options = parser.parse_args(arguments)
+    extra = [Path(p) for p in os.environ.get("METRON_ASSETS", "").split(os.pathsep) if p]
+    assets, wrong = find(options.assets or [Path("assets"), *extra])
+    catalog = Catalog(options.root)
+    for problem in wrong:
+        print("unreadable asset:", problem, file=sys.stderr)
+    try:
+        return {"list": _list, "doctor": _doctor, "build": _build, "path": _path, "quarantine": _quarantine}[
+            options.command](options, assets, catalog, wrong)
+    except (CatalogError, ContractError) as error:
+        print(error, file=sys.stderr)
+        return 2
+
+
+def _list(options, assets, catalog, wrong) -> int:
+    for key in sorted(set(assets) | set(catalog.assets())):
+        manifest = catalog.manifest(key)
+        last = manifest["history"][-1] if manifest else None
+        print(f"{key:34} {last['rows'] if last else '-':>10}  {last['recorded_at'] if last else 'not built':20} "
+              f"{assets[key].title if key in assets else '(no definition here)'}")
+    return 0
+
+
+def _doctor(options, assets, catalog, wrong) -> int:
+    failed = len(wrong)
+    for key in catalog.assets():
+        try:
+            rows = duckdb.sql(f"SELECT count(*) FROM read_parquet('{catalog.path(key)}')").fetchone()[0]
+            if rows != catalog.snapshot(key)["rows"]:
+                raise CatalogError(f"{rows} rows, its receipt says {catalog.snapshot(key)['rows']}")
+        except (CatalogError, duckdb.Error) as error:
+            failed += 1
+            print(f"{key}: {error}", file=sys.stderr)
+    print(f"{len(assets)} assets, {len(catalog.assets())} published, {failed} problems")
+    return 1 if failed else 0
+
+
+def _build(options, assets, catalog, wrong) -> int:
+    if unknown := [key for key in options.ids if key not in assets]:
+        raise ContractError("unknown assets: " + ", ".join(unknown))
+    failed = 0
+    for key in options.ids or sorted(assets):
+        try:
+            receipt = build(assets[key], catalog, memory=options.memory, threads=options.threads)
+            print(f"{key}: {receipt['status']}, {receipt['rows']} rows, {receipt['quarantined']} set aside")
+        except (Refused, ContractError, CatalogError, duckdb.Error, OSError) as error:
+            failed += 1
+            print(error if isinstance(error, Refused) else f"{key} failed: {error}", file=sys.stderr)
+    return 1 if failed else 0
+
+
+def _path(options, assets, catalog, wrong) -> int:
+    print(catalog.path(options.id, options.as_of).resolve())
+    return 0
+
+
+def _quarantine(options, assets, catalog, wrong) -> int:
+    home = catalog.directory(options.id)
+    refused = home / "last_refusal.json"
+    manifest = catalog.manifest(options.id)
+    current = home / "snapshots" / manifest["current"] / "receipt.json" if manifest else None
+    receipt = json.loads((refused if refused.is_file() and (
+        current is None or refused.stat().st_mtime > current.stat().st_mtime) else current).read_text()) \
+        if refused.is_file() or current else None
+    if receipt is None:
+        raise CatalogError(f"{options.id} was never built")
+    print(f"{receipt['status']} {receipt['recorded_at']}: {receipt['rows_in']} rows in, {receipt['rows']} good, "
+          f"{receipt['quarantined']} set aside")
+    for rule, count in receipt["rules"].items():
+        print(f"  {count:>8}  {rule}")
+    for problem in receipt["problems"]:
+        print("  problem:", problem)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

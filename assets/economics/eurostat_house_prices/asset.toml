@@ -1,0 +1,38 @@
+id = "eurostat_house_prices"
+title = "House price index, quarterly, 2015 = 100 (Eurostat prc_hpi_q)"
+version = 1
+key = ["country", "quarter"]
+
+[source]
+url = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/prc_hpi_q/Q.TOTAL.I15_Q.?format=SDMX-CSV&startPeriod=2005-Q1"
+format = "csv"
+
+[[columns]]
+name = "country"
+type = "text"
+required = true
+
+[[columns]]
+name = "quarter"
+type = "date"
+required = true
+
+[[columns]]
+name = "price_index"
+type = "number"
+unit = "2015 = 100"
+
+[[columns]]
+name = "flag"
+type = "text"
+
+[checks]
+event_time = "quarter"
+min_rows = 2000
+max_quarantine_ratio = 0.001
+max_shrink_ratio = 0.1
+
+[meta]
+publisher = "Eurostat"
+licence = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+dataset = "https://ec.europa.eu/eurostat/databrowser/view/prc_hpi_q/default/table"

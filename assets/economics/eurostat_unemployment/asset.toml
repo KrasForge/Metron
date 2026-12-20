@@ -1,0 +1,38 @@
+id = "eurostat_unemployment"
+title = "Unemployment rate, monthly, seasonally adjusted (Eurostat une_rt_m)"
+version = 1
+key = ["country", "month"]
+
+[source]
+url = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/une_rt_m/M.SA.TOTAL.PC_ACT.T.?format=SDMX-CSV&startPeriod=2015-01"
+format = "csv"
+
+[[columns]]
+name = "country"
+type = "text"
+required = true
+
+[[columns]]
+name = "month"
+type = "date"
+required = true
+
+[[columns]]
+name = "rate"
+type = "number"
+unit = "percent of the labour force"
+
+[[columns]]
+name = "flag"
+type = "text"
+
+[checks]
+event_time = "month"
+min_rows = 2000
+max_quarantine_ratio = 0.001
+max_shrink_ratio = 0.1
+
+[meta]
+publisher = "Eurostat"
+licence = "Eurostat reuse policy: free reuse with acknowledgement of the source"
+dataset = "https://ec.europa.eu/eurostat/databrowser/view/une_rt_m/default/table"

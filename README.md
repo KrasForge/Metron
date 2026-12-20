@@ -1,0 +1,48 @@
+# Metron
+
+A small data refinery. It fetches a public table, checks every row against a written contract, and publishes the
+result as a Parquet snapshot. Bad data is refused and kept for inspection; what was published before stays readable.
+
+Metron is separate from [Noesis](https://github.com/KrasForge/Noesis), which holds documents and evidence.
+
+## Use
+
+```bash
+pip install -e '.[dev]'
+metron build                              # every asset, or: metron build eurostat_unemployment
+metron list
+metron path eurostat_unemployment         # the current Parquet file
+metron path eurostat_unemployment --as-of 2026-12-20T18:00:00
+metron quarantine eurostat_unemployment   # what was set aside, and why
+metron doctor
+```
+
+Read a table with anything that reads Parquet:
+
+```sql
+SELECT * FROM read_parquet('lakehouse/eurostat_unemployment/snapshots/<id>/data.parquet');
+```
+
+## Tables
+
+| Asset | Source | Rows (2026-12-20) |
+|---|---|---|
+| `eurostat_unemployment` | Eurostat `une_rt_m`, monthly | 5,249 |
+| `eurostat_house_prices` | Eurostat `prc_hpi_q`, quarterly | 3,107 |
+
+## Add a table
+
+Make a directory below `assets/` with two files: `asset.toml` (source, columns, key, checks) and, if the source
+needs reshaping, `transform.sql`, a query over `raw`. `metron build <id>` does the rest.
+
+## What a run guarantees
+
+- **No row vanishes.** Rows in = rows published + rows in quarantine, each with the rule it broke.
+- **All or nothing.** A run that fails its checks changes nothing. Readers never see a half-written table.
+- **History stays.** Snapshots never change, so a table can be read as it was at any earlier time.
+- **Breaking changes need a new version.** A dropped column, a narrower type or another unit is refused otherwise.
+
+## `imported/`
+
+Data pipeline code moved from Noesis (Airflow, dbt, Spark, lineage, CDC, data quality), kept for reuse. It is not
+part of the `metron` package and is not tested here. `imported/PROVENANCE.tsv` says where each file came from.
