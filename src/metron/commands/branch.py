@@ -6,6 +6,7 @@ import argparse
 from typing import Any
 
 from ..catalog import Catalog
+from ..refinery import promote
 
 
 def add(sub: Any) -> dict[str, Any]:
@@ -28,7 +29,7 @@ def branch(options: argparse.Namespace, assets: Any, catalog: Catalog, wrong: li
     elif options.what == "create":
         catalog.create(options.name)
     elif options.what == "promote":
-        for asset, snapshot in catalog.promote(options.name).items():
+        for asset, snapshot in promote(catalog, options.name).items():
             print(f"{asset}: {snapshot} is current")
     else:
         catalog.drop(options.name)

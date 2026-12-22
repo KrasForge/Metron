@@ -9,6 +9,7 @@ import os
 import pkgutil
 import sys
 from pathlib import Path
+from typing import Any
 
 import duckdb
 
@@ -17,7 +18,7 @@ from .catalog import Catalog, CatalogError
 from .contract import Asset, ContractError, load
 from .delivery import Delivery
 from .orchestrator import Orchestrator, alive
-from .refinery import Refused, build
+from .refinery import QUARANTINE, RUN_ID, Refused, build
 
 
 def find(directories: list[Path]) -> tuple[dict[str, Asset], list[str]]:
@@ -65,7 +66,8 @@ def main(arguments: list[str] | None = None) -> int:
     path.add_argument("id")
     path.add_argument("--as-of", help="UTC time, for example 2026-12-20T12:00:00")
     bad = sub.add_parser("quarantine", help="the rows the last run set aside, by the rule they broke")
-    bad.add_argument("id")
+    bad.add_argument("id", help="asset id, or: inspect")
+    bad.add_argument("run_id", nargs="?", help="after inspect: the run whose rows to show")
     options = parser.parse_args(arguments)
     extra = [Path(p) for p in os.environ.get("METRON_ASSETS", "").split(os.pathsep) if p]
     assets, wrong = find(options.assets or [Path("assets"), *extra])
@@ -130,6 +132,8 @@ def _path(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalo
 
 
 def _quarantine(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalog, wrong: list[str]) -> int:
+    if options.run_id:
+        return _inspect(options, catalog)
     home = catalog.directory(options.id)
     refused = home / "last_refusal.json"
     manifest = catalog.manifest(options.id)
@@ -139,12 +143,40 @@ def _quarantine(options: argparse.Namespace, assets: dict[str, Asset], catalog: 
     if latest is None:
         raise CatalogError(f"{options.id} was never built")
     receipt = json.loads(latest.read_text())
+    _summary(receipt)
+    if receipt.get("quarantine"):
+        print(f"the rows: metron quarantine inspect {receipt['run_id']}")
+    return 0
+
+
+def _summary(receipt: dict[str, Any]) -> None:
     print(f"{receipt['status']} {receipt['recorded_at']}: {receipt['rows_in']} rows in, {receipt['rows']} good, "
           f"{receipt['quarantined']} set aside")
     for rule, count in receipt["rules"].items():
         print(f"  {count:>8}  {rule}")
     for problem in receipt["problems"]:
         print("  problem:", problem)
+
+
+def _inspect(options: argparse.Namespace, catalog: Catalog, limit: int = 20) -> int:
+    """The first rows a run set aside. Secrets and personal data were taken out when they were written."""
+    if options.id != "inspect" or not RUN_ID.fullmatch(options.run_id):
+        raise CatalogError("usage: metron quarantine <asset id>, or: metron quarantine inspect <run id>")
+    found = list((catalog.root / QUARANTINE).glob(f"*/{options.run_id}.json"))
+    if not found:
+        raise CatalogError(f"no run {options.run_id} set rows aside or was refused")
+    receipt = json.loads(found[0].read_text())
+    print(receipt["asset"], end=" ")
+    _summary(receipt)
+    if receipt["quarantine"]:
+        rows = duckdb.execute("SELECT * FROM read_parquet(?) LIMIT ?",
+                              [str(found[0].with_suffix(".parquet")), limit])
+        names = [column[0] for column in rows.description or []]
+        for rule, where, *values in rows.fetchall():
+            shown = {n: v for n, v in zip(names[2:], values, strict=True) if v is not None}
+            print(f"  {where}: {rule}  {json.dumps(shown, ensure_ascii=False)}")
+        if receipt["quarantined"] > limit:
+            print(f"  and {receipt['quarantined'] - limit} more in {found[0].with_suffix('.parquet')}")
     return 0
 
 
