@@ -15,5 +15,5 @@ type = "number"                        # leave out type or unit if the program d
 unit = "percent of the labour force"
 ```
 
-There is no file yet, because no program reads a table of Metron yet. On 2026-12-22 the statistics server of
-Noesis reads its own warehouse (`dataset_series`, `dataset_observations`). Chora does not exist yet.
+`noesis.toml` is what Noesis reads when `NOESIS_METRON_ROOT` names a lakehouse; without it, it reads nothing here.
+Chora does not exist yet, so nobody has said which columns of `vienna_josefstadt_buildings` it needs.
