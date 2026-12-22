@@ -5,16 +5,20 @@ every_minutes`` in its ``asset.toml`` (default: the loop's own interval), or ear
 be fresher ([freshness] max_lag_minutes). A table that reads others is built when their rows changed, and only the
 partitions that read them. A new definition is built at once. Attempts are remembered on disk, so a restart does not
 fetch everything again. A refused or failed table does not hold up the others; it is tried again when it is next due.
+Backfills are worked on between two rounds, one wave at a time.
 """
 
 from __future__ import annotations
 
 import fcntl
+import json
 import signal
 import sys
 import threading
 import time
-from collections.abc import Callable
+import uuid
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -27,20 +31,26 @@ from ..compiler.graph import order
 from ..contract import Asset, ContractError
 from ..delivery import Delivery
 from ..refinery import Refused, build
-from . import planner
-from .ledger import QUARANTINED, VERIFIED, Ledger
+from . import planner, wave
+from .ledger import DONE, FAILED, QUARANTINED, VERIFIED, Ledger
+from .remote import Praxis
 
 ERRORS = (ContractError, CatalogError, duckdb.Error, OSError)
+
+
+class Busy(CatalogError):
+    """Another process has the lock."""
 
 
 class Orchestrator:
     def __init__(self, catalog: Catalog, find: Callable[[], dict[str, Asset]], delivery: Delivery, *,
                  every_minutes: float = 60, memory: str = "2GB", threads: int = 3,
-                 clock: Callable[[], float] = time.time) -> None:
+                 clock: Callable[[], float] = time.time, praxis: Praxis | None = None) -> None:
         self.catalog, self.find, self.delivery = catalog, find, delivery
         self.every_minutes, self.memory, self.threads, self.clock = every_minutes, memory, threads, clock
         catalog.root.mkdir(parents=True, exist_ok=True)
         self.ledger = Ledger(catalog.root)
+        self.praxis = praxis or Praxis.from_environment(catalog, self.ledger)
 
     def tick(self) -> dict[str, str]:
         """Build what is due, then deliver what is pending. Returns what happened to each asset."""
@@ -49,9 +59,8 @@ class Orchestrator:
         happened |= {key: f"failed: {problem}" for key, problem in wrong.items()}
         demands = planner.demands(assets)
         for key in order(assets):
-            due, partitions = self._due(assets[key], demands.get(key))
-            if due:
-                happened[key] = self._build(assets[key], partitions, demands.get(key))
+            if what := self._asset(assets, key, demands.get(key)):
+                happened[key] = what
         for key in self.catalog.assets():
             try:
                 if done := self.delivery.deliver(key):
@@ -59,6 +68,16 @@ class Orchestrator:
             except Exception as error:  # noqa: BLE001 - whatever the network says, the next tick tries again
                 happened[key] = "; ".join(filter(None, [happened.get(key), f"not delivered: {error}"]))
         return happened
+
+    def _asset(self, assets: dict[str, Asset], key: str, demand: float | None) -> str | None:
+        """Build one asset if there is a reason to."""
+        asset, left = assets[key], self.ledger.unfinished(key)
+        if left:  # a process died in the middle; the same name again, so nothing is submitted twice
+            return self._build(assets, asset, left[1], demand, left[0])
+        due, partitions = self._due(asset, demand)
+        if not due:
+            return None
+        return self._build(assets, asset, partitions or [], demand, f"metron:tick:{key}:{uuid.uuid4().hex}")
 
     def _due(self, asset: Asset, demand: float | None) -> tuple[bool, list[str] | None]:
         """Whether to build it now, and which partitions; None: the run finds out by itself."""
@@ -74,51 +93,98 @@ class Orchestrator:
         if last is None or last["attempted_code"] != cells.code(asset):
             return True, None
         pause = planner.interval(asset, demand, self.every_minutes)
-        return pause is not None and self.clock() - last["attempted_at"] >= pause, None
+        return not last["attempted_at"] or pause is not None and self.clock() - last["attempted_at"] >= pause, None
 
-    def _build(self, asset: Asset, partitions: list[str] | None, demand: float | None) -> str:
+    def _build(self, assets: dict[str, Asset], asset: Asset, partitions: list[str], demand: float | None,
+               key: str) -> str:
         now = datetime.now(UTC).replace(tzinfo=None)
         self.ledger.attempted(asset.id, self.clock(), cells.code(asset), demand)
-        wave = f"metron:tick:{asset.id}"
-        self.ledger.begin(wave, {asset.id: partitions or planner.partitions(asset, now)})
+        self.ledger.begin(key, {asset.id: partitions})
         try:
-            receipt = build(asset, self.catalog, partitions=partitions, memory=self.memory, threads=self.threads)
+            if self.praxis:
+                receipt = self._remote(assets, key, key, {asset.id: partitions})[asset.id]
+            else:
+                receipt = build(asset, self.catalog, partitions=partitions if asset.partitions and partitions else None,
+                                memory=self.memory, threads=self.threads)
             settled(self.ledger, asset.id, receipt)
             self.ledger.checked(asset.id, self.clock())
-            return f"{receipt['status']}, {receipt['rows']} rows, {receipt['quarantined']} set aside"
-        except Refused as refused:
-            settled(self.ledger, asset.id, refused.receipt)
-            return str(refused)
-        except ERRORS as error:
-            if asset.inputs:  # nobody has to be asked, so it fails again until something changes, or is due again
-                found = planner.state(asset, self.catalog, self.ledger, now)
-                failed: dict[str, dict[str, Any]] = {k: {"code_sha256": found[k].code_sha256, "upstream_sha256":
-                                                         found[k].upstream_sha256} for k in partitions or found}
-                self.ledger.record(asset.id, failed, QUARANTINED, f"failed: {error}")
-            return f"failed: {error}"
-        finally:
-            self.ledger.end(wave)
+            what = f"{receipt['status']}, {receipt['rows']} rows, {receipt['quarantined']} set aside"
+        except (Refused, *ERRORS) as error:
+            refused = error.receipt if isinstance(error, Refused) else getattr(error, "receipts", {}).get(asset.id)
+            if refused:
+                what = str(error)
+                settled(self.ledger, asset.id, refused)
+            else:
+                what = f"failed: {error}"
+                if asset.inputs:  # nobody has to be asked, so it fails again until something changes, or it is due
+                    found = planner.state(asset, self.catalog, self.ledger, now)
+                    failed: dict[str, dict[str, Any]] = {k: {"code_sha256": found[k].code_sha256, "upstream_sha256":
+                                                             found[k].upstream_sha256} for k in partitions or found}
+                    self.ledger.record(asset.id, failed, QUARANTINED, what)
+        self.ledger.end(key)  # not after a KeyboardInterrupt: then it is unfinished
+        wave.discard(self.catalog, key)
+        return what
 
-    def run(self, *, once: bool = False, poll_seconds: float = 15) -> int:
-        stop = threading.Event()
+    def _remote(self, assets: dict[str, Asset], key: str, row: str, chosen: wave.Cells) -> dict[str, dict[str, Any]]:
+        assert self.praxis
+        return self.praxis.run(assets, key, chosen, row=row, memory=self.memory, threads=self.threads,
+                               beat=(self.catalog.root / ".alive").touch)
+
+    def backfill(self) -> dict[str, str]:
+        """Build the next wave of the oldest backfill. Empty: there is none."""
+        row = self.ledger.next_wave()
+        if row is None:
+            return {}
+        chosen, name = json.loads(row["cells"]), f"{row['backfill_id']}/{row['number']}"
+        key = f"{row['wave_key']}:{row['attempt']}"
+        problem, found = None, dict[str, dict[str, Any]]()
+        try:
+            assets, wrong = planner.complete(self.find())
+            if gone := sorted(set(chosen) - set(assets)):
+                raise ContractError(f"{gone[0]}: {wrong.get(gone[0], 'there is no such asset any more')}")
+            found = (self._remote(assets, key, row["wave_key"], chosen) if self.praxis else
+                     wave.run(assets, self.catalog, key, chosen, memory=self.memory, threads=self.threads))
+            for asset, receipt in found.items():
+                settled(self.ledger, asset, receipt)
+        except ERRORS as error:
+            problem = str(error)
+            for receipt in getattr(error, "receipts", {}).values():
+                if not receipt["approved"]:
+                    settled(self.ledger, receipt["asset"], receipt)
+        self.ledger.end(row["wave_key"], FAILED if problem else DONE, problem)
+        wave.discard(self.catalog, key)
+        rows = sum(receipt["rows"] for receipt in found.values())
+        return {name: f"failed: {problem}" if problem else f"done, {len(found)} tables, {rows} rows"}
+
+    @contextmanager
+    def alone(self) -> Iterator[None]:
+        """Only one process works on a lakehouse. Whoever gets the lock also takes over what a dead one left."""
         with open(self.catalog.root / ".orchestrator.lock", "w") as lock:
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
-                raise CatalogError(f"another orchestrator works on {self.catalog.root}") from None
+                raise Busy(f"another orchestrator works on {self.catalog.root}") from None
             self.ledger.recover()
+            yield
+
+    def run(self, *, once: bool = False, poll_seconds: float = 15) -> int:
+        stop = threading.Event()
+        with self.alone():
             if not once:
                 # A build that runs is finished; its result is delivered after the restart.
                 for number in (signal.SIGTERM, signal.SIGINT):
                     signal.signal(number, lambda *_: stop.set())
             while True:
                 happened = self.tick()
+                (self.catalog.root / ".alive").touch()
+                if not stop.is_set():
+                    happened |= (worked := self.backfill())
                 for key, what in happened.items():
                     print(f"{datetime.now(UTC):%Y-%m-%dT%H:%M:%SZ} {key}: {what}", flush=True)
                 (self.catalog.root / ".alive").touch()
                 if once:
                     return 1 if any("failed" in w or "not " in w for w in happened.values()) else 0
-                if stop.wait(poll_seconds):
+                if stop.wait(0 if worked else poll_seconds):
                     return 0
 
 

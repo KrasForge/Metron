@@ -16,6 +16,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import tempfile
 import uuid
 from collections.abc import Iterator, Mapping, Sequence
@@ -124,12 +125,15 @@ def staging(catalog: Catalog, asset: str) -> Iterator[Path]:
         yield Path(work)
 
 
-def prepare(asset: Asset, catalog: Catalog, now: datetime, partitions: Sequence[str] | None = None) -> Plan:
+def prepare(asset: Asset, catalog: Catalog, now: datetime, partitions: Sequence[str] | None = None,
+            pins: dict[str, cells.Pin] | None = None) -> Plan:
+    """Fix what a run reads. ``pins``: the tables it reads, if they are not the current ones."""
     before = catalog.manifest(asset.id)
     last: dict[str, Any] = {}
     if before:
         last = cells.read(_data(catalog, asset.id, before["current"]).parent) | before["history"][-1]
-    pins = {name: cells.pin(catalog, name) for name in sorted(parents(asset))}
+    if pins is None:
+        pins = {name: cells.pin(catalog, name) for name in sorted(parents(asset))}
     spec, carried = asset.partitions, {}
     if spec is None:
         if partitions not in (None, [WHOLE]):
@@ -240,7 +244,7 @@ def settle(asset: Asset, catalog: Catalog, receipt: dict[str, Any], work: Path, 
     receipt["quarantine"] = {"file": f"{QUARANTINE}/{asset.id}/{run_id}.parquet",
                              "sha256": receipts.file_sha256(rejected)} if rejected.exists() else None
     if receipt["status"] == "unchanged" and rejected.exists():
-        for earlier in sorted(aside.glob("*.json"))[-1:]:
+        for earlier in sorted(aside.glob("*.json"), key=lambda path: path.stat().st_mtime_ns)[-1:]:
             known = json.loads(earlier.read_text(encoding="utf-8"))["quarantine"]
             if known and known["sha256"] == receipt["quarantine"]["sha256"] and (catalog.root / known["file"]).is_file():
                 return receipts.sign(receipt | {"quarantine": known}, key)
@@ -260,7 +264,10 @@ def settle(asset: Asset, catalog: Catalog, receipt: dict[str, Any], work: Path, 
         ready.mkdir()
         os.rename(work / "data.parquet", ready / "data.parquet")
         write_json(ready / "receipt.json", receipt)
-        os.rename(ready, home / "snapshots" / receipt["snapshot_id"])
+        there = home / "snapshots" / receipt["snapshot_id"]
+        if there.exists() and not catalog.knows(asset.id, there.name):  # of a run that died before it was published
+            shutil.rmtree(there)
+        os.rename(ready, there)
     return receipt
 
 

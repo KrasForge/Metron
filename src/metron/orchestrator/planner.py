@@ -111,7 +111,7 @@ def survey(assets: Mapping[str, Asset], catalog: Catalog, ledger: Ledger, now: d
         for part, cell in mine.items():
             waits = [p for p in sorted(parents(asset)) if any(
                 c.state in (STALE, IN_FLIGHT) for k, c in found[p].items() if p not in same or k == part)]
-            if (key, part) in running:
+            if {(key, part), (key, "")} & running:
                 mine[part] = Cell(IN_FLIGHT, cell.reasons)
             elif cell.state == VERIFIED and waits:
                 mine[part] = Cell(STALE, tuple({"kind": "upstream", "asset": p, "pending": True} for p in waits))

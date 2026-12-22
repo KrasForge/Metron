@@ -22,6 +22,7 @@ from .catalog import MANIFEST, Catalog, write_json
 DELIVERED = "delivered.json"
 EVENT = "metron-asset-materialized-v1"
 SUBJECT = "metron.asset.materialized"
+TRIPPED = "metron-circuit-tripped-v1"
 
 
 class Bucket:
@@ -48,7 +49,11 @@ class Bucket:
 
 
 class Events:
-    """A JetStream subject. Needs ``metron[nats]``. The message ID makes a repeated send harmless."""
+    """JetStream subjects. Needs ``metron[nats]``. The message ID makes a repeated send harmless.
+
+    ``stream`` is the one expected to take ``metron.asset.materialized``. An open circuit is announced on
+    ``metron.circuit.tripped``, to whichever stream has that subject; without one it stays pending.
+    """
 
     def __init__(self, url: str, subject: str = SUBJECT, stream: str | None = None, timeout: float = 10) -> None:
         try:
@@ -58,12 +63,16 @@ class Events:
         self.nats, self.url, self.subject, self.stream, self.timeout = nats, url, subject, stream, timeout
 
     def send(self, event: dict[str, Any]) -> None:
+        tripped = event["contract"] == TRIPPED
+        subject = "metron.circuit.tripped" if tripped else self.subject
+        name = event["tripped_by"] if tripped else event["snapshot_id"]
+
         async def publish() -> None:
             client = await self.nats.connect(self.url, connect_timeout=self.timeout, allow_reconnect=False)
             try:
                 await client.jetstream(timeout=self.timeout).publish(
-                    self.subject, json.dumps(event, sort_keys=True).encode(), stream=self.stream,
-                    headers={"Nats-Msg-Id": f"{event['asset']}/{event['snapshot_id']}"})
+                    subject, json.dumps(event, sort_keys=True).encode(), stream=None if tripped else self.stream,
+                    headers={"Nats-Msg-Id": f"{event['asset']}/{name}"})
             finally:
                 await client.close()
 

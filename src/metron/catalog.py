@@ -160,6 +160,12 @@ class Catalog:
                                f"{found['expired_at']}")
         return found
 
+    def knows(self, asset: str, snapshot_id: str) -> bool:
+        """Whether a snapshot was published, on any branch."""
+        with self.database() as db:
+            return db.execute("SELECT 1 FROM history WHERE asset = ? AND snapshot_id = ?",
+                              [asset, snapshot_id]).fetchone() is not None
+
     def path(self, asset: str, as_of: str | None = None) -> Path:
         return self._home(asset, self.snapshot(asset, as_of)["snapshot_id"]) / "data.parquet"
 
