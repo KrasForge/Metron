@@ -44,6 +44,7 @@ class Asset:
     max_shrink_ratio: float = 0.5  # refuse a snapshot that lost more of its rows than this
     transform: str = "SELECT * FROM raw"
     meta: dict[str, Any] = field(default_factory=dict)
+    schedule: dict[str, Any] = field(default_factory=dict)  # every_minutes, for ``metron orchestrate``
 
     def schema(self) -> dict[str, Any]:
         return {
@@ -73,7 +74,7 @@ def load(directory: Path) -> Asset:
             max_quarantine_ratio=float(checks.get("max_quarantine_ratio", 0.0)),
             min_rows=int(checks.get("min_rows", 1)), max_shrink_ratio=float(checks.get("max_shrink_ratio", 0.5)),
             transform=sql.read_text(encoding="utf-8") if sql.is_file() else "SELECT * FROM raw",
-            meta=dict(raw.get("meta", {})),
+            meta=dict(raw.get("meta", {})), schedule=dict(raw.get("schedule", {})),
         )
     except (KeyError, TypeError, ValueError) as error:
         raise ContractError(f"{path}: {type(error).__name__}: {error}") from error
@@ -86,6 +87,9 @@ def load(directory: Path) -> Asset:
         raise ContractError(f"{path}: unknown column types {unknown}")
     if not asset.key or set(asset.key) - set(names):
         raise ContractError(f"{path}: the key names columns of the table")
+    every = asset.schedule.get("every_minutes", 1)
+    if set(asset.schedule) - {"every_minutes"} or type(every) not in (int, float) or every <= 0:
+        raise ContractError(f"{path}: a schedule is every_minutes, a number above zero")
     if asset.event_time and asset.event_time not in names:
         raise ContractError(f"{path}: event_time names a column of the table")
     return asset
