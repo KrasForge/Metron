@@ -104,18 +104,30 @@ def survey(assets: Mapping[str, Asset], catalog: Catalog, ledger: Ledger, now: d
     """The state of every partition of every asset, in the order they are built."""
     now = now or datetime.now(UTC).replace(tzinfo=None)
     usable, _ = complete(assets)
-    running, found = ledger.running(), Survey()
+    running, found, stopped = ledger.running(), Survey(), circuits(usable, ledger)
     for key in order(usable):
         asset, mine = usable[key], state(usable[key], catalog, ledger, now)
         same = {asset.inputs[n] for n in asset.partitions.same} if asset.partitions else set()
         for part, cell in mine.items():
             waits = [p for p in sorted(parents(asset)) if any(
                 c.state in (STALE, IN_FLIGHT) for k, c in found[p].items() if p not in same or k == part)]
-            if (key, part) in running:
+            if key in stopped:
+                mine[part] = Cell(CIRCUIT_TRIPPED, stopped[key], ready=False)
+            elif {(key, part), (key, "")} & running:
                 mine[part] = Cell(IN_FLIGHT, cell.reasons)
             elif cell.state == VERIFIED and waits:
                 mine[part] = Cell(STALE, tuple({"kind": "upstream", "asset": p, "pending": True} for p in waits))
         found[key] = mine
+    return found
+
+
+def circuits(assets: Mapping[str, Asset], ledger: Ledger) -> dict[str, tuple[dict[str, Any], ...]]:
+    """Every asset that an open circuit stops, with the reasons."""
+    found: dict[str, tuple[dict[str, Any], ...]] = {}
+    for open_, row in ledger.tripped().items():
+        for key in downstream(assets, [open_]) if open_ in assets else []:
+            found[key] = (*found.get(key, ()), {"kind": "circuit", "asset": open_, "problem": row["reason"],
+                                                "at": row["tripped_at"]})
     return found
 
 

@@ -96,8 +96,8 @@ def frozen(monkeypatch):
         def now(cls, tz=None):
             return cls(*NOW.timetuple()[:6], tzinfo=UTC) if tz else cls(*NOW.timetuple()[:6])
     from metron import cli
-    from metron.orchestrator import loop, planner
-    for module in (refinery, planner, loop, cli):
+    from metron.orchestrator import backfill, loop, planner, remote
+    for module in (refinery, planner, loop, backfill, remote, cli):
         monkeypatch.setattr(module, "datetime", Clock)
 
 
