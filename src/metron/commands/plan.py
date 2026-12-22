@@ -17,9 +17,15 @@ if TYPE_CHECKING:
 
 
 def add(sub: Any) -> dict[str, Callable[..., int]]:
-    one = sub.add_parser("plan", help="where each column comes from, and what a change breaks; exit 1 if it breaks")
-    one.add_argument("--select", action="append", metavar="ASSET[+]",
-                     help="only this asset; with + also the assets that read it. May be repeated")
+    one = sub.add_parser(
+        "plan", help="where each column comes from, and what a change breaks; exit 1 if it breaks"
+    )
+    one.add_argument(
+        "--select",
+        action="append",
+        metavar="ASSET[+]",
+        help="only this asset; with + also the assets that read it. May be repeated",
+    )
     one.add_argument("--consumers", type=Path, default=Path("consumers"), help="default: ./consumers")
     one.add_argument("--json", action="store_true", help="for machines")
     return {"plan": _plan}
@@ -59,14 +65,18 @@ def _print(found: Plan, assets: dict[str, Asset]) -> None:
             continue
         for column in assets[key].columns:
             if origin := graph.columns.get(column.name):
-                extra = f"  (chosen by {sources(origin.influence)})" if sources(origin.influence) != "-" else ""
+                extra = (
+                    f"  (chosen by {sources(origin.influence)})" if sources(origin.influence) != "-" else ""
+                )
                 print(f"  {column.name:24} <- {sources(origin.direct)}{extra}")
         if sources(graph.rows) != "-":
             print(f"  {'every column':24} is influenced by {sources(graph.rows)}")
 
     def because(item: Impact) -> str:
-        return "; ".join(f"{c.asset}: {c.what}" if c.column == "*" else f"{c.asset}.{c.column} {c.what}"
-                         for c in item.because)
+        return "; ".join(
+            f"{c.asset}: {c.what}" if c.column == "*" else f"{c.asset}.{c.column} {c.what}"
+            for c in item.because
+        )
 
     if found.changed:
         print("\nchanged")
@@ -83,8 +93,10 @@ def _print(found: Plan, assets: dict[str, Asset]) -> None:
         print("\nproblems")
         for key, what in found.problems:
             print(f"  {key} {what}")
-    print(f"\n{len(found.order)} assets, to build: {', '.join(found.stale) or 'none'}. "
-          + ("This change breaks something." if found.breaks else "Nothing breaks."))
+    print(
+        f"\n{len(found.order)} assets, to build: {', '.join(found.stale) or 'none'}. "
+        + ("This change breaks something." if found.breaks else "Nothing breaks.")
+    )
 
 
 def _at(asset: str, column: str) -> str:

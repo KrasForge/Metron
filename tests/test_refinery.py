@@ -120,10 +120,15 @@ def test_a_table_that_lost_most_of_its_rows_is_refused(lab) -> None:
     ("change", "words"),
     [({"type": "text"}, "from number to text"), ({"unit": "USD"}, "unit from EUR to USD")],
 )
-def test_a_breaking_change_needs_a_new_version(lab, change, words) -> None:
+def test_a_breaking_change_needs_a_new_version_and_a_crosswalk(lab, tmp_path, change, words) -> None:
     lab.run()
-    with pytest.raises(Refused, match=words):
+    with pytest.raises(Refused, match=words + ".*raise the version"):
         lab.run(**change)
+    with pytest.raises(Refused, match=words + ".*crosswalks/1-2.toml is missing"):
+        lab.run(version=2, **change)
+    (tmp_path / "asset/crosswalks").mkdir()
+    (tmp_path / "asset/crosswalks/1-2.toml").write_text(
+        'reason = "a test"\nforward.amount = "amount"\nreverse.amount = "amount"\n')
     assert lab.run(version=2, **change)["status"] == "published"
 
 

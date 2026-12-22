@@ -39,7 +39,7 @@ def downstream(assets: Mapping[str, Asset], ids: Iterable[str]) -> list[str]:
 
 
 def code_sha256(asset: Asset) -> str:
-    """Changes when the parsed SQL or the inputs change; not for comments, white space or the case of keywords."""
+    """Changes when the parsed SQL or the inputs change, not for comments, white space or keyword case."""
     return code_digest(asset.transform, asset.inputs)
 
 

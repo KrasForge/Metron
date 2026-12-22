@@ -1,12 +1,12 @@
 """Programs outside Metron that read its tables, one file each: ``consumers/<name>.toml``.
 
-    title = "What it is"
-    [[reads]]
-    asset = "eurostat_unemployment"
-    [[reads.columns]]
-    name = "rate"
-    type = "number"                       # optional, like the unit: left out, the reader does not rely on it
-    unit = "percent of the labour force"
+title = "What it is"
+[[reads]]
+asset = "eurostat_unemployment"
+[[reads.columns]]
+name = "rate"
+type = "number"                       # optional, like the unit: left out, the reader does not rely on it
+unit = "percent of the labour force"
 """
 
 from __future__ import annotations

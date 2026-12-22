@@ -13,18 +13,37 @@ from metron.refinery import build
 
 # bronze -> prices, names -> gold -> report: a diamond. "other" reads bronze too, but none of its price.
 ASSETS = {
-    "bronze": ('[source]\npath = "rows.csv"\nformat = "csv"',
-               "id integer key, price integer EUR, label text, city text", None),
-    "prices": ('[inputs]\nups = "bronze"', "id integer key, net number EUR, city text",
-               "SELECT id, price * 0.8 AS net, city FROM ups"),
-    "names": ('[inputs]\nups = "bronze"', "id integer key, title text", "SELECT id, upper(label) AS title FROM ups"),
-    "gold": ('[inputs]\nprices = "prices"\nnames = "names"', "id integer key, title text, total number EUR, city text",
-             "WITH p AS (SELECT * FROM prices) SELECT p.id, n.title, sum(net) AS total, max(city) AS city "
-             + "FROM p JOIN names n USING (id) GROUP BY p.id, n.title"),
-    "report": ('[inputs]\ngold = "gold"', "title text key, revenue number EUR, cities integer",
-               "SELECT title, sum(total) AS revenue, count(DISTINCT city) AS cities FROM gold GROUP BY title"),
-    "other": ('[inputs]\nups = "bronze"', "city text key, n integer",
-              "SELECT city, count(*) AS n FROM ups GROUP BY city"),
+    "bronze": (
+        '[source]\npath = "rows.csv"\nformat = "csv"',
+        "id integer key, price integer EUR, label text, city text",
+        None,
+    ),
+    "prices": (
+        '[inputs]\nups = "bronze"',
+        "id integer key, net number EUR, city text",
+        "SELECT id, price * 0.8 AS net, city FROM ups",
+    ),
+    "names": (
+        '[inputs]\nups = "bronze"',
+        "id integer key, title text",
+        "SELECT id, upper(label) AS title FROM ups",
+    ),
+    "gold": (
+        '[inputs]\nprices = "prices"\nnames = "names"',
+        "id integer key, title text, total number EUR, city text",
+        "WITH p AS (SELECT * FROM prices) SELECT p.id, n.title, sum(net) AS total, max(city) AS city "
+        + "FROM p JOIN names n USING (id) GROUP BY p.id, n.title",
+    ),
+    "report": (
+        '[inputs]\ngold = "gold"',
+        "title text key, revenue number EUR, cities integer",
+        "SELECT title, sum(total) AS revenue, count(DISTINCT city) AS cities FROM gold GROUP BY title",
+    ),
+    "other": (
+        '[inputs]\nups = "bronze"',
+        "city text key, n integer",
+        "SELECT city, count(*) AS n FROM ups GROUP BY city",
+    ),
 }
 CONSUMERS = {
     "statistics": ("report", 'name = "revenue"\ntype = "number"\nunit = "EUR"'),
@@ -49,6 +68,18 @@ def write(root, name, origin=None, columns=None, sql=None, version=1):
         (home / "transform.sql").write_text(sql)
 
 
+def bronze(root, old, new, version=2, forward="NULL", reverse=None):
+    """Another bronze, with the crosswalk that lets it follow the first one."""
+    write(root, "bronze", columns=ASSETS["bronze"][1].replace(old, new), version=version)
+    was, now = old.split()[0], new.split()[0]
+    back = f'[reverse]\n{was} = "{reverse}"' if reverse else f'lossy = ["{was}"]'
+    (root / "assets/bronze/crosswalks").mkdir(exist_ok=True)
+    (root / "assets/bronze/crosswalks/1-2.toml").write_text(
+        f'reason = "a test"\n{"" if reverse else back}\n'
+        f'[forward]\n{now} = "{forward}"\n{back if reverse else ""}\n'
+    )
+
+
 def assets(root):
     return {p.parent.name: load(p.parent) for p in sorted((root / "assets").glob("*/asset.toml"))}
 
@@ -65,7 +96,8 @@ def here(tmp_path, monkeypatch):
     (tmp_path / "consumers").mkdir()
     for name, (asset, column) in CONSUMERS.items():
         (tmp_path / f"consumers/{name}.toml").write_text(
-            f'title = "{name}"\n[[reads]]\nasset = "{asset}"\n[[reads.columns]]\n{column}\n')
+            f'title = "{name}"\n[[reads]]\nasset = "{asset}"\n[[reads.columns]]\n{column}\n'
+        )
     known = assets(tmp_path)
     for name in order(known):
         build(known[name], Catalog(tmp_path / "lakehouse"))
@@ -79,11 +111,14 @@ def planned(capsys, *arguments):
 
 
 def effects(found, part="affected"):
-    return {(i["name"] if part == "consumers" else f"{i['asset']}.{i['column']}"): i["effect"] for i in found[part]}
+    return {
+        (i["name"] if part == "consumers" else f"{i['asset']}.{i['column']}"): i["effect"]
+        for i in found[part]
+    }
 
 
 PRICED = ("prices.net", "gold.total", "report.revenue")
-WITHOUT_PRICE = ASSETS["bronze"][1].replace("price integer EUR", "{}")
+PRICE = "price integer EUR"
 
 
 def test_nothing_changed(here, capsys):
@@ -93,29 +128,37 @@ def test_nothing_changed(here, capsys):
     assert found["assets"][-1]["asset"] == "report"
 
 
-@pytest.mark.parametrize(("column", "what"), [
-    ("amount integer EUR", "is gone (renamed to amount?)"),
-    ("price text EUR", "changes from integer to text"),
-    ("price integer USD", "changes its unit from EUR to USD"),
-])
+@pytest.mark.parametrize(
+    ("column", "what"),
+    [
+        ("amount integer EUR", "is gone (renamed to amount?)"),
+        ("price text EUR", "changes from integer to text"),
+        ("price integer USD", "changes its unit from EUR to USD"),
+    ],
+)
 def test_a_renamed_or_retyped_bronze_column_names_every_column_and_consumer_below_it_and_no_other(
-        here, capsys, column, what):
-    write(here, "bronze", columns=WITHOUT_PRICE.format(column), version=2)
+    here, capsys, column, what
+):
+    if "USD" in column:
+        bronze(here, PRICE, column)
+    else:
+        bronze(here, PRICE, column, forward="price", reverse=column.split()[0])
     code, found = planned(capsys)
     assert code == 1
     assert effects(found) == dict.fromkeys(PRICED, "breaks")
     assert effects(found, "consumers") == {"statistics": "breaks"}
     assert found["stale"] == ["bronze", "prices", "gold", "report"]
     assert all(i["how"] == "direct" for i in found["affected"])
-    assert {(c["asset"], c["column"], c["what"]) for i in found["affected"] for c in i["because"]} \
-        == {("bronze", "price", what)}
+    assert {(c["asset"], c["column"], c["what"]) for i in found["affected"] for c in i["because"]} == {
+        ("bronze", "price", what)
+    }
     # The build agrees where it can: a column that is gone, and text that is multiplied, stop "prices" only.
     fails = [p["asset"] for p in found["problems"]]
     assert fails == ([] if "USD" in column else ["prices"])
 
 
 def test_a_rename_that_the_sql_below_follows_breaks_nothing(here, capsys):
-    write(here, "bronze", columns=WITHOUT_PRICE.format("amount integer EUR"), version=2)
+    bronze(here, PRICE, "amount integer EUR", forward="price", reverse="amount")
     write(here, "prices", sql="SELECT id, amount * 0.8 AS net, city FROM ups")
     code, found = planned(capsys)
     assert code == 0
@@ -125,7 +168,7 @@ def test_a_rename_that_the_sql_below_follows_breaks_nothing(here, capsys):
 
 
 def test_a_wider_type_is_widened_not_broken(here, capsys):
-    write(here, "bronze", columns=WITHOUT_PRICE.format("price number EUR"))
+    write(here, "bronze", columns=ASSETS["bronze"][1].replace(PRICE, "price number EUR"))
     code, found = planned(capsys)
     assert code == 0
     assert effects(found) == dict.fromkeys(PRICED, "widened")
@@ -135,10 +178,12 @@ def test_a_column_used_only_in_a_filter_reaches_every_column(here, capsys):
     write(here, "names", sql="SELECT id, upper(label) AS title FROM ups WHERE city <> 'Z'")
     catalog = Catalog(here / "lakehouse")
     # Published again, with rows that differ, so the filter is part of the published definition.
-    (here / "assets/bronze/rows.csv").write_text("id,price,label,city\n1,10,a,X\n2,20,b,Y\n3,5,c,Z\n4,1,d,X\n")
+    (here / "assets/bronze/rows.csv").write_text(
+        "id,price,label,city\n1,10,a,X\n2,20,b,Y\n3,5,c,Z\n4,1,d,X\n"
+    )
     for name in order(assets(here)):
         build(assets(here)[name], catalog)
-    write(here, "bronze", columns=ASSETS["bronze"][1].replace("city text", "town text"), version=2)
+    bronze(here, "city text", "town text", forward="city", reverse="town")
     _, found = planned(capsys)
     named = {i["column"]: i["how"] for i in found["affected"] if i["asset"] == "names"}
     assert named == {"id": "influence", "title": "influence"}
@@ -193,7 +238,7 @@ def test_sql_that_no_longer_returns_a_column_or_no_longer_runs(here, capsys):
 def test_lineage_that_is_unknown_is_affected_and_says_so(here, capsys):
     write(here, "prices", sql="SELECT id, COLUMNS('^price$') * 0.8 AS net, city FROM ups")
     build(load(here / "assets/prices"), Catalog(here / "lakehouse"))
-    write(here, "bronze", columns=ASSETS["bronze"][1].replace("label text", "label text shout"), version=2)
+    bronze(here, "label text", "label text shout")
     _, found = planned(capsys)
     reach = {i["column"]: i["how"] for i in found["affected"] if i["asset"] == "prices"}
     assert reach == {"id": "unknown", "net": "unknown", "city": "unknown"}
@@ -201,17 +246,44 @@ def test_lineage_that_is_unknown_is_affected_and_says_so(here, capsys):
     assert "origins unknown, treat every column as affected" in capsys.readouterr().out
 
 
-def test_a_breaking_change_without_a_new_version_breaks(here, capsys):
+def test_a_renamed_key_column_does_not_name_columns_that_do_not_use_it(here, capsys):
+    bronze(here, "id integer key", "number integer key", forward="id", reverse="number")
+    code, found = planned(capsys)
+    assert code == 1
+    assert "gold.id" in effects(found)
+    assert not {"prices.net", "names.title", "other.city", "other.n"} & set(effects(found))
+
+
+def test_another_key_reaches_every_reader(here, capsys):
+    columns = ASSETS["bronze"][1].replace("label text", "label text key")
+    write(here, "bronze", columns=columns, version=2)
+    _, found = planned(capsys)
+    assert {"asset": "bronze", "column": "*", "what": "the key changes", "effect": "breaks"} in found[
+        "changed"
+    ]
+    assert effects(found)["other.n"] == "breaks"
+
+
+def test_a_breaking_change_needs_the_consent_of_the_registry(here, capsys):
     write(here, "report", columns="title text key, revenue number EUR, cities number")
     assert planned(capsys)[0] == 0
     write(here, "report", columns="title text key, revenue text EUR, cities integer")
     code, found = planned(capsys)
     assert code == 1
-    assert "raise its version" in found["problems"][0]["what"]
+    assert "raise the version" in found["problems"][0]["what"]
+    write(here, "report", columns="title text key, revenue text EUR, cities integer", version=2)
+    assert "crosswalks/1-2.toml is missing" in planned(capsys, "--select", "report")[1]["problems"][0]["what"]
+    # With one it may be published. Nothing below or outside reads the column then, so nothing breaks.
+    (here / "consumers/statistics.toml").unlink()
+    (here / "assets/report/crosswalks").mkdir()
+    (here / "assets/report/crosswalks/1-2.toml").write_text(
+        'reason = "a test"\n[forward]\nrevenue = "revenue"\n[reverse]\nrevenue = "revenue"\n'
+    )
+    assert planned(capsys)[0] == 0
 
 
 def test_select_shows_a_part_and_keeps_the_causes(here, capsys):
-    write(here, "bronze", columns=WITHOUT_PRICE.format("amount integer EUR"), version=2)
+    bronze(here, PRICE, "amount integer EUR", forward="price", reverse="amount")
     code, found = planned(capsys, "--select", "gold+")
     assert (code, [a["asset"] for a in found["assets"]]) == (1, ["gold", "report"])
     assert effects(found) == {"gold.total": "breaks", "report.revenue": "breaks"}
@@ -222,9 +294,13 @@ def test_select_shows_a_part_and_keeps_the_causes(here, capsys):
 def test_consumers_are_checked_against_the_tables(here, capsys):
     path = here / "consumers/statistics.toml"
     text = path.read_text()
-    for old, new, effect in (('"number"', '"integer"', "widened"), ('"number"', '"date"', "breaks"),
-                             ('"EUR"', '"USD"', "breaks"), ('"revenue"', '"gone"', "breaks"),
-                             ('"report"', '"no_table"', "breaks")):
+    for old, new, effect in (
+        ('"number"', '"integer"', "widened"),
+        ('"number"', '"date"', "breaks"),
+        ('"EUR"', '"USD"', "breaks"),
+        ('"revenue"', '"gone"', "breaks"),
+        ('"report"', '"no_table"', "breaks"),
+    ):
         path.write_text(text.replace(old, new))
         code, found = planned(capsys)
         assert effects(found, "consumers") == {"statistics": effect}
@@ -243,7 +319,7 @@ def test_without_published_tables_it_prints_the_graph(here, capsys):
 
 
 def test_the_text_names_the_break(here, capsys):
-    write(here, "bronze", columns=WITHOUT_PRICE.format("amount integer EUR"), version=2)
+    bronze(here, PRICE, "amount integer EUR", forward="price", reverse="amount")
     capsys.readouterr()
     assert main(["plan"]) == 1
     out = capsys.readouterr().out

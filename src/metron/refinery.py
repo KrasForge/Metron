@@ -18,8 +18,9 @@ from typing import Any
 import duckdb
 
 from . import sources
-from .catalog import Catalog, write_json
-from .contract import TYPES, Asset, breaking_changes
+from .catalog import Catalog, utc, write_json
+from .contract import TYPES, Asset
+from .registry import Registry
 
 RECEIPT = "metron-receipt-v1"
 
@@ -57,6 +58,7 @@ def _rules(asset: Asset, now: datetime) -> list[tuple[str, str]]:
 def build(asset: Asset, catalog: Catalog, *, now: datetime | None = None, memory: str = "2GB",
           threads: int = 3) -> dict[str, Any]:
     """Run ``asset`` once. Returns the receipt; its ``status`` is ``published`` or ``unchanged``."""
+    ends = now.astimezone(UTC).replace(tzinfo=None).isoformat(timespec="seconds") if now else None
     now = (now or datetime.now(UTC)).astimezone(UTC).replace(tzinfo=None)
     home = catalog.directory(asset.id)
     with catalog.writing(asset.id):
@@ -68,8 +70,8 @@ def build(asset: Asset, catalog: Catalog, *, now: datetime | None = None, memory
                 pinned = {name: catalog.snapshot(key) for name, key in asset.inputs.items()}
                 files = {name: catalog.directory(asset.inputs[name]) / "snapshots" / s["snapshot_id"] / "data.parquet"
                          for name, s in pinned.items()}
-                origin = {"inputs": {name: {"asset": asset.inputs[name], "snapshot_id": s["snapshot_id"],
-                                            "data_sha256": s["data_sha256"]} for name, s in pinned.items()}}
+                origin: dict[str, Any] = {"inputs": {name: {"asset": asset.inputs[name], "snapshot_id": s["snapshot_id"],
+                                                            "data_sha256": s["data_sha256"]} for name, s in pinned.items()}}
             else:
                 files = {}
                 found = sources.fetch(asset, stage / "raw")
@@ -80,7 +82,7 @@ def build(asset: Asset, catalog: Catalog, *, now: datetime | None = None, memory
                 "definition": {"transform": asset.transform, "inputs": asset.inputs, "source": asset.source},
             }
             receipt |= _stage(asset, stage, now, memory, threads, files)
-            receipt["problems"] = _audit(asset, receipt, before)
+            receipt["problems"] = _audit(asset, receipt, before) + Registry(catalog).problems(asset, before)
             if receipt["problems"]:
                 receipt["status"] = "refused"
                 write_json(home / "last_refusal.json", receipt)
@@ -100,7 +102,7 @@ def build(asset: Asset, catalog: Catalog, *, now: datetime | None = None, memory
             target.mkdir()
             for item in stage.iterdir():
                 shutil.move(item, target / item.name)
-        catalog.publish(asset.id, receipt)
+        catalog.publish(asset.id, receipt, at=ends or utc())  # current from the end of the run, not its start
     return receipt
 
 
@@ -163,7 +165,4 @@ def _audit(asset: Asset, receipt: dict[str, Any], before: dict[str, Any] | None)
         last = before["history"][-1]
         if last["rows"] and receipt["rows"] < last["rows"] * (1 - asset.max_shrink_ratio):
             problems.append(f"the table shrinks from {last['rows']} to {receipt['rows']} rows")
-        if asset.version <= last["schema"]["version"]:
-            broken = breaking_changes(last["schema"], asset.schema())
-            problems += [f"{change}; raise the version to publish it" for change in broken]
     return problems
