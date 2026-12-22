@@ -122,9 +122,10 @@ def test_a_table_that_lost_most_of_its_rows_is_refused(lab) -> None:
 )
 def test_a_breaking_change_needs_a_new_version(lab, change, words) -> None:
     lab.run()
-    with pytest.raises(Refused, match=words):
+    with pytest.raises(Refused, match=words + ".*raise the version"):
         lab.run(**change)
-    assert lab.run(version=2, **change)["status"] == "published"
+    with pytest.raises(CatalogError, match="no crosswalk is registered"):  # the registry (#4) brings them
+        lab.run(version=2, **change)
 
 
 def test_a_column_the_source_no_longer_has(lab) -> None:

@@ -38,6 +38,18 @@ optional things follow, each repeated until it worked:
 | `METRON_S3_BUCKET`, `METRON_S3_ENDPOINT` (`pip install 'metron[s3]'`) | the snapshot is copied to the bucket, then its manifest |
 | `METRON_NATS_URL`, `METRON_NATS_STREAM` (`metron[nats]`) | an event on `metron.asset.materialized`, with the address of the Parquet file |
 
+## Branches, versions and old snapshots
+
+```bash
+metron branch create trial                   # then: metron build --branch trial
+metron branch promote trial                  # all its tables at once; refused if main has moved since
+metron expire                                # what could be deleted, by which rule; --apply deletes it
+metron pin <id> <snapshot>                   # never delete this one
+```
+
+`lakehouse/catalog.db` (SQLite) is the source of truth; `current_manifest.json` is written from it. Why it is built
+this way: [docs/architecture](docs/architecture/0001-own-files-and-sqlite.md).
+
 ## Tables
 
 | Asset | Source | Rows (2026-12-20) |
