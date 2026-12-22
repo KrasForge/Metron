@@ -13,6 +13,8 @@ import duckdb
 from . import __version__
 from .catalog import Catalog, CatalogError
 from .contract import Asset, ContractError, load
+from .delivery import Delivery
+from .orchestrator import Orchestrator, alive
 from .refinery import Refused, build
 
 
@@ -45,6 +47,13 @@ def main(arguments: list[str] | None = None) -> int:
     one.add_argument("ids", nargs="*", help="asset ids (default: all)")
     one.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2GB"))
     one.add_argument("--threads", type=int, default=int(os.environ.get("METRON_THREADS", "3")))
+    loop = commands.add_parser("orchestrate", help="build what is due, again and again, and deliver it")
+    loop.add_argument("--every", type=float, default=60, metavar="MINUTES", help="for assets without a schedule")
+    loop.add_argument("--once", action="store_true", help="one round, then exit")
+    loop.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2GB"))
+    loop.add_argument("--threads", type=int, default=int(os.environ.get("METRON_THREADS", "3")))
+    healthy = commands.add_parser("alive", help="exit 0 if the orchestrator came round recently")
+    healthy.add_argument("--within", type=float, default=900, metavar="SECONDS")
     path = commands.add_parser("path", help="the Parquet file of a table, now or at a time")
     path.add_argument("id")
     path.add_argument("--as-of", help="UTC time, for example 2026-12-20T12:00:00")
@@ -57,7 +66,8 @@ def main(arguments: list[str] | None = None) -> int:
     for problem in wrong:
         print("unreadable asset:", problem, file=sys.stderr)
     try:
-        return {"list": _list, "doctor": _doctor, "build": _build, "path": _path, "quarantine": _quarantine}[
+        return {"list": _list, "doctor": _doctor, "build": _build, "orchestrate": _orchestrate,
+                "alive": lambda options, *_: alive(options.root, options.within), "path": _path, "quarantine": _quarantine}[
             options.command](options, assets, catalog, wrong)
     except (CatalogError, ContractError) as error:
         print(error, file=sys.stderr)
@@ -99,6 +109,12 @@ def _build(options, assets, catalog, wrong) -> int:
             failed += 1
             print(error if isinstance(error, Refused) else f"{key} failed: {error}", file=sys.stderr)
     return 1 if failed else 0
+
+
+def _orchestrate(options, assets, catalog, wrong) -> int:
+    # The definitions are read once: a deployment that changes them restarts the process.
+    return Orchestrator(catalog, lambda: assets, Delivery.from_environment(catalog), every_minutes=options.every,
+                        memory=options.memory, threads=options.threads).run(once=options.once)
 
 
 def _path(options, assets, catalog, wrong) -> int:

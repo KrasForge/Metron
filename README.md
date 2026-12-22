@@ -23,6 +23,21 @@ Read a table with anything that reads Parquet:
 SELECT * FROM read_parquet('lakehouse/eurostat_unemployment/snapshots/<id>/data.parquet');
 ```
 
+## Run it as a service
+
+```bash
+metron orchestrate              # builds each asset when it is due; one process per lakehouse
+metron orchestrate --once       # one round
+```
+
+An asset sets its own rhythm in `asset.toml` (`[schedule]`, `every_minutes = 1440`). After a table is published, two
+optional things follow, each repeated until it worked:
+
+| Setting | What happens |
+|---|---|
+| `METRON_S3_BUCKET`, `METRON_S3_ENDPOINT` (`pip install 'metron[s3]'`) | the snapshot is copied to the bucket, then its manifest |
+| `METRON_NATS_URL`, `METRON_NATS_STREAM` (`metron[nats]`) | an event on `metron.asset.materialized`, with the address of the Parquet file |
+
 ## Tables
 
 | Asset | Source | Rows (2026-12-20) |
