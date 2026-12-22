@@ -45,4 +45,5 @@ needs reshaping, `transform.sql`, a query over `raw`. `metron build <id>` does t
 ## `imported/`
 
 Data pipeline code moved from Noesis (Airflow, dbt, Spark, lineage, CDC, data quality), kept for reuse. It is not
-part of the `metron` package and is not tested here. `imported/PROVENANCE.tsv` says where each file came from.
+part of the `metron` package and is not tested here. `imported/PROVENANCE.tsv` says where each file came from. The Compose stacks these pipelines ran on are in
+[Oikos](https://github.com/KrasForge/Oikos/tree/main/legacy/metron-pipelines).

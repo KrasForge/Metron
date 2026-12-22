@@ -74,7 +74,7 @@ data_quality/expectations/articles.yml	imported/data_quality/expectations/articl
 data_quality/expectations/ask_requests.yml	imported/data_quality/expectations/ask_requests.yml	
 dbt/README.md	imported/dbt/README.md	
 dbt/dbt_project.yml	imported/dbt/dbt_project.yml	
-dbt/docker-compose.spark.yml	imported/dbt/docker-compose.spark.yml	
+dbt/docker-compose.spark.yml	KrasForge/Oikos legacy/metron-pipelines/dbt/docker-compose.spark.yml	
 dbt/models/marts/_contracts.yml	imported/dbt/models/marts/_contracts.yml	
 dbt/models/marts/agg_daily_metrics.sql	imported/dbt/models/marts/agg_daily_metrics.sql	
 dbt/models/marts/dim_sources.sql	imported/dbt/models/marts/dim_sources.sql	
@@ -156,46 +156,46 @@ demo/demo_snowflake_etl.py	imported/demo/demo_snowflake_etl.py
 demo/demo_snowflake_schema.py	imported/demo/demo_snowflake_schema.py	
 demo/demo_timezone_sla_config.py	imported/demo/demo_timezone_sla_config.py	
 deploy/deployment/sql/01_init.sql	imported/sql/01_init.sql	
-deploy/docker/airflow/.env.example	imported/compose/airflow/.env.example	
-deploy/docker/airflow/Dockerfile	imported/compose/airflow/Dockerfile	
-deploy/docker/airflow/Dockerfile.dockerignore	imported/compose/airflow/Dockerfile.dockerignore	
-deploy/docker/airflow/README.md	imported/compose/airflow/README.md	
-deploy/docker/airflow/README_updated.md	imported/compose/airflow/README_updated.md	
-deploy/docker/airflow/docker-compose.airflow.yml	imported/compose/airflow/docker-compose.airflow.yml	
-deploy/docker/airflow/marquez.yml	imported/compose/airflow/marquez.yml	
-deploy/docker/airflow/requirements.txt	imported/compose/airflow/requirements.txt	
-deploy/docker/docker-compose.cdc.yml	imported/compose/docker-compose.cdc.yml	
-deploy/docker/docker-compose.lineage.yml	imported/compose/docker-compose.lineage.yml	
-deploy/docker/init-postgres.sql	imported/compose/init-postgres.sql	
-deploy/docker/mlflow/.env.example	imported/compose/mlflow/.env.example	
-deploy/docker/mlflow/README.md	imported/compose/mlflow/README.md	
-deploy/docker/mlflow/docker-compose.mlflow.yml	imported/compose/mlflow/docker-compose.mlflow.yml	
-deploy/docker/mlflow/logs/.gitkeep	imported/compose/mlflow/logs/.gitkeep	
-deploy/docker/mlflow/mlruns/.gitkeep	imported/compose/mlflow/mlruns/.gitkeep	
-deploy/docker/mlflow/start-mlflow.py	imported/compose/mlflow/start-mlflow.py	
-deploy/docker/vector/docker-compose.qdrant.yml	imported/compose/vector/docker-compose.qdrant.yml	
-deploy/docker/vector/docker-compose.rag.yml	imported/compose/vector/docker-compose.rag.yml	
-deploy/docker/vector/init/01-init-pgvector.sh	imported/compose/vector/init/01-init-pgvector.sh	
-docker-compose.lineage.yml	imported/compose/docker-compose.lineage.yml	same content
-docker/airflow/.env.example	imported/compose/airflow/.env.example	same content
-docker/airflow/Dockerfile	imported/compose/airflow/Dockerfile	same content
-docker/airflow/Dockerfile.dockerignore	imported/compose/airflow/Dockerfile.dockerignore	same content
-docker/airflow/README.md	imported/variants/docker/airflow/README.md	differs from the first copy
-docker/airflow/README_updated.md	imported/variants/docker/airflow/README_updated.md	differs from the first copy
-docker/airflow/docker-compose.airflow.yml	imported/variants/docker/airflow/docker-compose.airflow.yml	differs from the first copy
-docker/airflow/marquez.yml	imported/compose/airflow/marquez.yml	same content
-docker/airflow/requirements.txt	imported/variants/docker/airflow/requirements.txt	differs from the first copy
-docker/docker-compose.cdc.yml	imported/compose/docker-compose.cdc.yml	same content
-docker/docker-compose.lineage.yml	imported/compose/docker-compose.lineage.yml	same content
-docker/init-postgres.sql	imported/variants/docker/init-postgres.sql	differs from the first copy
-docker/mlflow/.env.example	imported/compose/mlflow/.env.example	same content
-docker/mlflow/README.md	imported/compose/mlflow/README.md	same content
-docker/mlflow/docker-compose.mlflow.yml	imported/compose/mlflow/docker-compose.mlflow.yml	same content
-docker/mlflow/logs/.gitignore	imported/compose/mlflow/logs/.gitignore	
-docker/mlflow/logs/.gitkeep	imported/compose/mlflow/logs/.gitkeep	same content
-docker/mlflow/mlruns/.gitignore	imported/compose/mlflow/mlruns/.gitignore	
-docker/mlflow/mlruns/.gitkeep	imported/compose/mlflow/mlruns/.gitkeep	same content
-docker/mlflow/start-mlflow.py	imported/compose/mlflow/start-mlflow.py	same content
+deploy/docker/airflow/.env.example	KrasForge/Oikos legacy/metron-pipelines/compose/airflow/.env.example	
+deploy/docker/airflow/Dockerfile	KrasForge/Oikos legacy/metron-pipelines/compose/airflow/Dockerfile	
+deploy/docker/airflow/Dockerfile.dockerignore	KrasForge/Oikos legacy/metron-pipelines/compose/airflow/Dockerfile.dockerignore	
+deploy/docker/airflow/README.md	KrasForge/Oikos legacy/metron-pipelines/compose/airflow/README.md	
+deploy/docker/airflow/README_updated.md	KrasForge/Oikos legacy/metron-pipelines/compose/airflow/README_updated.md	
+deploy/docker/airflow/docker-compose.airflow.yml	KrasForge/Oikos legacy/metron-pipelines/compose/airflow/docker-compose.airflow.yml	
+deploy/docker/airflow/marquez.yml	KrasForge/Oikos legacy/metron-pipelines/compose/airflow/marquez.yml	
+deploy/docker/airflow/requirements.txt	KrasForge/Oikos legacy/metron-pipelines/compose/airflow/requirements.txt	
+deploy/docker/docker-compose.cdc.yml	KrasForge/Oikos legacy/metron-pipelines/compose/docker-compose.cdc.yml	
+deploy/docker/docker-compose.lineage.yml	KrasForge/Oikos legacy/metron-pipelines/compose/docker-compose.lineage.yml	
+deploy/docker/init-postgres.sql	KrasForge/Oikos legacy/metron-pipelines/compose/init-postgres.sql	
+deploy/docker/mlflow/.env.example	KrasForge/Oikos legacy/metron-pipelines/compose/mlflow/.env.example	
+deploy/docker/mlflow/README.md	KrasForge/Oikos legacy/metron-pipelines/compose/mlflow/README.md	
+deploy/docker/mlflow/docker-compose.mlflow.yml	KrasForge/Oikos legacy/metron-pipelines/compose/mlflow/docker-compose.mlflow.yml	
+deploy/docker/mlflow/logs/.gitkeep	KrasForge/Oikos legacy/metron-pipelines/compose/mlflow/logs/.gitkeep	
+deploy/docker/mlflow/mlruns/.gitkeep	KrasForge/Oikos legacy/metron-pipelines/compose/mlflow/mlruns/.gitkeep	
+deploy/docker/mlflow/start-mlflow.py	KrasForge/Oikos legacy/metron-pipelines/compose/mlflow/start-mlflow.py	
+deploy/docker/vector/docker-compose.qdrant.yml	KrasForge/Oikos legacy/metron-pipelines/compose/vector/docker-compose.qdrant.yml	
+deploy/docker/vector/docker-compose.rag.yml	KrasForge/Oikos legacy/metron-pipelines/compose/vector/docker-compose.rag.yml	
+deploy/docker/vector/init/01-init-pgvector.sh	KrasForge/Oikos legacy/metron-pipelines/compose/vector/init/01-init-pgvector.sh	
+docker-compose.lineage.yml	KrasForge/Oikos legacy/metron-pipelines/compose/docker-compose.lineage.yml	same content
+docker/airflow/.env.example	KrasForge/Oikos legacy/metron-pipelines/compose/airflow/.env.example	same content
+docker/airflow/Dockerfile	KrasForge/Oikos legacy/metron-pipelines/compose/airflow/Dockerfile	same content
+docker/airflow/Dockerfile.dockerignore	KrasForge/Oikos legacy/metron-pipelines/compose/airflow/Dockerfile.dockerignore	same content
+docker/airflow/README.md	KrasForge/Oikos legacy/metron-pipelines/variants/docker/airflow/README.md	differs from the first copy
+docker/airflow/README_updated.md	KrasForge/Oikos legacy/metron-pipelines/variants/docker/airflow/README_updated.md	differs from the first copy
+docker/airflow/docker-compose.airflow.yml	KrasForge/Oikos legacy/metron-pipelines/variants/docker/airflow/docker-compose.airflow.yml	differs from the first copy
+docker/airflow/marquez.yml	KrasForge/Oikos legacy/metron-pipelines/compose/airflow/marquez.yml	same content
+docker/airflow/requirements.txt	KrasForge/Oikos legacy/metron-pipelines/variants/docker/airflow/requirements.txt	differs from the first copy
+docker/docker-compose.cdc.yml	KrasForge/Oikos legacy/metron-pipelines/compose/docker-compose.cdc.yml	same content
+docker/docker-compose.lineage.yml	KrasForge/Oikos legacy/metron-pipelines/compose/docker-compose.lineage.yml	same content
+docker/init-postgres.sql	KrasForge/Oikos legacy/metron-pipelines/variants/docker/init-postgres.sql	differs from the first copy
+docker/mlflow/.env.example	KrasForge/Oikos legacy/metron-pipelines/compose/mlflow/.env.example	same content
+docker/mlflow/README.md	KrasForge/Oikos legacy/metron-pipelines/compose/mlflow/README.md	same content
+docker/mlflow/docker-compose.mlflow.yml	KrasForge/Oikos legacy/metron-pipelines/compose/mlflow/docker-compose.mlflow.yml	same content
+docker/mlflow/logs/.gitignore	KrasForge/Oikos legacy/metron-pipelines/compose/mlflow/logs/.gitignore	
+docker/mlflow/logs/.gitkeep	KrasForge/Oikos legacy/metron-pipelines/compose/mlflow/logs/.gitkeep	same content
+docker/mlflow/mlruns/.gitignore	KrasForge/Oikos legacy/metron-pipelines/compose/mlflow/mlruns/.gitignore	
+docker/mlflow/mlruns/.gitkeep	KrasForge/Oikos legacy/metron-pipelines/compose/mlflow/mlruns/.gitkeep	same content
+docker/mlflow/start-mlflow.py	KrasForge/Oikos legacy/metron-pipelines/compose/mlflow/start-mlflow.py	same content
 docs/archive/demo/demo_ai_summarization.py	imported/demo/demo_ai_summarization.py	
 docs/archive/demo/demo_airflow_bootstrap.py	imported/demo/demo_airflow_bootstrap.py	same content
 docs/archive/demo/demo_airflow_marquez_env_config.py	imported/demo/demo_airflow_marquez_env_config.py	same content
@@ -204,7 +204,7 @@ docs/archive/demo/demo_api_key_management.py	imported/demo/demo_api_key_manageme
 docs/archive/demo/demo_async_scraper.py	imported/demo/demo_async_scraper.py	
 docs/archive/demo/demo_custom_airflow_openlineage.py	imported/demo/demo_custom_airflow_openlineage.py	
 docs/archive/demo/demo_data_validation.py	imported/demo/demo_data_validation.py	
-docs/archive/demo/demo_ddos_protection_complete.sh	imported/demo/demo_ddos_protection_complete.sh	
+docs/archive/demo/demo_ddos_protection_complete.sh	KrasForge/Oikos legacy/metron-pipelines/demo/demo_ddos_protection_complete.sh	
 docs/archive/demo/demo_dynamodb_metadata.py	imported/demo/demo_dynamodb_metadata.py	
 docs/archive/demo/demo_event_detection.py	imported/demo/demo_event_detection.py	
 docs/archive/demo/demo_fake_news_detection.py	imported/demo/demo_fake_news_detection.py	
@@ -218,7 +218,7 @@ docs/archive/demo/demo_monitoring.py	imported/demo/demo_monitoring.py
 docs/archive/demo/demo_multi_language.py	imported/demo/demo_multi_language.py	
 docs/archive/demo/demo_ner.py	imported/demo/demo_ner.py	
 docs/archive/demo/demo_news_pipeline_dag.py	imported/demo/demo_news_pipeline_dag.py	same content
-docs/archive/demo/demo_nginx_monitoring_complete.sh	imported/demo/demo_nginx_monitoring_complete.sh	
+docs/archive/demo/demo_nginx_monitoring_complete.sh	KrasForge/Oikos legacy/metron-pipelines/demo/demo_nginx_monitoring_complete.sh	
 docs/archive/demo/demo_nlp_optimization.py	imported/demo/demo_nlp_optimization.py	
 docs/archive/demo/demo_rate_limiting.py	imported/demo/demo_rate_limiting.py	
 docs/archive/demo/demo_rbac_system.py	imported/demo/demo_rbac_system.py	
@@ -318,8 +318,8 @@ scripts/demo_snowflake_analytics.py	imported/scripts/demo_snowflake_analytics.py
 scripts/demo_streaming_backfill.py	imported/scripts/demo_streaming_backfill.py	
 scripts/fix_timestamp_types.py	imported/scripts/fix_timestamp_types.py	
 scripts/start_application.sh	imported/scripts/start_application.sh	
-scripts/test_cdc_observability.sh	imported/scripts/test_cdc_observability.sh	
-scripts/test_cdc_stack.sh	imported/scripts/test_cdc_stack.sh	
+scripts/test_cdc_observability.sh	KrasForge/Oikos legacy/metron-pipelines/scripts/test_cdc_observability.sh	
+scripts/test_cdc_stack.sh	KrasForge/Oikos legacy/metron-pipelines/scripts/test_cdc_stack.sh	
 scripts/test_hybrid_retrieval_dod.py	imported/legacy-noesis/scripts/test_hybrid_retrieval_dod.py	
 scripts/test_hybrid_retrieval_dod_simple.py	imported/legacy-noesis/scripts/test_hybrid_retrieval_dod_simple.py	
 scripts/test_lexical_search_dod.py	imported/legacy-noesis/scripts/test_lexical_search_dod.py	
@@ -386,12 +386,12 @@ scripts/verify_dod_372.sh	imported/scripts/verify_dod_372.sh
 scripts/verify_issue_369_dod.py	imported/legacy-noesis/scripts/verify_issue_369_dod.py	
 scripts/verify_issue_370_dod.py	imported/scripts/verify_issue_370_dod.py	
 spark/README.md	imported/spark/README.md	
-spark/conf/spark-defaults.conf	imported/spark/conf/spark-defaults.conf	
-spark/docker-compose.iceberg.yml	imported/spark/docker-compose.iceberg.yml	
+spark/conf/spark-defaults.conf	KrasForge/Oikos legacy/metron-pipelines/spark/conf/spark-defaults.conf	
+spark/docker-compose.iceberg.yml	KrasForge/Oikos legacy/metron-pipelines/spark/docker-compose.iceberg.yml	
 spark/download_jars.sh	imported/spark/download_jars.sh	
 spark/jobs/cdc_to_iceberg.py	imported/spark/jobs/cdc_to_iceberg.py	
 spark/requirements.txt	imported/spark/requirements.txt	
-spark/test_iceberg_setup.sh	imported/spark/test_iceberg_setup.sh	
+spark/test_iceberg_setup.sh	KrasForge/Oikos legacy/metron-pipelines/spark/test_iceberg_setup.sh	
 tests/api/test_cache_and_ratelimit.py	imported/tests/api/test_cache_and_ratelimit.py	
 tests/dags/__init__.py	imported/tests/dags/__init__.py	
 tests/dags/conftest.py	imported/tests/dags/conftest.py	
@@ -441,12 +441,12 @@ scripts/commit_async_scraper.sh	imported/scripts/commit_async_scraper.sh
 services/metrics-api/Dockerfile	imported/services/metrics-api/Dockerfile	
 services/metrics-api/README.md	imported/services/metrics-api/README.md	
 services/metrics-api/app.py	imported/services/metrics-api/app.py	
-services/metrics-api/docker-compose.yml	imported/services/metrics-api/docker-compose.yml	
+services/metrics-api/docker-compose.yml	KrasForge/Oikos legacy/metron-pipelines/services/metrics-api/docker-compose.yml	
 services/metrics-api/metrics-api/Dockerfile	imported/services/metrics-api/metrics-api/Dockerfile	
 services/metrics-api/metrics-api/README.md	imported/services/metrics-api/metrics-api/README.md	
 services/metrics-api/metrics-api/__init__.py	imported/services/metrics-api/metrics-api/__init__.py	
 services/metrics-api/metrics-api/app.py	imported/services/metrics-api/metrics-api/app.py	
-services/metrics-api/metrics-api/docker-compose.yml	imported/services/metrics-api/metrics-api/docker-compose.yml	
+services/metrics-api/metrics-api/docker-compose.yml	KrasForge/Oikos legacy/metron-pipelines/services/metrics-api/metrics-api/docker-compose.yml	
 services/metrics-api/metrics-api/pyproject.toml	imported/services/metrics-api/metrics-api/pyproject.toml	
 services/metrics-api/metrics-api/requirements.txt	imported/services/metrics-api/metrics-api/requirements.txt	
 services/metrics-api/metrics-api/test_api.py	imported/services/metrics-api/metrics-api/test_api.py	
