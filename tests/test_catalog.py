@@ -21,6 +21,7 @@ from metron.catalog import DATABASE, MANIFEST, Catalog, CatalogError
 from metron.cli import main
 from metron.contract import load
 from metron.delivery import Bucket, Delivery
+from metron.orchestrator.ledger import DATABASE as LEDGER
 from metron.refinery import build
 
 SPAWN = multiprocessing.get_context("spawn")
@@ -93,6 +94,22 @@ def test_doctor_finds_a_lost_file_a_changed_manifest_and_a_broken_database(lake,
     assert f"snapshot {name} is missing" in problems and "does not say what" in problems
     (lake.root / DATABASE).write_bytes(b"no database" * 1000)
     assert main(common) != 0
+
+
+def test_doctor_finds_a_damaged_page_in_any_snapshot_and_a_broken_ledger(lake, tmp_path, capsys):
+    common = ["--root", str(lake.root), "--assets", str(tmp_path / "assets"), "doctor"]
+    old = build(table(tmp_path), lake)["snapshot_id"]
+    build(table(tmp_path, GOOD + "4,2026-01-04,8\n"), lake)
+    assert main(common) == 0
+    path = lake.directory("demo") / "snapshots" / old / "data.parquet"
+    whole = path.read_bytes()
+    path.write_bytes(whole[:8] + bytes([whole[8] ^ 1]) + whole[9:])  # DuckDB still counts its rows
+    assert duckdb.execute(f"SELECT count(*) FROM '{path}'").fetchall()[0][0] == 3
+    assert main(common) == 1 and f"{old} is not the file of its receipt" in capsys.readouterr().err
+    path.write_bytes(whole)
+    assert main(common) == 0
+    (lake.root / LEDGER).write_bytes(b"no database" * 1000)
+    assert main(common) != 0 and LEDGER in capsys.readouterr().err
 
 
 def test_a_lakehouse_from_before_the_database_is_imported(lake, tmp_path):
