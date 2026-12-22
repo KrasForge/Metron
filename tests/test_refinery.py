@@ -90,9 +90,10 @@ def test_no_row_disappears(lab) -> None:
     receipt = lab.run(GOOD + "1,2026-01-04,7\n4,2027-01-04,7\n5,2026-01-05,8\n", ratio=0.9)
     assert receipt["rows_in"] == 6 == receipt["rows"] + receipt["quarantined"]
     assert receipt["rules"] == {"day:in_the_future": 1, "key:repeated": 2}
-    kept = lab.catalog.path("demo").with_name("quarantine.parquet")
-    assert sorted(duckdb.sql(f"SELECT id, violated_rule FROM read_parquet('{kept}')").fetchall()) == [
-        ("1", "key:repeated"), ("1", "key:repeated"), ("4", "day:in_the_future")]
+    kept = lab.catalog.root / "_quarantine/demo" / f"{receipt['run_id']}.parquet"
+    rows = duckdb.sql(f"SELECT id, violated_rule_id, source_locator FROM read_parquet('{kept}')").fetchall()
+    assert rows == [("1", "key:repeated", "line 2"), ("1", "key:repeated", "line 5"),
+                    ("4", "day:in_the_future", "line 6")]
 
 
 def test_the_same_data_makes_no_second_snapshot(lab) -> None:

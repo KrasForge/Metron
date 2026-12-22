@@ -15,6 +15,12 @@ TYPES = {"text": "VARCHAR", "integer": "BIGINT", "number": "DOUBLE", "boolean": 
 NAME = re.compile(r"[a-z][a-z0-9_]*")
 #: Types a column may be changed to without losing a value.
 WIDER = {("integer", "number"), ("date", "timestamp")}
+#: What a text can hold that is refused unless ``may_contain`` allows it. See ``wap/hygiene.py``.
+HYGIENE = ("secrets", "random_text", "personal_data")
+#: Columns the quarantine file adds to those of the table.
+RESERVED = {"violated_rule_id", "source_locator", "source_text"}
+CHECKS = {"event_time", "on_row_violation", "max_quarantine_ratio", "min_rows", "max_shrink_ratio",
+          "max_growth_ratio", "max_drift", "may_contain"}
 
 
 class ContractError(ValueError):
@@ -27,6 +33,17 @@ class Column:
     type: str
     required: bool = False
     unit: str | None = None
+    max_null_ratio: float | None = None  # None: only a sudden rise against the last snapshot is refused
+    may_contain: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class ForeignKey:
+    """Values of ``columns`` exist as ``references`` in the published table of ``asset``. An empty one is allowed."""
+
+    columns: tuple[str, ...]
+    asset: str
+    references: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -47,6 +64,11 @@ class Asset:
     schedule: dict[str, Any] = field(default_factory=dict)  # every_minutes, for ``metron orchestrate``
     #: name in ``transform.sql`` -> id of the asset it reads. An asset has a source or inputs, not both.
     inputs: dict[str, str] = field(default_factory=dict)
+    on_row_violation: str = "quarantine"  # or "fail_closed": one bad row stops the run
+    max_growth_ratio: float | None = None  # None: refuse a table of 1,000 rows or more that grew more than tenfold
+    max_drift: float = 0.3  # how far the values of a number may move between snapshots; 1 turns it off
+    may_contain: tuple[str, ...] = ()  # of HYGIENE, for every column
+    foreign_keys: tuple[ForeignKey, ...] = ()
 
     def schema(self) -> dict[str, Any]:
         return {
@@ -69,7 +91,8 @@ def load(directory: Path) -> Asset:
     except (OSError, tomllib.TOMLDecodeError) as error:
         raise ContractError(f"{path}: {error}") from error
     try:
-        columns = tuple(Column(**item) for item in raw["columns"])
+        columns = tuple(Column(**{**item, "may_contain": tuple(item.get("may_contain", ()))})
+                        for item in raw["columns"])
         checks, sql = raw.get("checks", {}), directory / "transform.sql"
         asset = Asset(
             id=raw["id"], title=raw["title"], directory=directory, version=int(raw["version"]), columns=columns,
@@ -79,6 +102,12 @@ def load(directory: Path) -> Asset:
             transform=sql.read_text(encoding="utf-8") if sql.is_file() else "SELECT * FROM raw",
             meta=dict(raw.get("meta", {})), schedule=dict(raw.get("schedule", {})),
             inputs=dict(raw.get("inputs", {})),
+            on_row_violation=checks.get("on_row_violation", "quarantine"),
+            max_growth_ratio=float(checks["max_growth_ratio"]) if "max_growth_ratio" in checks else None,
+            max_drift=float(checks.get("max_drift", 0.3)), may_contain=tuple(checks.get("may_contain", ())),
+            foreign_keys=tuple(
+                ForeignKey(tuple(item["columns"]), item["asset"], tuple(item.get("references", item["columns"])))
+                for item in raw.get("foreign_keys", [])),
         )
     except (KeyError, TypeError, ValueError) as error:
         raise ContractError(f"{path}: {type(error).__name__}: {error}") from error
@@ -104,7 +133,36 @@ def load(directory: Path) -> Asset:
         raise ContractError(f"{path}: a schedule is every_minutes, a number above zero")
     if asset.event_time and asset.event_time not in names:
         raise ContractError(f"{path}: event_time names a column of the table")
+    if wrong := _wrong_checks(asset, checks):
+        raise ContractError(f"{path}: {wrong}")
     return asset
+
+
+def _wrong_checks(asset: Asset, checks: dict[str, Any]) -> str | None:
+    """A misspelt or impossible check would pass everything, so it is an error."""
+    types = {c.name: c.type for c in asset.columns}
+    shares = [asset.max_quarantine_ratio, asset.max_shrink_ratio, asset.max_drift,
+              *(c.max_null_ratio for c in asset.columns if c.max_null_ratio is not None)]
+    if unknown := sorted(set(checks) - CHECKS):
+        return f"unknown checks {unknown}"
+    if taken := sorted(RESERVED & set(types)):
+        return f"the quarantine file needs the column names {taken}"
+    if asset.event_time and types[asset.event_time] not in ("date", "timestamp"):
+        return "event_time is a date or a timestamp"
+    if not all(0 <= share <= 1 for share in shares) or (asset.max_growth_ratio or 0) < 0:
+        return "a ratio lies between 0 and 1, max_growth_ratio is 0 or more"
+    if asset.on_row_violation not in ("quarantine", "fail_closed"):
+        return "on_row_violation is quarantine or fail_closed"
+    if asset.on_row_violation == "fail_closed" and asset.max_quarantine_ratio:
+        return "an asset that fails closed has no max_quarantine_ratio"
+    if set(asset.may_contain).union(*(c.may_contain for c in asset.columns)) - set(HYGIENE):
+        return f"may_contain is a list of {list(HYGIENE)}"
+    for key in asset.foreign_keys:
+        if not key.columns or set(key.columns) - set(types) or len(key.columns) != len(key.references):
+            return "a foreign key names columns of the table, and as many references"
+        if not NAME.fullmatch(key.asset) or key.asset == asset.id or not all(map(NAME.fullmatch, key.references)):
+            return "a foreign key points to columns of another asset"
+    return None
 
 
 def breaking_changes(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
@@ -117,6 +175,8 @@ def breaking_changes(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
             found.append(f"column {name} changes from {a['type']} to {b['type']}")
         if a["unit"] != b["unit"]:
             found.append(f"column {name} changes its unit from {a['unit']} to {b['unit']}")
+        if a.get("required") and not b.get("required"):
+            found.append(f"column {name} may now be empty")
     if old["key"] != new["key"]:
         found.append("the key changes")
     return sorted(found)

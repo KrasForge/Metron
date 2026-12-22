@@ -74,6 +74,32 @@ needs reshaping, `transform.sql`, a query over `raw`. `metron build <id>` does t
 - **Breaking changes need a new version and a crosswalk.** A dropped column, a narrower type or another unit is
   refused otherwise.
 
+## Checks and receipts
+
+```bash
+metron audit <snapshot>                      # run the checks again, on the files as they are now
+metron diff <old> <new>                      # schema, rows, keys, quantiles; --json
+metron quarantine inspect <run>              # the rows a run set aside, each with its line in the source
+```
+
+Always checked: types, key, required values, quotes and fields of each CSV line, secrets, personal data, and against
+the snapshot before: size, share of missing values, distribution of numbers. The rest is set in `asset.toml`:
+
+| `[checks]` | Default |
+|---|---|
+| `event_time`: a column without a time after the run | none |
+| `on_row_violation`: `quarantine`, or `fail_closed` | `quarantine`, with `max_quarantine_ratio = 0` |
+| `max_shrink_ratio`, `max_growth_ratio` | 0.5, and tenfold from 1,000 rows on |
+| `max_drift`: 0 to 1, 1 is off. How it is measured: `src/metron/wap/audit.py` | 0.3 |
+| `may_contain`: `secrets`, `random_text`, `personal_data`; also for one column | nothing |
+
+A column may have `max_null_ratio`. `[[foreign_keys]]` has `columns`, `asset` and `references`. A secret is never
+allowed by a ratio, and the quarantine file holds `[removed]` in its place.
+
+Rejected rows lie in `<root>/_quarantine/<asset>/<run>.parquet`, no longer in the snapshot, so they are not copied to
+S3. With `METRON_RECEIPT_KEY` (or `METRON_RECEIPT_KEY_FILE`, 32 characters or more) receipts are signed with an HMAC:
+it shows a change by anybody without the key. Without one, `signature` is null.
+
 ## `imported/`
 
 Data pipeline code moved from Noesis (Airflow, dbt, Spark, lineage, CDC, data quality), kept for reuse. It is not

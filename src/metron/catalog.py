@@ -1,7 +1,7 @@
 """Published snapshots. A snapshot never changes; the database says which one is current, on which branch, since when.
 
     <root>/catalog.db                                 the source of truth (SQLite, WAL)
-    <root>/<asset>/snapshots/<snapshot id>/           data.parquet, quarantine.parquet, receipt.json
+    <root>/<asset>/snapshots/<snapshot id>/           data.parquet, receipt.json
     <root>/<asset>/current_manifest.json              the state of ``main``, exported for other programs
 
 A publication is complete on disk before one transaction makes it current, so readers never wait for a writer and
