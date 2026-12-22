@@ -67,7 +67,11 @@ def check(db: duckdb.DuckDBPyConnection, sql: str, tables: set[str]) -> str:
             continue
         left += node.values()
         if isinstance(node.get("cte_map"), dict):
-            known |= {entry["key"].lower() for entry in node["cte_map"]["map"]}
+            named = {entry["key"].lower() for entry in node["cte_map"]["map"]}
+            # A name counts everywhere here, not only where it is visible: it may not pass for a file or a schema.
+            if wrong := sorted(name for name in named if not name.replace("_", "a").isalnum()):
+                raise Refused(f"WITH {', '.join(wrong)}: use letters, digits and underscores")
+            known |= named
         if node.get("type") == "SHOW_REF":
             raise Refused("only a SELECT may run here")
         if node.get("type") == "BASE_TABLE":

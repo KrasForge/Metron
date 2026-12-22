@@ -211,3 +211,16 @@ def test_usual_sql_works(table):
     ) == [["2026-01-02", "1.50", "nan", [1, 2], {"a": 1}, None, "ä"]]
     with pytest.raises(CatalogError, match="nothing"):
         ask("SELECT nothing FROM published")
+
+
+@pytest.mark.parametrize("name", ["{other}", "information_schema.tables", "main.duckdb_views"])
+def test_a_subquery_may_not_be_named_like_a_file_or_a_schema(name, table):
+    name = name.format(other=table.with_name("other.parquet"))
+    source = ".".join(f'"{part}"' for part in name.split(".")) if "/" not in name else f'"{name}"'
+    with pytest.raises(CatalogError, match="use letters, digits and underscores"):
+        sandbox.query(f'SELECT * FROM (WITH "{name}" AS (SELECT 1) SELECT 1) a, {source} b', "t", table, 10)
+
+
+def test_an_ordinary_subquery_works(table):
+    found = sandbox.query("WITH Big_2 AS (SELECT i FROM t WHERE i > 4997) SELECT count(*) FROM big_2", "t", table, 10)
+    assert found["rows"] == [[2]]
