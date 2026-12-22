@@ -8,6 +8,8 @@ license = { file = "LICENSE" }
 dependencies = ["duckdb>=1.1"]
 
 [project.optional-dependencies]
+s3 = ["boto3>=1.35,<2"]
+nats = ["nats-py>=2.9,<3"]
 dev = ["pytest>=8", "ruff"]
 
 [project.scripts]
