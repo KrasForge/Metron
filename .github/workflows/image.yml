@@ -9,7 +9,7 @@ permissions: {}
 jobs:
   image:
     permissions: {contents: read, packages: write, id-token: write}
-    uses: KrasForge/Oikos/.github/workflows/publish-image.yml@roadmap/supply
+    uses: KrasForge/Oikos/.github/workflows/publish-image.yml@main
     with:
       image: metron
       # The shipped assets are readable, and a table from a local file goes through the gate.
