@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import os
+import pkgutil
 import sys
 from pathlib import Path
 
 import duckdb
 
-from . import __version__
+from . import __version__, commands
 from .catalog import Catalog, CatalogError
 from .contract import Asset, ContractError, load
 from .delivery import Delivery
@@ -40,24 +42,28 @@ def main(arguments: list[str] | None = None) -> int:
     parser.add_argument("--assets", type=Path, action="append",
                         help="a directory of assets (default: ./assets and $METRON_ASSETS)")
     parser.add_argument("--root", type=Path, default=Path(os.environ.get("METRON_ROOT", "lakehouse")))
-    commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("list", help="the assets and their current snapshots")
-    commands.add_parser("doctor", help="read every definition and every published table")
-    one = commands.add_parser("build", help="run assets through the gate")
+    sub = parser.add_subparsers(dest="command", required=True)
+    runs = {"list": _list, "doctor": _doctor, "build": _build, "orchestrate": _orchestrate, "path": _path,
+            "alive": lambda options, *_: alive(options.root, options.within), "quarantine": _quarantine}
+    for module in pkgutil.iter_modules(commands.__path__):
+        runs |= importlib.import_module(f"{commands.__name__}.{module.name}").add(sub)
+    sub.add_parser("list", help="the assets and their current snapshots")
+    sub.add_parser("doctor", help="read every definition and every published table")
+    one = sub.add_parser("build", help="run assets through the gate")
     one.add_argument("ids", nargs="*", help="asset ids (default: all)")
     one.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2GB"))
     one.add_argument("--threads", type=int, default=int(os.environ.get("METRON_THREADS", "3")))
-    loop = commands.add_parser("orchestrate", help="build what is due, again and again, and deliver it")
+    loop = sub.add_parser("orchestrate", help="build what is due, again and again, and deliver it")
     loop.add_argument("--every", type=float, default=60, metavar="MINUTES", help="for assets without a schedule")
     loop.add_argument("--once", action="store_true", help="one round, then exit")
     loop.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2GB"))
     loop.add_argument("--threads", type=int, default=int(os.environ.get("METRON_THREADS", "3")))
-    healthy = commands.add_parser("alive", help="exit 0 if the orchestrator came round recently")
+    healthy = sub.add_parser("alive", help="exit 0 if the orchestrator came round recently")
     healthy.add_argument("--within", type=float, default=900, metavar="SECONDS")
-    path = commands.add_parser("path", help="the Parquet file of a table, now or at a time")
+    path = sub.add_parser("path", help="the Parquet file of a table, now or at a time")
     path.add_argument("id")
     path.add_argument("--as-of", help="UTC time, for example 2026-12-20T12:00:00")
-    bad = commands.add_parser("quarantine", help="the rows the last run set aside, by the rule they broke")
+    bad = sub.add_parser("quarantine", help="the rows the last run set aside, by the rule they broke")
     bad.add_argument("id")
     options = parser.parse_args(arguments)
     extra = [Path(p) for p in os.environ.get("METRON_ASSETS", "").split(os.pathsep) if p]
@@ -66,9 +72,7 @@ def main(arguments: list[str] | None = None) -> int:
     for problem in wrong:
         print("unreadable asset:", problem, file=sys.stderr)
     try:
-        return {"list": _list, "doctor": _doctor, "build": _build, "orchestrate": _orchestrate,
-                "alive": lambda options, *_: alive(options.root, options.within), "path": _path, "quarantine": _quarantine}[
-            options.command](options, assets, catalog, wrong)
+        return runs[options.command](options, assets, catalog, wrong)
     except (CatalogError, ContractError) as error:
         print(error, file=sys.stderr)
         return 2
