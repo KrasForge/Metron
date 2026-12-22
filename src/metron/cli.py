@@ -8,17 +8,20 @@ import json
 import os
 import pkgutil
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import duckdb
 
 from . import __version__, commands
-from .catalog import Catalog, CatalogError
+from .catalog import QUARANTINE, Catalog, CatalogError
 from .contract import Asset, ContractError, load
 from .delivery import Delivery
 from .orchestrator import Orchestrator, alive
-from .refinery import QUARANTINE, RUN_ID, Refused, build
+from .orchestrator.planner import partitions
+from .partitions import PartitionError, within
+from .refinery import RUN_ID, Refused, build
 
 
 def find(directories: list[Path]) -> tuple[dict[str, Asset], list[str]]:
@@ -54,6 +57,7 @@ def main(arguments: list[str] | None = None) -> int:
     one.add_argument("ids", nargs="*", help="asset ids (default: all)")
     one.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2GB"))
     one.add_argument("--threads", type=int, default=int(os.environ.get("METRON_THREADS", "3")))
+    one.add_argument("--partitions", metavar="RANGE", help="only these, for example 2026-01..2026-03")
     one.add_argument("--branch", default="main", help="publish on a branch (metron branch create)")
     loop = sub.add_parser("orchestrate", help="build what is due, again and again, and deliver it")
     loop.add_argument("--every", type=float, default=60, metavar="MINUTES", help="for assets without a schedule")
@@ -76,7 +80,7 @@ def main(arguments: list[str] | None = None) -> int:
         print("unreadable asset:", problem, file=sys.stderr)
     try:
         return runs[options.command](options, assets, catalog, wrong)
-    except (CatalogError, ContractError) as error:
+    except (CatalogError, ContractError, PartitionError) as error:
         print(error, file=sys.stderr)
         return 2
 
@@ -112,12 +116,18 @@ def _build(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catal
     catalog, failed = catalog.on(options.branch), 0
     for key in options.ids or sorted(assets):
         try:
-            receipt = build(assets[key], catalog, memory=options.memory, threads=options.threads)
+            receipt = build(assets[key], catalog, partitions=_partitions(assets[key], options.partitions),
+                            memory=options.memory, threads=options.threads)
             print(f"{key}: {receipt['status']}, {receipt['rows']} rows, {receipt['quarantined']} set aside")
         except (Refused, ContractError, CatalogError, duckdb.Error, OSError) as error:
             failed += 1
             print(error if isinstance(error, Refused) else f"{key} failed: {error}", file=sys.stderr)
     return 1 if failed else 0
+
+
+def _partitions(asset: Asset, text: str | None) -> list[str] | None:
+    now = datetime.now(UTC).replace(tzinfo=None)
+    return None if text is None else within(asset.partitions, partitions(asset, now), text)
 
 
 def _orchestrate(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalog, wrong: list[str]) -> int:
