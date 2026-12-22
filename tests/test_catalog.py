@@ -7,6 +7,7 @@ import multiprocessing
 import os
 import random
 import signal
+import sqlite3
 import time
 from datetime import UTC, datetime, timedelta
 
@@ -60,6 +61,23 @@ def lake(tmp_path):
 
 
 # Starting
+
+def test_init_and_doctor_need_no_network_and_can_run_again(tmp_path, monkeypatch, capsys):
+    def no_network(*_):
+        raise AssertionError("the network was used")
+
+    monkeypatch.setattr("socket.socket.connect", no_network)
+    common = ["--root", str(tmp_path / "lake"), "--assets", str(tmp_path / "assets")]
+    assert main([*common, "doctor"]) == 1
+    assert "run metron init" in capsys.readouterr().err and not (tmp_path / "lake").exists()
+    assert main([*common, "init"]) == 0 and (tmp_path / "assets").is_dir()
+    before = (tmp_path / "lake" / DATABASE).read_bytes()
+    assert main([*common, "init"]) == 0 and (tmp_path / "lake" / DATABASE).read_bytes() == before
+    assert main([*common, "doctor"]) == 0
+    assert "0 assets, 0 published, 0 problems" in capsys.readouterr().out
+    with sqlite3.connect(tmp_path / "lake" / DATABASE) as db:
+        assert db.execute("PRAGMA journal_mode").fetchone() == ("wal",)
+
 
 def test_doctor_finds_a_lost_file_a_changed_manifest_and_a_broken_database(lake, tmp_path, capsys):
     name = put(lake, 1)

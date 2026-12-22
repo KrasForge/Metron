@@ -19,7 +19,8 @@ import duckdb
 
 from . import sources
 from .catalog import Catalog, utc, write_json
-from .contract import TYPES, Asset, breaking_changes
+from .contract import TYPES, Asset
+from .registry import Registry
 
 RECEIPT = "metron-receipt-v1"
 
@@ -80,7 +81,7 @@ def build(asset: Asset, catalog: Catalog, *, now: datetime | None = None, memory
                 "asset_sha256": asset.digest(), "schema": asset.schema(), "source": origin,
             }
             receipt |= _stage(asset, stage, now, memory, threads, files)
-            receipt["problems"] = _audit(asset, receipt, before)
+            receipt["problems"] = _audit(asset, receipt, before) + Registry(catalog).problems(asset, before)
             if receipt["problems"]:
                 receipt["status"] = "refused"
                 write_json(home / "last_refusal.json", receipt)
@@ -163,7 +164,4 @@ def _audit(asset: Asset, receipt: dict[str, Any], before: dict[str, Any] | None)
         last = before["history"][-1]
         if last["rows"] and receipt["rows"] < last["rows"] * (1 - asset.max_shrink_ratio):
             problems.append(f"the table shrinks from {last['rows']} to {receipt['rows']} rows")
-        if asset.version <= last["schema"]["version"]:
-            broken = breaking_changes(last["schema"], asset.schema())
-            problems += [f"{change}; raise the version to publish it" for change in broken]
     return problems
