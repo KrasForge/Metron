@@ -1,0 +1,143 @@
+"""``metron orchestrate``: builds what has to be built and delivers what was published.
+
+One orchestrator per root, guarded by a lock. A source is asked when its last attempt is older than ``[schedule]
+every_minutes`` in its ``asset.toml`` (default: the loop's own interval), or earlier if a table below it promises to
+be fresher ([freshness] max_lag_minutes). A table that reads others is built when their rows changed, and only the
+partitions that read them. A new definition is built at once. Attempts are remembered on disk, so a restart does not
+fetch everything again. A refused or failed table does not hold up the others; it is tried again when it is next due.
+"""
+
+from __future__ import annotations
+
+import fcntl
+import signal
+import sys
+import threading
+import time
+from collections.abc import Callable
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import duckdb
+
+from .. import cells
+from ..catalog import Catalog, CatalogError
+from ..compiler.graph import order
+from ..contract import Asset, ContractError
+from ..delivery import Delivery
+from ..refinery import Refused, build
+from . import planner
+from .ledger import QUARANTINED, VERIFIED, Ledger
+
+ERRORS = (ContractError, CatalogError, duckdb.Error, OSError)
+
+
+class Orchestrator:
+    def __init__(self, catalog: Catalog, find: Callable[[], dict[str, Asset]], delivery: Delivery, *,
+                 every_minutes: float = 60, memory: str = "2GB", threads: int = 3,
+                 clock: Callable[[], float] = time.time) -> None:
+        self.catalog, self.find, self.delivery = catalog, find, delivery
+        self.every_minutes, self.memory, self.threads, self.clock = every_minutes, memory, threads, clock
+        catalog.root.mkdir(parents=True, exist_ok=True)
+        self.ledger = Ledger(catalog.root)
+
+    def tick(self) -> dict[str, str]:
+        """Build what is due, then deliver what is pending. Returns what happened to each asset."""
+        happened: dict[str, str] = {}
+        assets, wrong = planner.complete(self.find())
+        happened |= {key: f"failed: {problem}" for key, problem in wrong.items()}
+        demands = planner.demands(assets)
+        for key in order(assets):
+            due, partitions = self._due(assets[key], demands.get(key))
+            if due:
+                happened[key] = self._build(assets[key], partitions, demands.get(key))
+        for key in self.catalog.assets():
+            try:
+                if done := self.delivery.deliver(key):
+                    happened[key] = "; ".join(filter(None, [happened.get(key), f"{done} delivered"]))
+            except Exception as error:  # noqa: BLE001 - whatever the network says, the next tick tries again
+                happened[key] = "; ".join(filter(None, [happened.get(key), f"not delivered: {error}"]))
+        return happened
+
+    def _due(self, asset: Asset, demand: float | None) -> tuple[bool, list[str] | None]:
+        """Whether to build it now, and which partitions; None: the run finds out by itself."""
+        last = self.ledger.times().get(asset.id)
+        if asset.inputs:
+            every = float(asset.schedule.get("every_minutes", self.every_minutes)) * 60
+            waited = last is None or self.clock() - last["attempted_at"] >= every
+            # A schedule of its own means: not more often than this. What was refused is tried again as often.
+            found = planner.state(asset, self.catalog, self.ledger, datetime.now(UTC).replace(tzinfo=None))
+            wanted = (planner.MISSING, planner.STALE, *([QUARANTINED] if waited else []))
+            chosen = [k for k, cell in found.items() if cell.state in wanted and cell.ready]
+            return bool(chosen) and (waited or not asset.schedule), chosen
+        if last is None or last["attempted_code"] != cells.code(asset):
+            return True, None
+        pause = planner.interval(asset, demand, self.every_minutes)
+        return pause is not None and self.clock() - last["attempted_at"] >= pause, None
+
+    def _build(self, asset: Asset, partitions: list[str] | None, demand: float | None) -> str:
+        now = datetime.now(UTC).replace(tzinfo=None)
+        self.ledger.attempted(asset.id, self.clock(), cells.code(asset), demand)
+        wave = f"metron:tick:{asset.id}"
+        self.ledger.begin(wave, {asset.id: partitions or planner.partitions(asset, now)})
+        try:
+            receipt = build(asset, self.catalog, partitions=partitions, memory=self.memory, threads=self.threads)
+            settled(self.ledger, asset.id, receipt)
+            self.ledger.checked(asset.id, self.clock())
+            return f"{receipt['status']}, {receipt['rows']} rows, {receipt['quarantined']} set aside"
+        except Refused as refused:
+            settled(self.ledger, asset.id, refused.receipt)
+            return str(refused)
+        except ERRORS as error:
+            if asset.inputs:  # nobody has to be asked, so it fails again until something changes, or is due again
+                found = planner.state(asset, self.catalog, self.ledger, now)
+                failed: dict[str, dict[str, Any]] = {k: {"code_sha256": found[k].code_sha256, "upstream_sha256":
+                                                         found[k].upstream_sha256} for k in partitions or found}
+                self.ledger.record(asset.id, failed, QUARANTINED, f"failed: {error}")
+            return f"failed: {error}"
+        finally:
+            self.ledger.end(wave)
+
+    def run(self, *, once: bool = False, poll_seconds: float = 15) -> int:
+        stop = threading.Event()
+        with open(self.catalog.root / ".orchestrator.lock", "w") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise CatalogError(f"another orchestrator works on {self.catalog.root}") from None
+            self.ledger.recover()
+            if not once:
+                # A build that runs is finished; its result is delivered after the restart.
+                for number in (signal.SIGTERM, signal.SIGINT):
+                    signal.signal(number, lambda *_: stop.set())
+            while True:
+                happened = self.tick()
+                for key, what in happened.items():
+                    print(f"{datetime.now(UTC):%Y-%m-%dT%H:%M:%SZ} {key}: {what}", flush=True)
+                (self.catalog.root / ".alive").touch()
+                if once:
+                    return 1 if any("failed" in w or "not " in w for w in happened.values()) else 0
+                if stop.wait(poll_seconds):
+                    return 0
+
+
+def settled(ledger: Ledger, asset: str, receipt: dict[str, Any]) -> None:
+    """Keep what the published snapshot does not say about the partitions of a run."""
+    built = {key: receipt["partitions"][key] for key in receipt["built"]}
+    if receipt["status"] == "published":
+        ledger.forget(asset, built)
+    elif receipt["status"] == "unchanged":
+        ledger.record(asset, built, VERIFIED)
+    else:
+        ledger.record(asset, built, QUARANTINED, "; ".join(receipt["problems"]))
+
+
+def alive(root: Path, seconds: float) -> int:
+    """For a health check: did the loop come round recently?"""
+    path = root / ".alive"
+    age = time.time() - path.stat().st_mtime if path.is_file() else None
+    if age is None or age > seconds:
+        print("the orchestrator has not come round " + ("yet" if age is None else f"for {age:.0f} s"), file=sys.stderr)
+        return 1
+    return 0
