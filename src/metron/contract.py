@@ -10,6 +10,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .wap.hygiene import found_in
+
 TYPES = {"text": "VARCHAR", "integer": "BIGINT", "number": "DOUBLE", "boolean": "BOOLEAN", "date": "DATE",
          "timestamp": "TIMESTAMP"}
 NAME = re.compile(r"[a-z][a-z0-9_]*")
@@ -143,6 +145,9 @@ def _wrong_checks(asset: Asset, checks: dict[str, Any]) -> str | None:
     types = {c.name: c.type for c in asset.columns}
     shares = [asset.max_quarantine_ratio, asset.max_shrink_ratio, asset.max_drift,
               *(c.max_null_ratio for c in asset.columns if c.max_null_ratio is not None)]
+    # Both are written to the receipt, which is copied to S3.
+    if any(found_in(str(text), ("random_text", "personal_data")) for text in (asset.transform, *asset.source.values())):
+        return "the source or transform.sql holds what looks like a secret"
     if unknown := sorted(set(checks) - CHECKS):
         return f"unknown checks {unknown}"
     if taken := sorted(RESERVED & set(types)):

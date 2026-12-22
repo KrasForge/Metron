@@ -100,6 +100,14 @@ Rejected rows lie in `<root>/_quarantine/<asset>/<run>.parquet`, no longer in th
 S3. With `METRON_RECEIPT_KEY` (or `METRON_RECEIPT_KEY_FILE`, 32 characters or more) receipts are signed with an HMAC:
 it shows a change by anybody without the key. Without one, `signature` is null.
 
+## What a change breaks
+
+`metron plan` (`pip install 'metron[lineage]'`) compares the definitions with what is published. It follows
+each column through the SQL and names every column below a change, and every program in `consumers/*.toml`
+that reads one: `breaks`, `widened` or `recompute`. It exits with 1 if something breaks. `--select <asset>+`
+shows an asset and what reads it, `--json` is for machines. SQL it cannot follow counts as affected. Assets
+are SQL; there are no Python assets.
+
 ## `imported/`
 
 Data pipeline code moved from Noesis (Airflow, dbt, Spark, lineage, CDC, data quality), kept for reuse. It is not

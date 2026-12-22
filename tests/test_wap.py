@@ -271,3 +271,13 @@ def test_a_required_column_that_may_be_empty_is_a_breaking_change(lab) -> None:
     (asset.directory / "asset.toml").write_text(text)
     with pytest.raises(Refused, match="column day may now be empty; raise the version"):
         build(load(asset.directory), lab.catalog)
+
+
+def test_a_definition_with_a_secret_is_refused_because_receipts_repeat_it(lab) -> None:
+    asset = lab.define()
+    assert lab.run()["definition"] == {"transform": asset.transform, "inputs": {}, "source": asset.source}
+    path = asset.directory / "asset.toml"
+    path.write_text(path.read_text().replace('"data.csv"', '"data.csv?api_' + 'key=' + "a1b2" * 6 + '"'))
+    with pytest.raises(ContractError, match="holds what looks like a secret") as error:
+        load(asset.directory)
+    assert "a1b2" not in str(error.value)

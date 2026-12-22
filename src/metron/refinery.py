@@ -131,6 +131,7 @@ def _run(asset: Asset, catalog: Catalog, now: datetime, memory: str, threads: in
         receipt: dict[str, Any] = {
             "contract": receipts.CONTRACT, "asset": asset.id, "run_id": run_id, "branch": catalog.branch,
             "recorded_at": now.isoformat(timespec="seconds"), "asset_sha256": asset.digest(), "schema": asset.schema(), "source": origin,
+            "definition": {"transform": asset.transform, "inputs": asset.inputs, "source": asset.source},
             "foreign_keys": [{"columns": list(k.columns), "references": list(k.references)} | pin(k.asset)
                              for k in asset.foreign_keys],
             "previous": last["snapshot_id"] if last else None, **result,
