@@ -18,7 +18,7 @@ import threading
 import time
 import uuid
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -31,7 +31,8 @@ from ..compiler.graph import order
 from ..contract import Asset, ContractError
 from ..delivery import Delivery
 from ..refinery import Refused, build
-from . import planner, wave
+from . import circuit, planner, sensors, wave
+from .backfill import status
 from .ledger import DONE, FAILED, QUARANTINED, VERIFIED, Ledger
 from .remote import Praxis
 
@@ -59,6 +60,13 @@ class Orchestrator:
         happened |= {key: f"failed: {problem}" for key, problem in wrong.items()}
         demands = planner.demands(assets)
         for key in order(assets):
+            if key in planner.circuits(assets, self.ledger):
+                continue
+            try:
+                if assets[key].sensor:
+                    sensors.look(assets[key], self.ledger, self.clock())
+            except Exception as error:  # noqa: BLE001 - as with a delivery, the next look tries again
+                happened[key] = f"its sensor failed: {error}"
             if what := self._asset(assets, key, demands.get(key)):
                 happened[key] = what
         for key in self.catalog.assets():
@@ -67,6 +75,13 @@ class Orchestrator:
                     happened[key] = "; ".join(filter(None, [happened.get(key), f"{done} delivered"]))
             except Exception as error:  # noqa: BLE001 - whatever the network says, the next tick tries again
                 happened[key] = "; ".join(filter(None, [happened.get(key), f"not delivered: {error}"]))
+        for key, row in self.ledger.tripped().items():
+            try:
+                if self.delivery.send and not row["announced"]:
+                    self.delivery.send(circuit.event(assets, row))
+                    self.ledger.announced(key)
+            except Exception as error:  # noqa: BLE001
+                happened[key] = "; ".join(filter(None, [happened.get(key), f"circuit not announced: {error}"]))
         return happened
 
     def _asset(self, assets: dict[str, Asset], key: str, demand: float | None) -> str | None:
@@ -74,10 +89,18 @@ class Orchestrator:
         asset, left = assets[key], self.ledger.unfinished(key)
         if left:  # a process died in the middle; the same name again, so nothing is submitted twice
             return self._build(assets, asset, left[1], demand, left[0])
+        if (changes := circuit.of_upstream(asset, self.catalog)) and circuit.trip(
+                self.ledger, key, f"{datetime.now(UTC):%Y%m%dT%H%M%S}", changes):
+            return f"circuit tripped: {'; '.join(changes)}"
+        asked = sensors.pending(asset, self.ledger, self.clock())
         due, partitions = self._due(asset, demand)
-        if not due:
+        if not due and not asked:
             return None
-        return self._build(assets, asset, partitions or [], demand, f"metron:tick:{key}:{uuid.uuid4().hex}")
+        what = self._build(assets, asset, partitions or [], demand,
+                           asked[0] if asked else f"metron:tick:{key}:{uuid.uuid4().hex}")
+        if asked:
+            self.ledger.handled(key, asked[1])
+        return what
 
     def _due(self, asset: Asset, demand: float | None) -> tuple[bool, list[str] | None]:
         """Whether to build it now, and which partitions; None: the run finds out by itself."""
@@ -93,6 +116,8 @@ class Orchestrator:
         if last is None or last["attempted_code"] != cells.code(asset):
             return True, None
         pause = planner.interval(asset, demand, self.every_minutes)
+        if pause is None and (last["checked_at"] or 0) < last["attempted_at"]:
+            pause = self.every_minutes * 60  # the run its sensor asked for did not end well
         return not last["attempted_at"] or pause is not None and self.clock() - last["attempted_at"] >= pause, None
 
     def _build(self, assets: dict[str, Asset], asset: Asset, partitions: list[str], demand: float | None,
@@ -112,8 +137,7 @@ class Orchestrator:
         except (Refused, *ERRORS) as error:
             refused = error.receipt if isinstance(error, Refused) else getattr(error, "receipts", {}).get(asset.id)
             if refused:
-                what = str(error)
-                settled(self.ledger, asset.id, refused)
+                what = str(error) + self._refused(refused)
             else:
                 what = f"failed: {error}"
                 if asset.inputs:  # nobody has to be asked, so it fails again until something changes, or it is due
@@ -124,6 +148,13 @@ class Orchestrator:
         self.ledger.end(key)  # not after a KeyboardInterrupt: then it is unfinished
         wave.discard(self.catalog, key)
         return what
+
+    def _refused(self, receipt: dict[str, Any]) -> str:
+        settled(self.ledger, receipt["asset"], receipt)
+        changes = circuit.of_run(receipt)
+        if changes and circuit.trip(self.ledger, receipt["asset"], receipt["run_id"], changes):
+            return "; circuit tripped"
+        return ""
 
     def _remote(self, assets: dict[str, Asset], key: str, row: str, chosen: wave.Cells) -> dict[str, dict[str, Any]]:
         assert self.praxis
@@ -142,6 +173,13 @@ class Orchestrator:
             assets, wrong = planner.complete(self.find())
             if gone := sorted(set(chosen) - set(assets)):
                 raise ContractError(f"{gone[0]}: {wrong.get(gone[0], 'there is no such asset any more')}")
+            if stopped := sorted(set(chosen) & set(planner.circuits(assets, self.ledger))):
+                raise CatalogError(f"an open circuit stops {', '.join(stopped)}")
+            coming = {asset: assets[asset] for asset in chosen}
+            for asset in chosen:
+                if (changes := circuit.of_upstream(assets[asset], self.catalog, coming)) and circuit.trip(
+                        self.ledger, asset, f"{datetime.now(UTC):%Y%m%dT%H%M%S}", changes):
+                    raise CatalogError(f"circuit of {asset} tripped: {'; '.join(changes)}")
             found = (self._remote(assets, key, row["wave_key"], chosen) if self.praxis else
                      wave.run(assets, self.catalog, key, chosen, memory=self.memory, threads=self.threads))
             for asset, receipt in found.items():
@@ -150,11 +188,18 @@ class Orchestrator:
             problem = str(error)
             for receipt in getattr(error, "receipts", {}).values():
                 if not receipt["approved"]:
-                    settled(self.ledger, receipt["asset"], receipt)
+                    problem += self._refused(receipt)
         self.ledger.end(row["wave_key"], FAILED if problem else DONE, problem)
         wave.discard(self.catalog, key)
         rows = sum(receipt["rows"] for receipt in found.values())
         return {name: f"failed: {problem}" if problem else f"done, {len(found)} tables, {rows} rows"}
+
+    def work(self, key: str) -> dict[str, Any]:
+        """Work on the backfills that wait. If another orchestrator runs, it does that, and this one is still queued."""
+        with suppress(Busy), self.alone():
+            while self.backfill():
+                (self.catalog.root / ".alive").touch()
+        return status(self.ledger, key)
 
     @contextmanager
     def alone(self) -> Iterator[None]:
