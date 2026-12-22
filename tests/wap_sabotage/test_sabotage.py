@@ -58,7 +58,7 @@ def test_sabotage_is_never_published(tmp_path, shape, sabotage) -> None:
         rng = random.Random(f"{sabotage.__name__} {shape} {case}")
         rows = clean(shape, rng, rng.randrange(60, 200))
         rule, *secret = expected if isinstance(expected := sabotage(shape, rng, rows), tuple) else (expected,)
-        for checks in ("",):
+        for checks in ("", 'on_row_violation = "fail_closed"'):
             receipt = stage(write(tmp_path / "asset", shape, rows, checks), catalog, "trial", now=TOMORROW)
             assert receipt["approved"] is False and receipt["status"] == "refused", (case, rule)
             assert rule in receipt["rules"], (case, rule, receipt["rules"])

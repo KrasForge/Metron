@@ -21,7 +21,7 @@ WIDER = {("integer", "number"), ("date", "timestamp")}
 HYGIENE = ("secrets", "random_text", "personal_data")
 #: Columns the quarantine file adds to those of the table.
 RESERVED = {"violated_rule_id", "source_locator", "source_text"}
-CHECKS = {"event_time", "max_quarantine_ratio", "min_rows", "max_shrink_ratio",
+CHECKS = {"event_time", "on_row_violation", "max_quarantine_ratio", "min_rows", "max_shrink_ratio",
           "max_growth_ratio", "max_drift", "may_contain"}
 
 
@@ -66,6 +66,7 @@ class Asset:
     schedule: dict[str, Any] = field(default_factory=dict)  # every_minutes, for ``metron orchestrate``
     #: name in ``transform.sql`` -> id of the asset it reads. An asset has a source or inputs, not both.
     inputs: dict[str, str] = field(default_factory=dict)
+    on_row_violation: str = "quarantine"  # or "fail_closed": one bad row stops the run
     max_growth_ratio: float | None = None  # None: refuse a table of 1,000 rows or more that grew more than tenfold
     max_drift: float = 0.3  # how far the values of a number may move between snapshots; 1 turns it off
     may_contain: tuple[str, ...] = ()  # of HYGIENE, for every column
@@ -103,6 +104,7 @@ def load(directory: Path) -> Asset:
             transform=sql.read_text(encoding="utf-8") if sql.is_file() else "SELECT * FROM raw",
             meta=dict(raw.get("meta", {})), schedule=dict(raw.get("schedule", {})),
             inputs=dict(raw.get("inputs", {})),
+            on_row_violation=checks.get("on_row_violation", "quarantine"),
             max_growth_ratio=float(checks["max_growth_ratio"]) if "max_growth_ratio" in checks else None,
             max_drift=float(checks.get("max_drift", 0.3)), may_contain=tuple(checks.get("may_contain", ())),
             foreign_keys=tuple(
@@ -154,6 +156,10 @@ def _wrong_checks(asset: Asset, checks: dict[str, Any]) -> str | None:
         return "event_time is a date or a timestamp"
     if not all(0 <= share <= 1 for share in shares) or (asset.max_growth_ratio or 0) < 0:
         return "a ratio lies between 0 and 1, max_growth_ratio is 0 or more"
+    if asset.on_row_violation not in ("quarantine", "fail_closed"):
+        return "on_row_violation is quarantine or fail_closed"
+    if asset.on_row_violation == "fail_closed" and asset.max_quarantine_ratio:
+        return "an asset that fails closed has no max_quarantine_ratio"
     if set(asset.may_contain).union(*(c.may_contain for c in asset.columns)) - set(HYGIENE):
         return f"may_contain is a list of {list(HYGIENE)}"
     for key in asset.foreign_keys:
