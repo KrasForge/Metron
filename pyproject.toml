@@ -10,7 +10,7 @@ dependencies = ["duckdb>=1.1"]
 [project.optional-dependencies]
 s3 = ["boto3>=1.35,<2"]
 nats = ["nats-py>=2.9,<3"]
-dev = ["pytest>=8", "ruff"]
+dev = ["pytest>=8", "ruff", "mypy>=1.13"]
 
 [project.scripts]
 metron = "metron.cli:main"
@@ -29,3 +29,12 @@ pythonpath = ["src"]
 [tool.ruff]
 line-length = 110
 extend-exclude = ["imported"]
+
+[tool.mypy]
+files = ["src/metron"]
+strict = true
+python_version = "3.11"
+
+[[tool.mypy.overrides]]
+module = ["boto3.*", "botocore.*", "nats.*"]  # extras: absent, or without types
+ignore_missing_imports = true

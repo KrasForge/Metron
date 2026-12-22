@@ -53,6 +53,7 @@ def main(arguments: list[str] | None = None) -> int:
     one.add_argument("ids", nargs="*", help="asset ids (default: all)")
     one.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2GB"))
     one.add_argument("--threads", type=int, default=int(os.environ.get("METRON_THREADS", "3")))
+    one.add_argument("--branch", default="main", help="publish on a branch (metron branch create)")
     loop = sub.add_parser("orchestrate", help="build what is due, again and again, and deliver it")
     loop.add_argument("--every", type=float, default=60, metavar="MINUTES", help="for assets without a schedule")
     loop.add_argument("--once", action="store_true", help="one round, then exit")
@@ -78,7 +79,7 @@ def main(arguments: list[str] | None = None) -> int:
         return 2
 
 
-def _list(options, assets, catalog, wrong) -> int:
+def _list(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalog, wrong: list[str]) -> int:
     for key in sorted(set(assets) | set(catalog.assets())):
         manifest = catalog.manifest(key)
         last = manifest["history"][-1] if manifest else None
@@ -87,8 +88,10 @@ def _list(options, assets, catalog, wrong) -> int:
     return 0
 
 
-def _doctor(options, assets, catalog, wrong) -> int:
-    failed = len(wrong)
+def _doctor(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalog, wrong: list[str]) -> int:
+    for problem in (found := catalog.problems()):
+        print(problem, file=sys.stderr)
+    failed = len(wrong) + len(found)
     for key in catalog.assets():
         try:
             rows = duckdb.execute(f"SELECT count(*) FROM read_parquet('{catalog.path(key)}')").fetchall()[0][0]
@@ -101,10 +104,10 @@ def _doctor(options, assets, catalog, wrong) -> int:
     return 1 if failed else 0
 
 
-def _build(options, assets, catalog, wrong) -> int:
+def _build(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalog, wrong: list[str]) -> int:
     if unknown := [key for key in options.ids if key not in assets]:
         raise ContractError("unknown assets: " + ", ".join(unknown))
-    failed = 0
+    catalog, failed = catalog.on(options.branch), 0
     for key in options.ids or sorted(assets):
         try:
             receipt = build(assets[key], catalog, memory=options.memory, threads=options.threads)
@@ -115,27 +118,27 @@ def _build(options, assets, catalog, wrong) -> int:
     return 1 if failed else 0
 
 
-def _orchestrate(options, assets, catalog, wrong) -> int:
+def _orchestrate(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalog, wrong: list[str]) -> int:
     # The definitions are read once: a deployment that changes them restarts the process.
     return Orchestrator(catalog, lambda: assets, Delivery.from_environment(catalog), every_minutes=options.every,
                         memory=options.memory, threads=options.threads).run(once=options.once)
 
 
-def _path(options, assets, catalog, wrong) -> int:
+def _path(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalog, wrong: list[str]) -> int:
     print(catalog.path(options.id, options.as_of).resolve())
     return 0
 
 
-def _quarantine(options, assets, catalog, wrong) -> int:
+def _quarantine(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalog, wrong: list[str]) -> int:
     home = catalog.directory(options.id)
     refused = home / "last_refusal.json"
     manifest = catalog.manifest(options.id)
-    current = home / "snapshots" / manifest["current"] / "receipt.json" if manifest else None
-    receipt = json.loads((refused if refused.is_file() and (
-        current is None or refused.stat().st_mtime > current.stat().st_mtime) else current).read_text()) \
-        if refused.is_file() or current else None
-    if receipt is None:
+    latest = home / "snapshots" / manifest["current"] / "receipt.json" if manifest else None
+    if refused.is_file() and (latest is None or refused.stat().st_mtime > latest.stat().st_mtime):
+        latest = refused
+    if latest is None:
         raise CatalogError(f"{options.id} was never built")
+    receipt = json.loads(latest.read_text())
     print(f"{receipt['status']} {receipt['recorded_at']}: {receipt['rows_in']} rows in, {receipt['rows']} good, "
           f"{receipt['quarantined']} set aside")
     for rule, count in receipt["rules"].items():
