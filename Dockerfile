@@ -1,0 +1,13 @@
+# The `metron` CLI with the assets of this repository. Published tables go to METRON_ROOT, the
+# only place it writes to besides /tmp.
+FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
+WORKDIR /app
+COPY pyproject.toml README.md LICENSE ./
+COPY src src
+RUN pip install --no-cache-dir . duckdb==2.0.1 && rm -rf src
+COPY assets assets
+RUN groupadd --gid 1000 metron && useradd --uid 1000 --gid 1000 --home-dir /tmp --no-create-home metron \
+    && install -d -o metron -g metron /state
+ENV METRON_ROOT=/state PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+USER 1000:1000
+CMD ["metron", "list"]

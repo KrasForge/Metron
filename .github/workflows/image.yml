@@ -1,0 +1,42 @@
+# Builds the image on pull requests. On main, Oikos' publish workflow also pushes, signs and
+# describes it (SBOM); the cluster admits only images published that way.
+name: Image
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions: {}
+jobs:
+  image:
+    permissions: {contents: read, packages: write, id-token: write}
+    uses: KrasForge/Oikos/.github/workflows/publish-image.yml@roadmap/supply
+    with:
+      image: metron
+      # The shipped assets are readable, and a table from a local file goes through the gate.
+      test: |
+        docker run --rm --read-only --tmpfs /tmp "$IMAGE" sh -ec 'metron list | grep eurostat_unemployment'
+        dir=$(mktemp -d); chmod 755 "$dir"
+        cat > "$dir/asset.toml" <<'TOML'
+        id = "smoke"
+        title = "Image test"
+        version = 1
+        key = ["id"]
+        [source]
+        path = "data.csv"
+        format = "csv"
+        [[columns]]
+        name = "id"
+        type = "text"
+        [[columns]]
+        name = "day"
+        type = "date"
+        required = true
+        [checks]
+        event_time = "day"
+        min_rows = 2
+        max_quarantine_ratio = 0
+        TOML
+        printf 'id,day\na,2026-01-01\nb,2026-01-02\n' > "$dir/data.csv"
+        chmod 644 "$dir"/*
+        docker run --rm --read-only --tmpfs /tmp --tmpfs /state:uid=1000 --cap-drop ALL -v "$dir:/assets/smoke:ro" "$IMAGE" \
+          sh -ec 'metron --assets /assets build && metron --assets /assets doctor | grep "1 published, 0 problems"'
