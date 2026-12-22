@@ -74,6 +74,14 @@ needs reshaping, `transform.sql`, a query over `raw`. `metron build <id>` does t
 - **Breaking changes need a new version and a crosswalk.** A dropped column, a narrower type or another unit is
   refused otherwise.
 
+## What a change breaks
+
+`metron plan` (`pip install 'metron[lineage]'`) compares the definitions with what is published. It follows
+each column through the SQL and names every column below a change, and every program in `consumers/*.toml`
+that reads one: `breaks`, `widened` or `recompute`. It exits with 1 if something breaks. `--select <asset>+`
+shows an asset and what reads it, `--json` is for machines. SQL it cannot follow counts as affected. Assets
+are SQL; there are no Python assets.
+
 ## `imported/`
 
 Data pipeline code moved from Noesis (Airflow, dbt, Spark, lineage, CDC, data quality), kept for reuse. It is not
