@@ -1,0 +1,43 @@
+id = "market_equities"
+title = "Share prices, national indices, monthly, 2015 = 100 (OECD financial market indicators)"
+version = 1
+key = ["country", "month"]
+
+[source]
+url = "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/.M.SHARE......?startPeriod=2000-01&format=csvfile"
+format = "csv"
+
+[[columns]]
+name = "country"
+type = "text"
+required = true
+
+[[columns]]
+name = "month"
+type = "date"
+required = true
+
+[[columns]]
+name = "share_price_index"
+type = "number"
+required = true
+unit = "2015 = 100"
+
+[[columns]]
+name = "status"
+type = "text"
+
+[checks]
+event_time = "month"
+min_rows = 10000
+max_shrink_ratio = 0.1
+
+[schedule]
+every_minutes = 10080
+
+[meta]
+publisher = "OECD, Statistics and Data Directorate"
+licence = "OECD terms and conditions: data may be copied, adapted and shared for any purpose if the source is cited, unless a third party has rights in them"
+licence_url = "https://www.oecd.org/en/about/terms-conditions.html"
+attribution = "OECD (year), Financial market (database DSD_STES@DF_FINMARK), https://sdmx.oecd.org (accessed on date)"
+dataset = "https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_STES%40DF_FINMARK&df[ag]=OECD.SDD.STES"

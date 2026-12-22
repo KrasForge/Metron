@@ -1,0 +1,72 @@
+id = "personal_ledger"
+title = "Bank statement of one owner (CSV-CAMT)"
+version = 1
+key = ["account", "id"]
+
+[source]
+path = "statement.csv"
+format = "csv"
+delimiter = ";"
+
+[[columns]]
+name = "id"
+type = "text"
+required = true
+
+# Only the last four characters: enough to tell the accounts of one owner apart.
+[[columns]]
+name = "account"
+type = "text"
+required = true
+
+[[columns]]
+name = "booked_on"
+type = "date"
+required = true
+
+[[columns]]
+name = "value_on"
+type = "date"
+
+# Below zero: money that left the account.
+[[columns]]
+name = "amount_cents"
+type = "integer"
+unit = "1/100 of the currency"
+required = true
+
+[[columns]]
+name = "currency"
+type = "text"
+required = true
+
+[[columns]]
+name = "kind"
+type = "text"
+
+[[columns]]
+name = "counterparty"
+type = "text"
+
+# The one column where an IBAN belongs.
+[[columns]]
+name = "counterparty_account"
+type = "text"
+may_contain = ["personal_data"]
+
+# References of banks and shops look like random text. Secrets, e-mail addresses and IBANs stay forbidden here.
+[[columns]]
+name = "purpose"
+type = "text"
+may_contain = ["random_text"]
+
+[checks]
+event_time = "booked_on"
+# The file is the whole ledger, from its first day. One that lost rows is refused.
+max_shrink_ratio = 0
+# What somebody spends moves from month to month; that is no error of the source.
+max_drift = 1
+
+[meta]
+publisher = "the bank of the owner"
+licence = "private: personal data of one owner, never published or shared"

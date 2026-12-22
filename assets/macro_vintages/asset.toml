@@ -1,0 +1,67 @@
+id = "macro_vintages"
+title = "Euro area GDP, unemployment and inflation, each release of each value (ECB Real Time Database)"
+version = 1
+key = ["series", "period_start", "released_at"]
+
+# includeHistory: every value the database ever showed, with the time from which it showed it. The server needs minutes
+# for the periods before 2010, and failed once with them, so they are left out.
+[source]
+url = "https://data-api.ecb.europa.eu/service/data/RTD/M+Q.S0.N+S.G_GDPM_TO_C+P_C_OV+L_UNETO.A+E+F?includeHistory=true&startPeriod=2010-01&format=csvdata"
+format = "csv"
+timeout_s = 300
+
+[[columns]]
+name = "series"
+type = "text"
+required = true
+
+[[columns]]
+name = "title"
+type = "text"
+required = true
+
+[[columns]]
+name = "unit"
+type = "text"
+required = true
+
+[[columns]]
+name = "period"
+type = "text"
+required = true
+
+[[columns]]
+name = "period_start"
+type = "date"
+required = true
+
+# The value is what the database showed from this time on, until a later row for the same series and period.
+[[columns]]
+name = "released_at"
+type = "timestamp"
+required = true
+
+# As published. Empty: the value was withdrawn at released_at.
+[[columns]]
+name = "value"
+type = "number"
+
+[[columns]]
+name = "status"
+type = "text"
+
+[checks]
+event_time = "released_at"
+min_rows = 10000
+# History only grows.
+max_shrink_ratio = 0.01
+
+[schedule]
+every_minutes = 10080
+
+[meta]
+publisher = "European Central Bank, Real Time Database (RTD)"
+licence = "ESCB statistics: free reuse if the source is quoted and the statistics are not modified"
+licence_url = "https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html"
+attribution = "Source: ECB statistics."
+dataset = "https://data.ecb.europa.eu/data/datasets/RTD"

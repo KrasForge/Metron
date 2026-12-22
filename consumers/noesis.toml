@@ -1,0 +1,34 @@
+# src/kb/metron.py in Noesis: the tools metron_series and check_metron_claim of noesis-statistics.
+# noesis-federation can also select any column of any table of the lakehouse it is given. That relies on no column.
+title = "Noesis, statistics server: checks claims against values as they were known at a date"
+
+[[reads]]
+asset = "macro_vintages"
+
+[[reads.columns]]
+name = "series"
+type = "text"
+
+[[reads.columns]]
+name = "title"
+type = "text"
+
+[[reads.columns]]
+name = "unit"
+type = "text"
+
+[[reads.columns]]
+name = "period"
+type = "text"
+
+[[reads.columns]]
+name = "period_start"
+type = "date"
+
+[[reads.columns]]
+name = "released_at"
+type = "timestamp"
+
+[[reads.columns]]
+name = "value"
+type = "number"
