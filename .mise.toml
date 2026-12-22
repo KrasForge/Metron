@@ -1,0 +1,14 @@
+# mise install && mise run check
+[tools]
+python = "3.14"
+uv = "latest"
+
+[env]
+_.python.venv = { path = ".venv", create = true }
+
+[tasks.setup]
+run = "uv pip install -e '.[dev]'"
+
+[tasks.check]
+depends = ["setup"]
+run = ["ruff check .", "mypy", "pytest -q"]

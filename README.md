@@ -38,6 +38,22 @@ optional things follow, each repeated until it worked:
 | `METRON_S3_BUCKET`, `METRON_S3_ENDPOINT` (`pip install 'metron[s3]'`) | the snapshot is copied to the bucket, then its manifest |
 | `METRON_NATS_URL`, `METRON_NATS_STREAM` (`metron[nats]`) | an event on `metron.asset.materialized`, with the address of the Parquet file |
 
+## Branches, versions and old snapshots
+
+```bash
+metron init                                  # an empty lakehouse; no network, safe to repeat
+metron branch create trial                   # then: metron build --branch trial
+metron branch promote trial                  # all its tables at once; refused if main has moved since
+metron registry check                        # may the changed definitions follow what is published?
+metron registry convert <id> --version 1 --output old.parquet
+metron expire                                # what could be deleted, by which rule; --apply deletes it
+metron pin <id> <snapshot>                   # never delete this one
+```
+
+`lakehouse/catalog.db` (SQLite) is the source of truth; `current_manifest.json` is written from it. Why it is built
+this way: [docs/architecture](docs/architecture/0001-own-files-and-sqlite.md). How a crosswalk is written:
+[0002](docs/architecture/0002-schema-registry.md).
+
 ## Tables
 
 | Asset | Source | Rows (2026-12-20) |
@@ -55,7 +71,8 @@ needs reshaping, `transform.sql`, a query over `raw`. `metron build <id>` does t
 - **No row vanishes.** Rows in = rows published + rows in quarantine, each with the rule it broke.
 - **All or nothing.** A run that fails its checks changes nothing. Readers never see a half-written table.
 - **History stays.** Snapshots never change, so a table can be read as it was at any earlier time.
-- **Breaking changes need a new version.** A dropped column, a narrower type or another unit is refused otherwise.
+- **Breaking changes need a new version and a crosswalk.** A dropped column, a narrower type or another unit is
+  refused otherwise.
 
 ## `imported/`
 
