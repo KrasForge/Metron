@@ -4,12 +4,16 @@ CSV is read here and not by DuckDB. Its reader guesses, and a wrong guess loses 
 line that starts with ``#`` for a comment, and lines before the first one that looks regular for a title. One bad
 line in a large file stops it as a whole. Here each line is counted, and one that is no proper row is kept with its
 number and what is wrong with it.
+
+OFX, the file a bank gives for a statement, is read here too: DuckDB has no reader for it. Each ``<STMTTRN>`` is one
+row; the account and the currency of its statement are added to it.
 """
 
 from __future__ import annotations
 
 import csv
 import gzip
+import html
 import re
 import shutil
 import urllib.request
@@ -25,10 +29,15 @@ AGENT = "metron/0.1 (data refinery)"
 MAX_BYTES = 500_000_000
 READERS = {
     "csv": "",  # see load()
+    "ofx": "",  # see _load_ofx()
     "json": "read_json(?, format='auto', sample_size=-1)",  # all of it: a late column is a column too
     "parquet": "read_parquet(?)",
 }
 UNDECODED = re.compile("[\udc80-\udcff]")
+#: What a transaction in OFX can say, without the rare parts. PAYEE has a NAME of its own, further in.
+OFX_COLUMNS = ("TRNTYPE", "DTPOSTED", "DTUSER", "DTAVAIL", "TRNAMT", "FITID", "CHECKNUM", "REFNUM", "NAME", "MEMO")
+OFX_PARTS = re.compile(r"<CURDEF>(?P<currency>[^<\r\n]*)|<(?P<of>(?:BANK|CC)ACCTFROM)>(?P<account>.*?)</(?P=of)>"
+                       r"|<STMTTRN>(?P<row>(?:(?!</?STMTTRN>).)*)(?P<end></STMTTRN>)?", re.DOTALL)
 
 
 def fetch(asset: Asset, target: Path) -> dict[str, Any]:
@@ -109,6 +118,8 @@ def _readable(text: str) -> str:
 
 def load(db: duckdb.DuckDBPyConnection, asset: Asset, file: Path) -> dict[str, int]:
     """Make the tables ``raw`` (all rows) and, for CSV, ``lines`` (where each stood); fill ``malformed``."""
+    if asset.source["format"] == "ofx":
+        return _load_ofx(db, asset, file)
     if asset.source["format"] != "csv":
         db.execute(f"CREATE TEMP TABLE raw AS SELECT * FROM {READERS[asset.source['format']]}", [str(file)])
         return {"read": db.execute("SELECT count(*) FROM raw").fetchall()[0][0], "malformed": 0}
@@ -157,3 +168,42 @@ def load(db: duckdb.DuckDBPyConnection, asset: Asset, file: Path) -> dict[str, i
     clean.unlink()
     broken.unlink()
     return {"read": read, "malformed": bad, "blank_lines": blank}
+
+
+def _load_ofx(db: duckdb.DuckDBPyConnection, asset: Asset, file: Path) -> dict[str, int]:
+    """OFX 1 is SGML, where a value ends with its line; OFX 2 is XML. Blocks have an end tag in both."""
+    body = file.read_bytes()
+    try:
+        text = body.decode("utf-8-sig")
+    except UnicodeDecodeError:  # OFX 1 is written in the Western code page of Windows
+        text = body.decode("cp1252", "backslashreplace")
+    if "<OFX>" not in text or "</OFX>" not in text:
+        raise ContractError(f"{asset.id}: the source is no OFX file, or its end is missing")
+    names = ("ACCTID", "CURDEF", *OFX_COLUMNS)
+    db.execute(f"CREATE TEMP TABLE raw ({', '.join(name + ' VARCHAR' for name in names)})")
+    good, broken = list[tuple[str | None, ...]](), list[tuple[int, str, str]]()
+    account = currency = None
+    for part in OFX_PARTS.finditer(text):
+        if part["currency"] is not None:
+            currency = part["currency"].strip()
+        elif part["account"] is not None:
+            account = _ofx_value(part["account"], "ACCTID")
+        elif part["end"]:
+            row = part["row"]
+            # Amounts are in the currency of the statement, unless the transaction names another one.
+            own = re.search(r"<CURRENCY>.*?<CURSYM>\s*([A-Z]{3})", row, re.DOTALL)
+            good.append((account, own[1] if own else currency, *(_ofx_value(row, name) for name in OFX_COLUMNS)))
+        else:
+            broken.append((text.count("\n", 0, part.start()) + 1, "row:no_end_tag", part["row"].strip()))
+    if good:
+        db.executemany(f"INSERT INTO raw VALUES ({', '.join('?' * len(names))})", good)
+    if broken:
+        db.executemany("INSERT INTO malformed VALUES (?, ?, ?)", broken)
+    if text.count("<STMTTRN>") != len(good) + len(broken):
+        raise ContractError(f"{asset.id}: not every transaction of the source could be read")
+    return {"read": len(good) + len(broken), "malformed": len(broken)}
+
+
+def _ofx_value(block: str, name: str) -> str | None:
+    found = re.search(rf"<{name}>([^<\r\n]*)", block)
+    return html.unescape(found[1]).strip() or None if found else None
