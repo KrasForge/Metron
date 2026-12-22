@@ -119,6 +119,20 @@ url = "https://example.org/data"
 How they work, and how to run waves on a Praxis host:
 [0004](docs/architecture/0004-waves-sensors-circuits.md). All settings of a sensor: `src/metron/orchestrator/sensors.py`.
 
+## MCP servers
+
+```bash
+pip install 'metron[server]'
+metron serve                                   # metron-mcp over stdio, read only
+metron serve --surface orchestrator --scope metron:read --scope metron:materialize:economics
+metron serve --http --tokens-file tokens.json  # both, at 127.0.0.1:8150/metron/mcp and /orchestrator/mcp
+```
+
+`metron-mcp` has contracts, lineage, SQL over one old snapshot, quarantined rows, previews and promotion.
+`orchestrator-mcp` has the state of partitions, backfills and circuits. HTTP does not start without a token file, and
+on any address but loopback not without mutual TLS. Settings, scopes and limits:
+[0005](docs/architecture/0005-mcp-servers.md).
+
 ## What a run guarantees
 
 - **No row vanishes.** Rows in = rows published + rows in quarantine, each with the rule it broke.

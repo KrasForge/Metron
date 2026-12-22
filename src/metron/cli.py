@@ -14,14 +14,15 @@ from typing import Any
 
 import duckdb
 
-from . import __version__, commands
+from . import __version__, cells, commands
 from .catalog import QUARANTINE, Catalog, CatalogError
 from .contract import Asset, ContractError, load
 from .delivery import Delivery
-from .orchestrator import Orchestrator, alive
+from .orchestrator import Ledger, Orchestrator, alive
 from .orchestrator.planner import partitions
 from .partitions import PartitionError, within
 from .refinery import RUN_ID, Refused, build
+from .wap.receipts import file_sha256
 
 
 def find(directories: list[Path]) -> tuple[dict[str, Asset], list[str]]:
@@ -52,7 +53,7 @@ def main(arguments: list[str] | None = None) -> int:
     for module in pkgutil.iter_modules(commands.__path__):
         runs |= importlib.import_module(f"{commands.__name__}.{module.name}").add(sub)
     sub.add_parser("list", help="the assets and their current snapshots")
-    sub.add_parser("doctor", help="read every definition and every published table")
+    sub.add_parser("doctor", help="read every definition, table and database, and compare the files with receipts")
     one = sub.add_parser("build", help="run assets through the gate")
     one.add_argument("ids", nargs="*", help="asset ids (default: all)")
     one.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2GB"))
@@ -97,7 +98,7 @@ def _list(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalo
 
 
 def _doctor(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalog, wrong: list[str]) -> int:
-    for problem in (found := catalog.problems()):
+    for problem in (found := catalog.problems() + Ledger(options.root).problems()):
         print(problem, file=sys.stderr)
     failed = len(wrong) + len(found)
     for key in catalog.assets():
@@ -105,6 +106,14 @@ def _doctor(options: argparse.Namespace, assets: dict[str, Asset], catalog: Cata
             rows = duckdb.execute(f"SELECT count(*) FROM read_parquet('{catalog.path(key)}')").fetchall()[0][0]
             if rows != catalog.snapshot(key)["rows"]:
                 raise CatalogError(f"{rows} rows, its receipt says {catalog.snapshot(key)['rows']}")
+            for entry in (catalog.manifest(key) or {"history": []})["history"]:
+                home = catalog.directory(key) / "snapshots" / entry["snapshot_id"]
+                if "expired_at" in entry or not (home / "data.parquet").is_file():  # a lost file was named above
+                    continue
+                # DuckDB counts rows without reading them, so only the digest shows a damaged page.
+                digest = cells.read(home).get("files", {}).get("data.parquet")
+                if digest and digest != file_sha256(home / "data.parquet"):
+                    raise CatalogError(f"data.parquet of {entry['snapshot_id']} is not the file of its receipt")
         except (CatalogError, duckdb.Error) as error:
             failed += 1
             print(f"{key}: {error}", file=sys.stderr)
