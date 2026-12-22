@@ -229,6 +229,7 @@ def produce(asset: Asset, catalog: Catalog, plan: Plan, work: Path, memory: str,
         "snapshot_id": None if problems else f"{now:%Y%m%dT%H%M%S}-{content[:12]}",
     }
     if not problems and last and (last["data_sha256"], last["schema"]) == (receipt["data_sha256"], receipt["schema"]) \
+            and last.get("partitioned_by") == receipt["partitioned_by"] \
             and not set(receipt["partitions"]) - set(last.get("partitions", receipt["partitions"])):
         receipt |= {"status": "unchanged", "snapshot_id": last["snapshot_id"]}
     return receipt

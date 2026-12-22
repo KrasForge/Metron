@@ -13,7 +13,7 @@ from collections.abc import Mapping
 from datetime import UTC, datetime
 from typing import Any
 
-from ..catalog import Catalog
+from ..catalog import Catalog, CatalogError
 from ..compiler.graph import downstream, order, parents
 from ..contract import Asset, ContractError
 from ..partitions import WHOLE, within
@@ -68,15 +68,19 @@ def plan(assets: Mapping[str, Asset], catalog: Catalog, ledger: Ledger, ids: str
         waves.insert(0, first)
     if last := {key: [WHOLE] for key in whole if key not in above}:
         waves.append(last)
+    tripped = ledger.tripped()
     return {"assets": names, "range": text, "chunk_size": chunk_size, "waves": waves,
             "partitions": sum(len(keys) for one in waves for keys in one.values()),
-            "stale_afterwards": [k for k in downstream(usable, names) if k not in names]}
+            "stale_afterwards": [k for k in downstream(usable, names) if k not in names],
+            "blocked_by": sorted({t for t in tripped if set(names) & set(downstream(usable, [t]))} if tripped else [])}
 
 
 def start(assets: Mapping[str, Asset], catalog: Catalog, ledger: Ledger, ids: str, text: str = "..",
           chunk_size: int = 12, now: datetime | None = None) -> dict[str, Any]:
     """Queue a backfill. The orchestrator works on it: the one that runs, or ``metron backfill`` itself."""
     found = plan(assets, catalog, ledger, ids, text, chunk_size, now)
+    if found["blocked_by"]:
+        raise CatalogError(f"the circuit of {', '.join(found['blocked_by'])} is open: see metron circuit")
     if not found["waves"]:
         raise ContractError(f"{text} names no partition")
     key = f"bf-{datetime.now(UTC):%Y%m%dT%H%M%S}-{uuid.uuid4().hex[:6]}"

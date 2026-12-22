@@ -89,7 +89,8 @@ class Asset:
         }
 
     def digest(self) -> str:
-        parts = [self.schema(), self.source, self.transform, self.event_time, *([self.inputs] if self.inputs else [])]
+        parts = [self.schema(), self.source, self.transform, self.event_time, *([self.inputs] if self.inputs else []),
+                 *([self.partitions.shape()] if self.partitions else [])]
         text = json.dumps(parts, sort_keys=True)
         return hashlib.sha256(text.encode()).hexdigest()
 
@@ -154,6 +155,10 @@ def load(directory: Path) -> Asset:
         raise ContractError(f"{path}: freshness is max_lag_minutes, a number above zero")
     if asset.sensor and asset.inputs:
         raise ContractError(f"{path}: a sensor watches a [source]; an asset with [inputs] follows them anyway")
+    if asset.sensor:
+        from .orchestrator.sensors import options
+
+        options(asset)
     return asset
 
 

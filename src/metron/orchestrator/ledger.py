@@ -19,6 +19,7 @@ from ..catalog import CatalogError, transaction, utc
 DATABASE = "orchestrator.db"
 VERIFIED, QUARANTINED = "VERIFIED", "QUARANTINED"
 QUEUED, RUNNING, DONE, FAILED = "QUEUED", "RUNNING", "DONE", "FAILED"
+OPEN, CLOSED = "OPEN", "CLOSED"
 
 TABLES = (
     """CREATE TABLE IF NOT EXISTS asset_partitions (asset_id TEXT NOT NULL, partition_key TEXT NOT NULL,
@@ -35,6 +36,13 @@ TABLES = (
     # What was given to Praxis: written before it is sent, with the last event that was seen.
     """CREATE TABLE IF NOT EXISTS submissions (idempotency_key TEXT PRIMARY KEY, wave TEXT NOT NULL,
        process_id TEXT, cursor INTEGER NOT NULL DEFAULT 0)""",
+    """CREATE TABLE IF NOT EXISTS sensor_cursors (sensor_id TEXT PRIMARY KEY, kind TEXT NOT NULL,
+       opaque_cursor TEXT NOT NULL, last_tick_at REAL NOT NULL, pending_burst_count INTEGER NOT NULL,
+       coalesce_until_at REAL)""",
+    # A closed circuit keeps its row: the change somebody accepted does not trip it again.
+    """CREATE TABLE IF NOT EXISTS asset_circuits (asset_id TEXT PRIMARY KEY, state TEXT NOT NULL,
+       tripped_by TEXT NOT NULL, reason TEXT NOT NULL, diff TEXT NOT NULL, tripped_at TEXT NOT NULL,
+       reset_reason TEXT, reset_at TEXT, announced INTEGER NOT NULL DEFAULT 0)""",
 )
 
 
@@ -192,3 +200,49 @@ class Ledger:
         with self.database(write=True) as db:
             db.execute("UPDATE submissions SET process_id = ?, cursor = ? WHERE idempotency_key = ?",
                        [process_id, cursor, key])
+
+    # Sensors
+
+    def cursors(self) -> dict[str, sqlite3.Row]:
+        with self.database() as db:
+            return {row["sensor_id"]: row for row in db.execute("SELECT * FROM sensor_cursors")}
+
+    def sensed(self, sensor: str, kind: str, cursor: str, at: float, window: float) -> None:
+        """A look at a sensor. A new cursor opens a burst, or counts to the one that is open."""
+        with self.database(write=True) as db:
+            db.execute("INSERT OR IGNORE INTO sensor_cursors VALUES (?, ?, '', ?, 0, NULL)", [sensor, kind, at])
+            db.execute("UPDATE sensor_cursors SET kind = ?1, last_tick_at = ?2, opaque_cursor = ?3, "
+                       "pending_burst_count = pending_burst_count + (opaque_cursor <> ?3), coalesce_until_at = "
+                       "CASE WHEN opaque_cursor <> ?3 AND pending_burst_count = 0 THEN ?2 + ?4 ELSE coalesce_until_at END "
+                       "WHERE sensor_id = ?5", [kind, at, cursor, window, sensor])
+
+    def handled(self, sensor: str, cursor: str) -> None:
+        """The run that began at ``cursor`` has ended. What came since then stays pending."""
+        with self.database(write=True) as db:
+            db.execute("UPDATE sensor_cursors SET pending_burst_count = 0, coalesce_until_at = NULL "
+                       "WHERE sensor_id = ? AND opaque_cursor = ?", [sensor, cursor])
+
+    # Circuits
+
+    def circuits(self) -> dict[str, dict[str, Any]]:
+        with self.database() as db:
+            return {row["asset_id"]: dict(row) | {"diff": json.loads(row["diff"])}
+                    for row in db.execute("SELECT * FROM asset_circuits ORDER BY asset_id")}
+
+    def tripped(self) -> dict[str, dict[str, Any]]:
+        return {key: row for key, row in self.circuits().items() if row["state"] == OPEN}
+
+    def trip(self, asset: str, by: str, reason: str, diff: list[str]) -> None:
+        with self.database(write=True) as db:
+            db.execute("INSERT OR REPLACE INTO asset_circuits VALUES (?, ?, ?, ?, ?, ?, NULL, NULL, 0)",
+                       [asset, OPEN, by, reason, json.dumps(diff), utc()])
+
+    def close(self, asset: str, reason: str) -> None:
+        with self.database(write=True) as db:
+            if not db.execute("UPDATE asset_circuits SET state = ?, reset_reason = ?, reset_at = ? WHERE asset_id = ? "
+                              "AND state = ?", [CLOSED, reason, utc(), asset, OPEN]).rowcount:
+                raise CatalogError(f"the circuit of {asset} is not open")
+
+    def announced(self, asset: str) -> None:
+        with self.database(write=True) as db:
+            db.execute("UPDATE asset_circuits SET announced = 1 WHERE asset_id = ?", [asset])

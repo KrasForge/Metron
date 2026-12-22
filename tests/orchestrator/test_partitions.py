@@ -251,3 +251,31 @@ def test_new_partitions_are_no_growth_and_no_drift(lake):
     lake.source()
     with pytest.raises(refinery.Refused, match="moved by"):  # in partitions both have it still is
         refinery.build(lake.assets["bronze"], lake.catalog, partitions=["2026-01", "2026-02"])
+
+
+def test_a_snapshot_from_before_partitions_is_looked_at_once(lake):
+    lake.tick()
+    path = lake.catalog.path("total").with_name("receipt.json")
+    old = json.loads(path.read_text())
+    for name in ("partitions", "partitioned_by", "built", "carried"):
+        del old[name]
+    path.write_text(json.dumps(old))
+    assert lake.states("total") == {"*": "STALE"}
+    assert lake.tick()[1] == [("total", ["*"])] and lake.tick()[1] == []  # unchanged, and that is remembered
+
+
+def test_other_partitions_of_the_same_rows_are_a_new_snapshot(lake):
+    lake.tick()
+    lake.define("monthly", '[inputs]\nups = "silver"', "SELECT min(day) AS day, sum(v) AS v FROM ups "
+                "GROUP BY date_trunc('month', day)", more='[partitions]\ncolumn = "day"\nby = "year"\nstart = "2026"\n')
+    assert lake.states("monthly") == {"2026": "MISSING"}
+    assert lake.tick()[1] == [("monthly", ["2026"])] and lake.tick()[1] == []
+    assert lake.states("monthly") == {"2026": "VERIFIED"}
+
+
+def test_what_is_being_built_is_in_flight(lake):
+    lake.tick()
+    ledger = Ledger(lake.catalog.root)
+    ledger.begin("one", {"silver": ["2026-02"]})
+    ledger.begin("two", {"bronze": []})  # it finds out by itself
+    assert lake.states("silver")["2026-02"] == "IN_FLIGHT" and set(lake.states("bronze").values()) == {"IN_FLIGHT"}
