@@ -13,12 +13,17 @@ import duckdb
 from ..contract import Asset, ContractError
 
 
+def parents(asset: Asset) -> set[str]:
+    """The assets it reads, and those its foreign keys point to: both have to be built before it."""
+    return {*asset.inputs.values(), *(key.asset for key in asset.foreign_keys)}
+
+
 def order(assets: Mapping[str, Asset]) -> list[str]:
     """Every asset after the ones it reads. The same definitions always give the same order."""
     for key, asset in sorted(assets.items()):
-        if missing := sorted(set(asset.inputs.values()) - set(assets)):
+        if missing := sorted(parents(asset) - set(assets)):
             raise ContractError(f"{key} reads {', '.join(missing)}, which no definition describes")
-    sorter = TopologicalSorter({key: sorted(set(assets[key].inputs.values())) for key in sorted(assets)})
+    sorter = TopologicalSorter({key: sorted(parents(assets[key])) for key in sorted(assets)})
     try:
         return list(sorter.static_order())
     except CycleError as error:
@@ -33,7 +38,7 @@ def downstream(assets: Mapping[str, Asset], ids: Iterable[str]) -> list[str]:
         raise ContractError("unknown assets: " + ", ".join(unknown))
     ordered = order(assets)
     for key in ordered:
-        if found & set(assets[key].inputs.values()):
+        if found & parents(assets[key]):
             found.add(key)
     return [key for key in ordered if key in found]
 
