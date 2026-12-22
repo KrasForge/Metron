@@ -145,7 +145,8 @@ def world(tmp_path_factory):
     log = home / "server.log"
     with orchestrator(home, log=home / "daemon.log"), process(home, "serve", "--http", log=log, **env):
         wait_for(lambda: answers(probe), why=log.read_text)
-        wait_for((home / "lake/.alive").exists, why=(home / "daemon.log").read_text)
+        daemon = (home / "daemon.log").read_text
+        wait_for(lambda: "bronze: unchanged" in daemon(), why=daemon)  # its first round is over
         context = trusting(ca, ca.give("client"))
 
         class World:
@@ -342,9 +343,16 @@ def test_server_and_orchestrator_do_not_lock_each_other_out(world):
     state = backfill.status(lake.ledger, key)
     assert state["state"] == "DONE", [state, (world.home / "daemon.log").read_text()]
     assert wrong == [] and calls >= 12 and slowest < 10
-    # And a change by the server while the orchestrator lives.
+    # And a change by the server while the orchestrator lives. It builds total after the last wave, and a plan
+    # made before that has ended is void.
+    def built():
+        row = admin.call("orchestrator", "inspect_partition_matrix", asset="total")["assets"][0]
+        return [run["state"] for run in row["runs"]] == ["VERIFIED"]
+
+    wait_for(built, 40, why=(world.home / "daemon.log").read_text)
     plan = admin.call("orchestrator", "plan_backfill", assets="total")
     started = admin.call("orchestrator", "execute_backfill", plan_token=plan["plan_token"])
+    assert isinstance(started, dict), started
     wait_for(lambda: backfill.status(lake.ledger, started["backfill"])["state"] == "DONE", 40)
 
 
