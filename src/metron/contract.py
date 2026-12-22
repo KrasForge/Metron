@@ -89,7 +89,8 @@ class Asset:
         }
 
     def digest(self) -> str:
-        parts = [self.schema(), self.source, self.transform, self.event_time, *([self.inputs] if self.inputs else [])]
+        parts = [self.schema(), self.source, self.transform, self.event_time, *([self.inputs] if self.inputs else []),
+                 *([self.partitions.shape()] if self.partitions else [])]
         text = json.dumps(parts, sort_keys=True)
         return hashlib.sha256(text.encode()).hexdigest()
 

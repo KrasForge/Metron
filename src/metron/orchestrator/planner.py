@@ -66,7 +66,7 @@ def state(asset: Asset, catalog: Catalog, ledger: Ledger, now: datetime) -> dict
         shape = asset.partitions.shape() if asset.partitions else None
         made = last.get("partitions", {}) if last.get("partitioned_by") == shape else {}
         if not made and not shape:  # from before there were partitions
-            made = {WHOLE: {"sha256": "", "code_sha256": "", "upstream_sha256": ""}}
+            made = {WHOLE: {"sha256": manifest["history"][-1]["data_sha256"], "code_sha256": "", "upstream_sha256": ""}}
     pins = cells.pins(catalog, asset)
     if pins is None:
         gone = [{"kind": "upstream", "asset": p, "missing": True}

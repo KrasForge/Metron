@@ -12,8 +12,7 @@ from ..catalog import Catalog
 from ..contract import Asset, ContractError
 from ..delivery import Delivery
 from ..orchestrator import Ledger, Orchestrator, backfill
-from ..orchestrator.ledger import DONE
-from ..orchestrator.loop import Busy
+from ..orchestrator.ledger import FAILED, QUEUED
 
 
 def add(sub: Any) -> dict[str, Callable[..., int]]:
@@ -44,17 +43,11 @@ def _backfill(options: argparse.Namespace, assets: dict[str, Asset], catalog: Ca
         return 0
     loop = Orchestrator(catalog, lambda: assets, Delivery.from_environment(catalog), memory=options.memory,
                         threads=options.threads)
-    try:
-        with loop.alone():
-            while worked := loop.backfill():
-                for name, what in worked.items():
-                    print(f"{name}: {what}", flush=True)
-    except Busy:
-        print(f"{key} is queued: the orchestrator that runs will build it")
-        return 0
-    found = backfill.status(ledger, key)
+    found = loop.work(key)
     _print(found)
-    if found["state"] != DONE:
+    if found["state"] == QUEUED:
+        print(f"{key} is queued: the orchestrator that runs will build it")
+    if found["state"] == FAILED:
         raise ContractError(f"some waves failed; repeat them with: metron backfill --resume {key}")
     return 0
 

@@ -36,8 +36,11 @@ def of_run(receipt: Mapping[str, Any]) -> list[str]:
                     if ":not_" in rule and ":not_in_" not in rule and count == receipt["rows_in"]]
 
 
-def of_upstream(asset: Asset, catalog: Catalog) -> list[str]:
-    """Breaking changes of the tables ``asset`` reads since it was built, if its query is still the same."""
+def of_upstream(asset: Asset, catalog: Catalog, coming: Mapping[str, Asset] | None = None) -> list[str]:
+    """Breaking changes of the tables ``asset`` reads since it was built, if its query is still the same.
+
+    ``coming``: definitions of tables that are built in the same wave; they are not published yet.
+    """
     manifest = catalog.manifest(asset.id)
     if not asset.inputs or manifest is None:
         return []
@@ -49,7 +52,8 @@ def of_upstream(asset: Asset, catalog: Catalog) -> list[str]:
     for name in sorted(parents(asset) & set(read)):
         history = (catalog.manifest(name) or {"history": []})["history"]
         if was := next((e["schema"] for e in history if e["snapshot_id"] == read[name]), None):
-            found += [f"{name}: {change}" for change in breaking_changes(was, history[-1]["schema"])]
+            now = coming[name].schema() if coming and name in coming else history[-1]["schema"]
+            found += [f"{name}: {change}" for change in breaking_changes(was, now)]
     return found
 
 

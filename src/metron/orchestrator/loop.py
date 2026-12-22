@@ -18,7 +18,7 @@ import threading
 import time
 import uuid
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -32,6 +32,7 @@ from ..contract import Asset, ContractError
 from ..delivery import Delivery
 from ..refinery import Refused, build
 from . import circuit, planner, sensors, wave
+from .backfill import status
 from .ledger import DONE, FAILED, QUARANTINED, VERIFIED, Ledger
 from .remote import Praxis
 
@@ -115,6 +116,8 @@ class Orchestrator:
         if last is None or last["attempted_code"] != cells.code(asset):
             return True, None
         pause = planner.interval(asset, demand, self.every_minutes)
+        if pause is None and (last["checked_at"] or 0) < last["attempted_at"]:
+            pause = self.every_minutes * 60  # the run its sensor asked for did not end well
         return not last["attempted_at"] or pause is not None and self.clock() - last["attempted_at"] >= pause, None
 
     def _build(self, assets: dict[str, Asset], asset: Asset, partitions: list[str], demand: float | None,
@@ -172,6 +175,11 @@ class Orchestrator:
                 raise ContractError(f"{gone[0]}: {wrong.get(gone[0], 'there is no such asset any more')}")
             if stopped := sorted(set(chosen) & set(planner.circuits(assets, self.ledger))):
                 raise CatalogError(f"an open circuit stops {', '.join(stopped)}")
+            coming = {asset: assets[asset] for asset in chosen}
+            for asset in chosen:
+                if (changes := circuit.of_upstream(assets[asset], self.catalog, coming)) and circuit.trip(
+                        self.ledger, asset, f"{datetime.now(UTC):%Y%m%dT%H%M%S}", changes):
+                    raise CatalogError(f"circuit of {asset} tripped: {'; '.join(changes)}")
             found = (self._remote(assets, key, row["wave_key"], chosen) if self.praxis else
                      wave.run(assets, self.catalog, key, chosen, memory=self.memory, threads=self.threads))
             for asset, receipt in found.items():
@@ -185,6 +193,13 @@ class Orchestrator:
         wave.discard(self.catalog, key)
         rows = sum(receipt["rows"] for receipt in found.values())
         return {name: f"failed: {problem}" if problem else f"done, {len(found)} tables, {rows} rows"}
+
+    def work(self, key: str) -> dict[str, Any]:
+        """Work on the backfills that wait. If another orchestrator runs, it does that, and this one is still queued."""
+        with suppress(Busy), self.alone():
+            while self.backfill():
+                (self.catalog.root / ".alive").touch()
+        return status(self.ledger, key)
 
     @contextmanager
     def alone(self) -> Iterator[None]:

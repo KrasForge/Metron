@@ -26,7 +26,7 @@ SELECT * FROM read_parquet('lakehouse/eurostat_unemployment/snapshots/<id>/data.
 ## Run it as a service
 
 ```bash
-metron orchestrate              # builds each asset when it is due; one process per lakehouse
+metron orchestrate              # builds what is due or stale, until stopped (--daemon); one process per lakehouse
 metron orchestrate --once       # one round
 ```
 
@@ -88,6 +88,30 @@ metron build <id> --partitions 2026-01..2026-03
 ```
 
 `metron orchestrate` builds only what is stale. A new query for one table builds that table, not the ones it reads.
+
+## Backfills, sensors, circuits
+
+```bash
+metron backfill --assets bronze,silver --range 2024-01..2024-06 --chunk-size 2 --dry-run
+metron backfill --assets bronze+ --range 2024   # bronze and all that read it; each wave is current at once
+metron backfill                                 # list them; --resume <backfill> repeats the failed waves
+metron circuit                                  # tables that stopped because a source changed its shape
+metron circuit reset <id> --reason "..."
+metron compile --target praxis --assets bronze+ # a wave as a plan for Praxis; then: metron adopt
+```
+
+```toml
+[source]
+url = "https://example.org/data?from={from}&to={to}"   # only new days are asked for; needs [partitions]
+format = "csv"
+
+[sensor]                    # look for a change instead of downloading: http (ETag), s3 or nats
+kind = "http"
+url = "https://example.org/data"
+```
+
+How they work, and how to run waves on a Praxis host:
+[0004](docs/architecture/0004-waves-sensors-circuits.md). All settings of a sensor: `src/metron/orchestrator/sensors.py`.
 
 ## What a run guarantees
 
