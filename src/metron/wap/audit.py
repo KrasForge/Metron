@@ -60,8 +60,11 @@ def rows_kept(asset: Asset, rows_in: int, rows: int, rejected: int, rules: dict[
     share = rejected / rows_in if rows_in else 0.0
     named = ", ".join(f"{rule} ({count})" for rule, count in rules.items())
     found = [Check("conservation", f"{lost} rows were lost between the source and the table" if lost else None, lost, 0)]
-    problem = (f"{share:.1%} of the rows break the contract, {asset.max_quarantine_ratio:.1%} are allowed: {named}"
-               if share > asset.max_quarantine_ratio else None)
+    if asset.on_row_violation == "fail_closed":
+        problem = f"{rejected} rows break the contract and the asset fails closed: {named}" if rejected else None
+    else:
+        problem = (f"{share:.1%} of the rows break the contract, {asset.max_quarantine_ratio:.1%} are allowed: {named}"
+                   if share > asset.max_quarantine_ratio else None)
     return [*found, Check("rejected_rows", problem, share, asset.max_quarantine_ratio)]
 
 

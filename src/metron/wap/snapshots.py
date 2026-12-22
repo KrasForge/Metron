@@ -145,3 +145,62 @@ def _previous(catalog: Catalog, name: str, receipt: dict[str, Any],
     entry = history[ids.index(before)]
     return audit.Previous(before, entry["rows"], entry["schema"],
                           catalog.directory(name) / "snapshots" / before / "data.parquet")
+
+
+def diff(catalog: Catalog, a: str, b: str, *, memory: str = "2GB", threads: int = 3) -> dict[str, Any]:
+    """What changed from snapshot ``a`` to ``b``. The same two snapshots always give the same answer."""
+    (name, one), (other, two) = locate(catalog, a), locate(catalog, b)
+    if name != other:
+        raise CatalogError(f"{a} is of {name}, {b} is of {other}: only snapshots of one asset compare")
+    old, new = (read_receipt(d)["schema"] for d in (one, two))
+    was, now = ({c["name"]: c for c in s["columns"]} for s in (old, new))
+    shared = [n for n in was if n in now]
+    found: dict[str, Any] = {
+        "asset": name, "from": a, "to": b,
+        "schema": {
+            "version": [old["version"], new["version"]], "key": [old["key"], new["key"]],
+            "added": sorted(now.keys() - was.keys()), "removed": sorted(was.keys() - now.keys()),
+            "changed": {n: {f: [was[n][f], now[n][f]] for f in ("type", "required", "unit") if was[n][f] != now[n][f]}
+                        for n in sorted(shared) if was[n] != now[n]}}}
+    with tempfile.TemporaryDirectory() as spill, judging.session(memory, threads, Path(spill)) as db:
+        for table, directory in (("a", one), ("b", two)):
+            file = judging.literal(directory / "data.parquet")
+            db.execute(f"CREATE TEMP VIEW {table} AS SELECT * FROM read_parquet({file})")
+        rows = [db.execute(f"SELECT count(*) FROM {t}").fetchall()[0][0] for t in "ab"]
+        found["rows"] = {"from": rows[0], "to": rows[1]}
+        found["keys"] = _keys(db, old["key"], shared, was, now) if old["key"] == new["key"] else None
+        found["columns"] = {n: {"from": _summary(db, "a", n, was[n]["type"]), "to": _summary(db, "b", n, now[n]["type"])}
+                            for n in shared}
+    return found
+
+
+def _keys(db: duckdb.DuckDBPyConnection, key: list[str], shared: list[str], was: dict[str, Any],
+          now: dict[str, Any]) -> dict[str, Any]:
+    on = " AND ".join(f"{_same(k, was, now, '=')}" for k in key)
+    values = [n for n in shared if n not in key]
+    differ = {n: _same(n, was, now, "IS DISTINCT FROM") for n in values}
+    counts = "".join(f", count(*) FILTER ({differ[n]})" for n in values)
+    changed = " OR ".join(differ.values()) or "false"
+    row = db.execute(f"SELECT count(*), count(*) FILTER ({changed}){counts} FROM a JOIN b ON {on}").fetchall()[0]
+    total = [db.execute(f"SELECT count(*) FROM {t}").fetchall()[0][0] for t in "ab"]
+    return {"removed": total[0] - row[0], "added": total[1] - row[0], "changed": row[1],
+            "unchanged": row[0] - row[1], "changed_values": dict(zip(values, row[2:], strict=True))}
+
+
+def _same(name: str, was: dict[str, Any], now: dict[str, Any], operator: str) -> str:
+    column = judging.quote(name)
+    left, right = f"a.{column}", f"b.{column}"
+    pair = {was[name]["type"], now[name]["type"]}
+    if len(pair) > 1 and pair not in ({"integer", "number"}, {"date", "timestamp"}):
+        left, right = f"CAST({left} AS VARCHAR)", f"CAST({right} AS VARCHAR)"
+    return f"{left} {operator} {right}"
+
+
+def _summary(db: duckdb.DuckDBPyConnection, table: str, name: str, kind: str) -> dict[str, Any]:
+    column = judging.quote(name)
+    found: dict[str, Any] = {"missing": db.execute(f"SELECT count(*) - count({column}) FROM {table}").fetchall()[0][0]}
+    if kind in NUMBERS_AND_TIMES:
+        # quantile_disc takes a value of the table, so nothing is rounded.
+        values = db.execute(f"SELECT quantile_disc({column}, {list(QUANTILES)}) FROM {table}").fetchall()[0][0]
+        found["quantiles"] = [v if isinstance(v, int | float) else str(v) for v in values] if values else None
+    return found

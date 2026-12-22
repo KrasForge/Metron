@@ -78,6 +78,8 @@ needs reshaping, `transform.sql`, a query over `raw`. `metron build <id>` does t
 
 ```bash
 metron audit <snapshot>                      # run the checks again, on the files as they are now
+metron diff <old> <new>                      # schema, rows, keys, quantiles; --json
+metron quarantine inspect <run>              # the rows a run set aside, each with its line in the source
 ```
 
 Always checked: types, key, required values, quotes and fields of each CSV line, secrets, personal data, and against
@@ -86,6 +88,7 @@ the snapshot before: size, share of missing values, distribution of numbers. The
 | `[checks]` | Default |
 |---|---|
 | `event_time`: a column without a time after the run | none |
+| `on_row_violation`: `quarantine`, or `fail_closed` | `quarantine`, with `max_quarantine_ratio = 0` |
 | `max_shrink_ratio`, `max_growth_ratio` | 0.5, and tenfold from 1,000 rows on |
 | `max_drift`: 0 to 1, 1 is off. How it is measured: `src/metron/wap/audit.py` | 0.3 |
 | `may_contain`: `secrets`, `random_text`, `personal_data`; also for one column | nothing |
