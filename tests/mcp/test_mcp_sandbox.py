@@ -166,8 +166,7 @@ def test_the_kernel_holds_the_worker_too(table, tmp_path):
     """No file of any size can be written, whatever DuckDB thinks of it."""
     code = (
         f"import sys; sys.path.insert(0, {str(worker.__file__).rpartition('/')[0]!r}); import worker; "
-        "worker.answer = lambda r: open(r['where'], 'w').write('x') "
-        "and open(r['where']).close(); worker.main()"
+        "worker.answer = lambda r: open(r['where'], 'wb', buffering=0).write(b'x'); worker.main()"
     )
     done = subprocess.run(
         [sys.executable, "-c", code],
