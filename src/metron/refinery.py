@@ -18,7 +18,7 @@ from typing import Any
 import duckdb
 
 from . import sources
-from .catalog import Catalog, write_json
+from .catalog import Catalog, utc, write_json
 from .contract import TYPES, Asset, breaking_changes
 
 RECEIPT = "metron-receipt-v1"
@@ -57,19 +57,29 @@ def _rules(asset: Asset, now: datetime) -> list[tuple[str, str]]:
 def build(asset: Asset, catalog: Catalog, *, now: datetime | None = None, memory: str = "2GB",
           threads: int = 3) -> dict[str, Any]:
     """Run ``asset`` once. Returns the receipt; its ``status`` is ``published`` or ``unchanged``."""
+    ends = now.astimezone(UTC).replace(tzinfo=None).isoformat(timespec="seconds") if now else None
     now = (now or datetime.now(UTC)).astimezone(UTC).replace(tzinfo=None)
     home = catalog.directory(asset.id)
     with catalog.writing(asset.id):
         before = catalog.manifest(asset.id)
         with tempfile.TemporaryDirectory(prefix=".staging-", dir=home) as staging:
             stage = Path(staging)
-            origin = sources.fetch(asset, stage / "raw")
-            raw_sha256 = hashlib.sha256((stage / "raw").read_bytes()).hexdigest()
+            if asset.inputs:
+                # Pinned here, so the whole run reads one state of its inputs.
+                pinned = {name: catalog.snapshot(key) for name, key in asset.inputs.items()}
+                files = {name: catalog.directory(asset.inputs[name]) / "snapshots" / s["snapshot_id"] / "data.parquet"
+                         for name, s in pinned.items()}
+                origin: dict[str, Any] = {"inputs": {name: {"asset": asset.inputs[name], "snapshot_id": s["snapshot_id"],
+                                                            "data_sha256": s["data_sha256"]} for name, s in pinned.items()}}
+            else:
+                files = {}
+                found = sources.fetch(asset, stage / "raw")
+                origin = {**found, "sha256": hashlib.sha256((stage / "raw").read_bytes()).hexdigest()}
             receipt: dict[str, Any] = {
                 "contract": RECEIPT, "asset": asset.id, "recorded_at": now.isoformat(timespec="seconds"),
-                "asset_sha256": asset.digest(), "schema": asset.schema(), "source": {**origin, "sha256": raw_sha256},
+                "asset_sha256": asset.digest(), "schema": asset.schema(), "source": origin,
             }
-            receipt |= _stage(asset, stage, now, memory, threads)
+            receipt |= _stage(asset, stage, now, memory, threads, files)
             receipt["problems"] = _audit(asset, receipt, before)
             if receipt["problems"]:
                 receipt["status"] = "refused"
@@ -84,22 +94,27 @@ def build(asset: Asset, catalog: Catalog, *, now: datetime | None = None, memory
             content = hashlib.sha256((receipt["data_sha256"] + receipt["asset_sha256"]).encode()).hexdigest()
             receipt["snapshot_id"] = now.strftime("%Y%m%dT%H%M%S") + "-" + content[:12]
             receipt["status"] = "published"
-            (stage / "raw").unlink()
+            (stage / "raw").unlink(missing_ok=True)
             write_json(stage / "receipt.json", receipt)
             target = home / "snapshots" / receipt["snapshot_id"]
             target.mkdir()
             for item in stage.iterdir():
                 shutil.move(item, target / item.name)
-        catalog.publish(asset.id, receipt)
+        catalog.publish(asset.id, receipt, at=ends or utc())  # current from the end of the run, not its start
     return receipt
 
 
-def _stage(asset: Asset, stage: Path, now: datetime, memory: str, threads: int) -> dict[str, Any]:
+def _stage(asset: Asset, stage: Path, now: datetime, memory: str, threads: int,
+           files: dict[str, Path]) -> dict[str, Any]:
     names = [c.name for c in asset.columns]
     with duckdb.connect() as db:
         db.execute(f"SET memory_limit='{memory}'; SET threads={int(threads)}; SET TimeZone='UTC'")
         db.execute(f"SET temp_directory='{stage / 'spill'}'")
-        db.execute(f"CREATE TEMP TABLE raw AS SELECT * FROM {sources.reader(asset)}", [str(stage / "raw")])
+        for name, file in files.items():
+            escaped = str(file).replace("'", "''")
+            db.execute(f"CREATE TEMP VIEW {_quote(name)} AS SELECT * FROM read_parquet('{escaped}')")
+        if not files:
+            db.execute(f"CREATE TEMP TABLE raw AS SELECT * FROM {sources.reader(asset)}", [str(stage / "raw")])
         db.execute(f"CREATE TEMP TABLE shaped AS {asset.transform.strip().rstrip(';')}")
         have = {row[0] for row in db.execute("DESCRIBE shaped").fetchall()}
         if missing := [n for n in names if n not in have]:

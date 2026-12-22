@@ -71,7 +71,8 @@ class Events:
 
 
 class Delivery:
-    def __init__(self, catalog: Catalog, bucket: Bucket | None = None, send: Callable[[dict], None] | None = None):
+    def __init__(self, catalog: Catalog, bucket: Bucket | None = None,
+                 send: Callable[[dict[str, Any]], None] | None = None) -> None:
         self.catalog, self.bucket, self.send = catalog, bucket, send
 
     @classmethod
@@ -85,7 +86,7 @@ class Delivery:
         manifest = self.catalog.manifest(asset)
         path = self.catalog.directory(asset) / DELIVERED
         last = json.loads(path.read_text())["snapshot_id"] if path.is_file() else None
-        history = manifest["history"] if manifest else []
+        history = [e for e in manifest["history"] if "expired_at" not in e] if manifest else []
         known = [entry["snapshot_id"] for entry in history]
         return history[known.index(last) + 1:] if last in known else history
 
