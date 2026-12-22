@@ -9,6 +9,7 @@ import os
 import pkgutil
 import sys
 from pathlib import Path
+from typing import Any
 
 import duckdb
 
@@ -139,13 +140,19 @@ def _quarantine(options: argparse.Namespace, assets: dict[str, Asset], catalog: 
     if latest is None:
         raise CatalogError(f"{options.id} was never built")
     receipt = json.loads(latest.read_text())
+    _summary(receipt)
+    if receipt.get("quarantine"):
+        print(f"the rows: {catalog.root / receipt['quarantine']['file']}")
+    return 0
+
+
+def _summary(receipt: dict[str, Any]) -> None:
     print(f"{receipt['status']} {receipt['recorded_at']}: {receipt['rows_in']} rows in, {receipt['rows']} good, "
           f"{receipt['quarantined']} set aside")
     for rule, count in receipt["rules"].items():
         print(f"  {count:>8}  {rule}")
     for problem in receipt["problems"]:
         print("  problem:", problem)
-    return 0
 
 
 if __name__ == "__main__":
