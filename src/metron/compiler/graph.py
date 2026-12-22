@@ -49,8 +49,8 @@ def code_sha256(asset: Asset) -> str:
 
 
 def code_digest(sql: str, inputs: Mapping[str, str]) -> str:
-    row = duckdb.execute("SELECT json_serialize_sql(?::VARCHAR)", [sql]).fetchone()
-    tree = json.loads(row[0]) if row else {"error": True}
+    with duckdb.connect() as db:  # the shared connection may be in use
+        tree = json.loads(db.execute("SELECT json_serialize_sql(?::VARCHAR)", [sql]).fetchall()[0][0])
     # DuckDB cannot serialize every statement (PIVOT is one it cannot). Then the text itself counts.
     meaning = sql if tree["error"] else _without_positions(tree["statements"])
     return hashlib.sha256(json.dumps([meaning, dict(inputs)], sort_keys=True).encode()).hexdigest()

@@ -18,6 +18,7 @@ changed, so nothing is compared then.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -25,6 +26,7 @@ from typing import Any
 import duckdb
 
 from ..contract import Asset
+from ..partitions import among
 from .rows import literal, quote
 
 NUMBERS = {"integer", "number"}
@@ -54,9 +56,13 @@ class Previous:
     file: Path
 
 
-def rows_kept(asset: Asset, rows_in: int, rows: int, rejected: int, rules: dict[str, int]) -> list[Check]:
-    """``rows`` and ``rejected`` are counted in the files written, ``rows_in`` where the rows came in."""
-    lost = rows_in - rows - rejected
+def rows_kept(asset: Asset, rows_in: int, rows: int, rejected: int, rules: dict[str, int],
+              carried: int = 0) -> list[Check]:
+    """``rows`` and ``rejected`` are counted in the files written, ``rows_in`` where the rows came in.
+
+    ``carried`` rows of ``rows`` are of partitions that were not built; they come from the snapshot before.
+    """
+    lost = rows_in + carried - rows - rejected
     share = rejected / rows_in if rows_in else 0.0
     named = ", ".join(f"{rule} ({count})" for rule, count in rules.items())
     found = [Check("conservation", f"{lost} rows were lost between the source and the table" if lost else None, lost, 0)]
@@ -77,12 +83,19 @@ def hygiene(rules: dict[str, int], first: dict[str, str]) -> list[Check]:
     return [Check("secrets", "; ".join(words) + hint if words else None, sum(bad.values()), 0)]
 
 
-def table(db: duckdb.DuckDBPyConnection, asset: Asset, file: Path, before: Previous | None) -> list[Check]:
-    """The checks over a written table, staged or published."""
+def table(db: duckdb.DuckDBPyConnection, asset: Asset, file: Path, before: Previous | None, *,
+          complete: bool = True, added: Sequence[str] = ()) -> list[Check]:
+    """The checks over a written table, staged or published.
+
+    ``complete``: no partition is missing. Before that a table may well have fewer rows than ``min_rows``.
+    ``added``: the partitions ``before`` did not have. A backfill makes a table grow and moves its values, so only
+    the partitions both have are compared.
+    """
     names = [c.name for c in asset.columns]
-    rows, nulls = _count(db, file, names)
-    found = [Check("min_rows", f"{rows} rows, fewer than {asset.min_rows}" if rows < asset.min_rows else None,
-                   rows, asset.min_rows)]
+    whole = f"read_parquet({literal(file)})"
+    rows, nulls = _count(db, whole, names)
+    few = complete and rows < asset.min_rows
+    found = [Check("min_rows", f"{rows} rows, fewer than {asset.min_rows}" if few else None, rows, asset.min_rows)]
     for column in asset.columns:
         if column.max_null_ratio is not None:
             share = nulls[column.name] / rows if rows else 0.0
@@ -91,6 +104,9 @@ def table(db: duckdb.DuckDBPyConnection, asset: Asset, file: Path, before: Previ
                                share, column.max_null_ratio))
     if before is None:
         return found
+    if added and asset.partitions:
+        whole = f"(FROM {whole} WHERE NOT ({among(asset.partitions.sql(), added)}))"
+        rows, nulls = _count(db, whole, names)
     found += _size(asset, rows, before.rows)
     if asset.version > before.schema["version"]:
         return found
@@ -98,18 +114,19 @@ def table(db: duckdb.DuckDBPyConnection, asset: Asset, file: Path, before: Previ
         return found  # expired since; happens only when an old snapshot is audited again
     types = {c["name"]: c["type"] for c in before.schema["columns"]}
     same = [c for c in asset.columns if c.name in types and c.name not in (*asset.key, asset.event_time)]
-    rows_before, nulls_before = _count(db, before.file, [c.name for c in same])
+    earlier = f"read_parquet({literal(before.file)})"
+    rows_before, nulls_before = _count(db, earlier, [c.name for c in same])
     for column in same:
         if column.max_null_ratio is None and not column.required:
             found.append(_null_rise(column.name, nulls[column.name], rows, nulls_before[column.name], rows_before))
         if {column.type, types[column.name]} <= NUMBERS and asset.max_drift < 1:
-            found.append(_drift(db, asset, column.name, file, before.file))
+            found.append(_drift(db, asset, column.name, whole, earlier))
     return found
 
 
-def _count(db: duckdb.DuckDBPyConnection, file: Path, names: list[str]) -> tuple[int, dict[str, int]]:
+def _count(db: duckdb.DuckDBPyConnection, table: str, names: list[str]) -> tuple[int, dict[str, int]]:
     counts = "".join(f", count(*) - count({quote(n)})" for n in names)
-    rows, *nulls = db.execute(f"SELECT count(*){counts} FROM read_parquet({literal(file)})").fetchall()[0]
+    rows, *nulls = db.execute(f"SELECT count(*){counts} FROM {table}").fetchall()[0]
     return rows, dict(zip(names, nulls, strict=True))
 
 
@@ -131,10 +148,10 @@ def _null_rise(name: str, now: int, rows: int, was: int, rows_before: int) -> Ch
                  if rise > limit else None, rise, limit)
 
 
-def _drift(db: duckdb.DuckDBPyConnection, asset: Asset, name: str, now: Path, before: Path) -> Check:
-    def values(file: Path, new: int) -> str:
+def _drift(db: duckdb.DuckDBPyConnection, asset: Asset, name: str, now: str, before: str) -> Check:
+    def values(table: str, new: int) -> str:
         return (f"SELECT CAST({quote(name)} AS DOUBLE) AS v, {new} AS new, {1 - new} AS old "
-                f"FROM read_parquet({literal(file)}) WHERE {quote(name)} IS NOT NULL")
+                f"FROM {table} WHERE {quote(name)} IS NOT NULL")
 
     gap, n, m = db.execute(f"""
         SELECT max(abs(a / nullif(n, 0) - b / nullif(m, 0))), any_value(n), any_value(m) FROM (

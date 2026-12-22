@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .partitions import Partitions
 from .wap.hygiene import found_in
 
 TYPES = {"text": "VARCHAR", "integer": "BIGINT", "number": "DOUBLE", "boolean": "BOOLEAN", "date": "DATE",
@@ -71,6 +72,14 @@ class Asset:
     max_drift: float = 0.3  # how far the values of a number may move between snapshots; 1 turns it off
     may_contain: tuple[str, ...] = ()  # of HYGIENE, for every column
     foreign_keys: tuple[ForeignKey, ...] = ()
+    partitions: Partitions | None = None
+    max_lag_minutes: float | None = None  # [freshness]: how old the sources below this table may be
+    sensor: dict[str, Any] = field(default_factory=dict)  # see orchestrator/sensors.py
+
+    @property
+    def windowed(self) -> bool:
+        """The source is asked for a window of time."""
+        return any(mark in str(text) for mark in ("{from}", "{to}") for text in self.source.values())
 
     def schema(self) -> dict[str, Any]:
         return {
@@ -110,6 +119,8 @@ def load(directory: Path) -> Asset:
             foreign_keys=tuple(
                 ForeignKey(tuple(item["columns"]), item["asset"], tuple(item.get("references", item["columns"])))
                 for item in raw.get("foreign_keys", [])),
+            partitions=_partitions(raw["partitions"]) if "partitions" in raw else None,
+            max_lag_minutes=raw.get("freshness", {}).get("max_lag_minutes"), sensor=dict(raw.get("sensor", {})),
         )
     except (KeyError, TypeError, ValueError) as error:
         raise ContractError(f"{path}: {type(error).__name__}: {error}") from error
@@ -135,9 +146,37 @@ def load(directory: Path) -> Asset:
         raise ContractError(f"{path}: a schedule is every_minutes, a number above zero")
     if asset.event_time and asset.event_time not in names:
         raise ContractError(f"{path}: event_time names a column of the table")
-    if wrong := _wrong_checks(asset, checks):
+    if wrong := _wrong_checks(asset, checks) or _wrong_partitions(asset):
         raise ContractError(f"{path}: {wrong}")
+    if set(raw.get("freshness", {})) - {"max_lag_minutes"} or "freshness" in raw and (
+            type(asset.max_lag_minutes) not in (int, float) or not asset.max_lag_minutes
+            or asset.max_lag_minutes < 0):
+        raise ContractError(f"{path}: freshness is max_lag_minutes, a number above zero")
+    if asset.sensor and asset.inputs:
+        raise ContractError(f"{path}: a sensor watches a [source]; an asset with [inputs] follows them anyway")
     return asset
+
+
+def _partitions(raw: dict[str, Any]) -> Partitions:
+    return Partitions(**{**raw, "values": tuple(raw.get("values", ())), "same": tuple(raw.get("same", ()))})
+
+
+def _wrong_partitions(asset: Asset) -> str | None:
+    spec, windowed = asset.partitions, asset.windowed
+    if spec is None:
+        return "a source with {from} or {to} needs [partitions] over time" if windowed else None
+    column = next((c for c in asset.columns if c.name == spec.column), None)
+    if column is None or not (column.required or column.name in asset.key):
+        return "partitions go by a column that is required or in the key"
+    if column.type not in (("date", "timestamp") if spec.by else ("text", "integer")):
+        return "partitions by day, month or year need a date or a timestamp, values need a text or an integer"
+    if windowed and not spec.by:
+        return "a source with {from} or {to} needs [partitions] over time"
+    if set(spec.same) - set(asset.inputs):
+        return "same names [inputs]"
+    if spec.lookback and not windowed:
+        return "lookback is for a source with {from}; any other source is read as a whole"
+    return None
 
 
 def _wrong_checks(asset: Asset, checks: dict[str, Any]) -> str | None:

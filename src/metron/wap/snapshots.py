@@ -49,7 +49,10 @@ def recorded_asset(receipt: dict[str, Any], definition: Asset | None) -> tuple[A
     if definition and definition.schema() == schema:
         keys = tuple(ForeignKey(tuple(k["columns"]), k["asset"], tuple(k["references"]))
                      for k in receipt.get("foreign_keys", []))
-        return replace(definition, foreign_keys=keys), True
+        spec = definition.partitions
+        if (spec.shape() if spec else None) != receipt.get("partitioned_by"):
+            spec = None  # the parts were others then
+        return replace(definition, foreign_keys=keys, partitions=spec), True
     # Its limits are not known, so no share and no size is judged; secrets, types and keys are.
     columns = tuple(Column(c["name"], c["type"], c["required"], c["unit"], max_null_ratio=1) for c in schema["columns"])
     return Asset(id=receipt["asset"], title="", directory=Path(), version=schema["version"], columns=columns,
@@ -76,7 +79,7 @@ def check(catalog: Catalog, snapshot_id: str, definition: Asset | None, *, memor
     digest = receipt.get("files", {}).get("data.parquet")
     found.append(audit.Check("file", "data.parquet is not the file of the receipt"
                              if digest and digest != receipts.file_sha256(data) else None))
-    lost = receipt["rows_in"] - receipt["rows"] - receipt["quarantined"]
+    lost = receipt["rows_in"] + receipt.get("carried", 0) - receipt["rows"] - receipt["quarantined"]
     found.append(audit.Check("conservation", f"{lost} rows were lost, says the receipt" if lost else None, lost, 0))
     found += _quarantine_file(catalog, receipt)
     history = (catalog.manifest(name) or {"history": []})["history"]
@@ -118,7 +121,18 @@ def _table(db: duckdb.DuckDBPyConnection, catalog: Catalog, asset: Asset, receip
     content = judging.content_sha256(db, asset, f"read_parquet({judging.literal(data)})")
     found.append(audit.Check("content", "the rows are not those of the receipt"
                              if content != receipt["data_sha256"] else None))
-    return found + audit.table(db, asset, data, previous)
+    before = read_receipt(previous.file.parent) if previous and previous.file.is_file() else {}
+    return found + audit.table(db, asset, data, previous, **scope(asset, receipt, before))
+
+
+def scope(asset: Asset, receipt: dict[str, Any], before: dict[str, Any]) -> dict[str, Any]:
+    """Which partitions there are to judge, for ``audit.table``."""
+    if not asset.partitions or not receipt.get("partitioned_by"):
+        return {}
+    have, now = receipt["partitions"], datetime.fromisoformat(receipt["recorded_at"])
+    same = before.get("partitioned_by") == receipt["partitioned_by"]
+    return {"complete": not set(asset.partitions.keys(now)) - set(have),
+            "added": sorted(set(have) - set(before["partitions"])) if same else []}
 
 
 def _quarantine_file(catalog: Catalog, receipt: dict[str, Any]) -> list[audit.Check]:

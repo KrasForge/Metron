@@ -66,6 +66,29 @@ this way: [docs/architecture](docs/architecture/0001-own-files-and-sqlite.md). H
 Make a directory below `assets/` with two files: `asset.toml` (source, columns, key, checks) and, if the source
 needs reshaping, `transform.sql`, a query over `raw`. `metron build <id>` does the rest.
 
+## Partitions
+
+A table can be built in parts. It stays one file ([why](docs/architecture/0003-partitions.md)).
+
+```toml
+[partitions]
+column = "day"              # a column that is required or in the key
+by = "month"                # day, month or year, from start to today. Or: values = ["DE", "FR"]
+start = "2015-01"
+same = ["prices"]           # these [inputs] are read partition by partition; the others as a whole
+
+[freshness]
+max_lag_minutes = 60        # the sources below are asked often enough for this
+```
+
+```bash
+metron partitions                            # VERIFIED, STALE, MISSING, QUARANTINED, IN_FLIGHT, CIRCUIT_TRIPPED
+metron partitions <id> [partition]           # why: code, upstream, missing, circuit
+metron build <id> --partitions 2026-01..2026-03
+```
+
+`metron orchestrate` builds only what is stale. A new query for one table builds that table, not the ones it reads.
+
 ## What a run guarantees
 
 - **No row vanishes.** Rows in = rows published + rows in quarantine, each with the rule it broke.
