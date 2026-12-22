@@ -80,6 +80,10 @@ class Ledger:
             for statement in TABLES:
                 db.execute(statement)
 
+    def problems(self) -> list[str]:
+        with self.database() as db:
+            return [f"{DATABASE}: {row[0]}" for row in db.execute("PRAGMA quick_check") if row[0] != "ok"]
+
     # What a run found
 
     def facts(self, asset: str) -> dict[str, sqlite3.Row]:
