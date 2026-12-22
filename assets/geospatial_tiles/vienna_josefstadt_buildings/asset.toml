@@ -1,0 +1,62 @@
+id = "vienna_josefstadt_buildings"
+title = "Building parts with heights, a neighbourhood in Vienna-Josefstadt (Stadt Wien, FMZK)"
+version = 1
+key = ["part_id"]
+
+# The bounding box is west, south, east, north. The server returns whole shapes that touch it, it does not cut them.
+[source]
+url = "https://data.wien.gv.at/daten/geo?service=WFS&version=1.1.0&request=GetFeature&typeName=ogdwien:FMZKBKMOGD&srsName=EPSG:4326&outputFormat=json&bbox=16.3440,48.2080,16.3500,48.2110,EPSG:4326"
+format = "json"
+
+[[columns]]
+name = "part_id"
+type = "integer"
+required = true
+
+# Parts of one building share it.
+[[columns]]
+name = "building_id"
+type = "integer"
+
+[[columns]]
+name = "kind"
+type = "text"
+required = true
+
+[[columns]]
+name = "ground_height"
+type = "number"
+unit = "metres above Wiener Null"
+
+[[columns]]
+name = "eaves_height"
+type = "number"
+unit = "metres above Wiener Null"
+
+# Only where the part starts above the ground, like a passage between two houses.
+[[columns]]
+name = "underside_height"
+type = "number"
+unit = "metres above Wiener Null"
+
+# `metron geoparquet` reads the reference system from the unit, so changing it is a breaking change.
+[[columns]]
+name = "geometry"
+type = "text"
+required = true
+unit = "GeoJSON, OGC:CRS84"
+
+[checks]
+min_rows = 700
+max_shrink_ratio = 0.1
+max_growth_ratio = 0.5
+
+[schedule]
+every_minutes = 43200
+
+[meta]
+publisher = "Stadt Wien, Stadtvermessung (data.wien.gv.at)"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/deed.de"
+attribution = "Datenquelle: Stadt Wien - data.wien.gv.at"
+dataset = "https://www.data.gv.at/katalog/dataset/76c2e577-268f-4a93-bccd-7d5b43b14efd"
