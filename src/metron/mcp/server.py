@@ -1,0 +1,320 @@
+"""The two MCP servers: metron-mcp (data) and orchestrator-mcp, over stdio or over HTTP on one port.
+
+Each tool names the scope it needs. A caller sees only the tools they may use, and a call of another one is
+refused, whatever name it is called by. Over HTTP each request stands for itself: it carries its token, and
+there are no sessions that somebody else could go on with.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import json
+import logging
+import os
+import signal
+import ssl
+import uuid
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import anyio
+import duckdb
+import jsonschema
+import uvicorn
+from mcp import types
+from mcp.server.lowlevel import Server as Protocol
+from mcp.server.stdio import stdio_server
+from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
+from starlette.applications import Starlette
+from starlette.requests import Request
+from starlette.responses import JSONResponse, Response
+from starlette.routing import Route
+from starlette.types import Receive, Scope, Send
+
+from .. import __version__
+from ..catalog import CatalogError
+from ..contract import ContractError
+from ..partitions import PartitionError
+from ..refinery import Refused
+from ..wap.hygiene import scrub
+from . import data, orchestration
+from .access import Caller, Denied, Tokens, record
+from .tools import Lake, Tool
+
+SURFACES = {"metron": data.TOOLS, "orchestrator": orchestration.TOOLS}
+LARGEST_REQUEST = 2**20
+FOLLOW_SECONDS = 30.0
+#: What went wrong is the caller's business. Any other error is ours, and only the log says more.
+EXPECTED = (CatalogError, ContractError, PartitionError, Refused, duckdb.Error)
+WHO = "metron.caller"
+
+logger = logging.getLogger("metron.mcp")
+
+
+def protocol(lake: Lake, surface: str, stdio: Caller | None = None) -> Protocol[Any, Any]:
+    """``stdio``: who is at the other end of the pipe. Over HTTP each request says it."""
+    server: Protocol[Any, Any] = Protocol(f"{surface}-mcp", version=__version__)
+    tools = {tool.name: tool for tool in SURFACES[surface]}
+
+    def caller() -> Caller:
+        if stdio:
+            return stdio
+        found: Caller = server.request_context.request.scope[WHO]  # type: ignore[union-attr]
+        return found
+
+    async def listed() -> list[types.Tool]:
+        who = caller()
+        return [
+            types.Tool(
+                name=tool.name,
+                description=tool.description,
+                inputSchema=tool.schema,
+                annotations=types.ToolAnnotations(readOnlyHint=not tool.changes, openWorldHint=False),
+            )
+            for tool in tools.values()
+            if tool.usable_by(who)
+        ]
+
+    async def called(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        who = caller()
+        return await anyio.to_thread.run_sync(call, lake, who, tools.get(name), name, arguments)
+
+    server.list_tools()(listed)  # type: ignore[no-untyped-call]
+    # call() checks the arguments: the library would use a list of tools that depends on who asked last.
+    server.call_tool(validate_input=False)(called)
+    return server
+
+
+class ToolError(Exception):
+    """The answer to a call that did not work, fit for the caller."""
+
+
+def call(
+    lake: Lake, caller: Caller, tool: Tool | None, name: str, arguments: dict[str, Any]
+) -> dict[str, Any]:
+    """Run one tool. A tool that changes something is written down before it starts and after it has ended."""
+    if tool is None:
+        raise ToolError(f"there is no tool {name[:100]!r} here")
+    entry = {
+        "id": uuid.uuid4().hex[:12],
+        "caller": caller.id,
+        "tool": tool.name,
+        "arguments": _shown(arguments),
+    }
+
+    def note(outcome: str, **more: Any) -> None:
+        if tool.changes:
+            record(lake.catalog.root, entry | {"outcome": outcome} | more)
+
+    started = False
+    try:
+        caller.need(tool.scope)
+        if wrong := next(jsonschema.Draft202012Validator(tool.schema).iter_errors(arguments), None):
+            raise CatalogError(
+                f"the arguments are wrong: {'.'.join(map(str, wrong.absolute_path))} {wrong.message[:300]}"
+            )
+        note("started")
+        started = True
+        found = tool.call(lake, caller, **arguments)
+    except EXPECTED as error:
+        problem = scrub(str(error))[:2000]
+        with contextlib.suppress(
+            CatalogError
+        ):  # nothing has changed, or the first line says that it was tried
+            note("refused" if isinstance(error, Denied) or not started else "failed", problem=problem)
+        raise ToolError(problem) from None
+    except Exception:
+        logger.exception("%s failed (%s)", tool.name, entry["id"])
+        with contextlib.suppress(CatalogError):
+            note("failed", problem="internal error")
+        raise ToolError(f"internal error; the log of the server says more under {entry['id']}") from None
+    try:
+        note("done", result=_shown(found))
+    except CatalogError:
+        logger.error("%s (%s) is done, but the audit log does not say so", tool.name, entry["id"])
+    return found
+
+
+def _shown(value: dict[str, Any]) -> dict[str, str]:
+    """For the audit log: short, and without secrets. A plan_token is one, so only its beginning is kept."""
+    return {
+        key: text[:8] + "..." if key == "plan_token" else scrub(text)[:300]
+        for key, item in list(value.items())[:20]
+        for text in [item if isinstance(item, str) else json.dumps(item, default=str)]
+    }
+
+
+async def serve_stdio(lake: Lake, surface: str, caller: Caller) -> None:
+    server = protocol(lake, surface, caller)
+    async with stdio_server() as (incoming, outgoing):
+        await server.run(incoming, outgoing, server.create_initialization_options())
+
+
+# HTTP
+
+
+@dataclass(frozen=True)
+class Tls:
+    """The files of mutual TLS. A renewed certificate counts for new connections; a new CA needs a restart."""
+
+    cert: Path
+    key: Path
+    client_ca: Path
+
+
+@dataclass(frozen=True)
+class Http:
+    tokens: Tokens
+    host: str
+    port: int
+    tls: Tls | None = None
+    health_port: int | None = None
+
+
+def application(lake: Lake, surfaces: list[str], tokens: Tokens) -> Starlette:
+    managers = {
+        name: StreamableHTTPSessionManager(
+            protocol(lake, name), json_response=True, stateless=True, max_request_body_size=LARGEST_REQUEST
+        )
+        for name in surfaces
+    }
+
+    @contextlib.asynccontextmanager
+    async def lifespan(_: Starlette) -> AsyncIterator[None]:
+        async with contextlib.AsyncExitStack() as stack:
+            for manager in managers.values():
+                await stack.enter_async_context(manager.run())
+            yield
+
+    return Starlette(
+        lifespan=lifespan,
+        routes=[
+            Route("/health", health(lake), methods=["GET"]),
+            *(
+                Route(f"/{name}/mcp", Guard(manager.handle_request, tokens))
+                for name, manager in managers.items()
+            ),
+        ],
+    )
+
+
+class Guard:
+    """Lets a request through only with a token of the file, and notes whose it is. It reads no body."""
+
+    def __init__(self, inner: Callable[[Scope, Receive, Send], Awaitable[None]], tokens: Tokens) -> None:
+        self.inner, self.tokens = inner, tokens
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        given = [value for name, value in scope["headers"] if name == b"authorization"]
+        kind, _, token = (given[0] if len(given) == 1 else b"").decode("latin-1").partition(" ")
+        caller = self.tokens.caller(token.strip()) if kind.lower() == "bearer" else None
+        if caller is None:
+            answer = Response(status_code=401, headers={"WWW-Authenticate": "Bearer"})
+        elif scope["method"] != "POST":  # there is no stream of the server's own, and no session to end
+            answer = Response(status_code=405, headers={"Allow": "POST"})
+        else:
+            return await self.inner({**scope, WHO: caller}, receive, send)
+        await answer(scope, receive, send)
+
+
+def health(lake: Lake) -> Callable[[Request], Awaitable[Response]]:
+    """Whether the catalog can be read. It says nothing else, so it needs no token."""
+
+    def readable() -> bool:
+        try:
+            with lake.catalog.database() as db:
+                db.execute("SELECT 1 FROM history LIMIT 1").fetchall()
+            return True
+        except CatalogError:
+            return False
+
+    async def answer(_: Request) -> Response:
+        good = await anyio.to_thread.run_sync(readable)
+        return JSONResponse({"status": "ok" if good else "the catalog cannot be read"}, 200 if good else 503)
+
+    return answer
+
+
+class _Listener(uvicorn.Server):
+    """Two may share the process, so neither takes the signals."""
+
+    @contextlib.contextmanager
+    def capture_signals(self) -> Iterator[None]:
+        yield
+
+
+async def follow_certificate(context: ssl.SSLContext, tls: Tls) -> None:
+    def stamp() -> list[tuple[int, int]]:
+        return [(found.st_mtime_ns, found.st_ino) for found in map(os.stat, (tls.cert, tls.key))]
+
+    seen = stamp()
+    while True:
+        await asyncio.sleep(FOLLOW_SECONDS)
+        try:
+            if (now := stamp()) == seen:
+                continue
+            ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER).load_cert_chain(
+                tls.cert, tls.key
+            )  # only a matching pair counts
+            context.load_cert_chain(tls.cert, tls.key)
+            seen = now
+            logger.info("took over the renewed server certificate")
+        except OSError as error:
+            logger.warning("the renewed server certificate is not usable yet: %s", error)
+
+
+async def serve_http(lake: Lake, surfaces: list[str], http: Http, stop: asyncio.Event | None = None) -> None:
+    common: dict[str, Any] = {
+        "host": http.host,
+        "server_header": False,
+        "log_config": None,
+        "timeout_graceful_shutdown": 30,
+    }
+    files: dict[str, Any] = (
+        {
+            "ssl_certfile": http.tls.cert,
+            "ssl_keyfile": http.tls.key,
+            "ssl_ca_certs": str(http.tls.client_ca),
+            "ssl_cert_reqs": ssl.CERT_REQUIRED,
+        }
+        if http.tls
+        else {}
+    )
+    config = uvicorn.Config(
+        application(lake, surfaces, http.tokens), port=http.port, lifespan="on", **common, **files
+    )
+    config.load()  # reads the certificates: wrong ones end the start here
+    listeners = [_Listener(config)]
+    if http.health_port is not None:
+        probe = Starlette(routes=[Route("/health", health(lake), methods=["GET"])])
+        listeners.append(_Listener(uvicorn.Config(probe, port=http.health_port, access_log=False, **common)))
+    stop = stop or asyncio.Event()
+    for number in (signal.SIGTERM, signal.SIGINT):
+        with contextlib.suppress(ValueError, RuntimeError):  # a thread cannot, and does not have to
+            asyncio.get_running_loop().add_signal_handler(number, stop.set)
+    follower = (
+        asyncio.create_task(follow_certificate(config.ssl, http.tls)) if http.tls and config.ssl else None
+    )
+    stopping, running = asyncio.create_task(stop.wait()), list[asyncio.Task[None]]()
+    for listener in listeners:  # that for health comes last: if it answers, the other one does too
+        running.append(asyncio.create_task(listener.serve()))
+        while not listener.started and not running[-1].done():
+            await asyncio.sleep(0.02)
+    logger.info(
+        "serving %s on %s://%s:%d",
+        " and ".join(f"/{name}/mcp" for name in surfaces),
+        "https" if http.tls else "http",
+        http.host,
+        http.port,
+    )
+    await asyncio.wait([stopping, *running], return_when=asyncio.FIRST_COMPLETED)
+    for listener in listeners:
+        listener.should_exit = True
+    try:
+        await asyncio.gather(*running)
+    finally:
+        for task in filter(None, (stopping, follower)):
+            task.cancel()
