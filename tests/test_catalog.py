@@ -452,3 +452,37 @@ def test_a_snapshot_without_a_file_is_not_published(lake):
     with pytest.raises(CatalogError, match=r"no data\.parquet"):
         lake.publish("demo", {"snapshot_id": "x", "recorded_at": "2026-01-01T00:00:00", "rows": 1, "data_sha256": "",
                               "schema": SCHEMA})
+
+
+def test_expire_spares_what_a_current_table_was_made_from(tmp_path):
+    from test_inputs import FILE, READS, define
+
+    lake = Catalog(tmp_path / "lake")
+    january = datetime(2026, 1, 1, tzinfo=UTC)
+    first = build(define(tmp_path, "bronze", FILE, rows="1,1\n"), lake, now=january)["snapshot_id"]
+    gold = define(tmp_path, "gold", READS, "FROM ups")
+    build(gold, lake, now=january)
+    for day in range(2, 6):
+        last = build(define(tmp_path, "bronze", FILE, rows=f"1,{day}\n"), lake, now=january.replace(day=day))
+    june = datetime(2026, 6, 1, tzinfo=UTC)
+    gone, _ = lake.expire(keep=1, days=30, apply=True, now=june)
+    assert len(gone) == 3 and lake.path("bronze", "2026-01-01").parent.name == first
+    build(gold, lake, now=june)  # reads the newest now, so nothing needs the first
+    gone, _ = lake.expire(keep=1, days=30, apply=True, now=june)
+    assert [p.name for p, _ in gone] == [first] and last["snapshot_id"] not in str(gone)
+
+
+def test_expire_deletes_old_rejected_rows_but_not_those_a_snapshot_names(tmp_path):
+    from test_inputs import FILE, define
+
+    lake, runs = Catalog(tmp_path / "lake"), []
+    for day, rows in enumerate(["1,1\n2,x\n", "1,1\n2,y\n", "1,1\n2,z\n", "1,2\n2,x\n", "1,2\n2,y\n"], 1):
+        asset = define(tmp_path, "bronze", FILE + "\n[checks]\nmax_quarantine_ratio = 1", rows=rows)
+        runs.append(build(asset, lake, now=datetime(2026, 1, day, tzinfo=UTC))["run_id"])
+    names = lambda: {p.stem for p in (lake.root / "_quarantine/bronze").iterdir()}
+    lake.expire(keep=1, days=365, apply=True, now=datetime(2026, 6, 1, tzinfo=UTC))
+    assert names() == set(runs)
+    lake.expire(keep=5, days=30, apply=True, now=datetime(2026, 6, 1, tzinfo=UTC))
+    assert names() == {runs[0], runs[3], runs[4]}  # two snapshots, and the last run
+    lake.expire(keep=1, days=30, apply=True, now=datetime(2026, 6, 1, tzinfo=UTC))
+    assert names() == {runs[3], runs[4]}

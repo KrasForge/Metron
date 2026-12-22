@@ -166,6 +166,8 @@ def rules(asset: Asset, now: datetime, missing: list[str], hits: list[tuple[str,
     if asset.event_time:
         found.append((f"{asset.event_time}:in_the_future",
                       f"{quote(asset.event_time)} > TIMESTAMP '{now:%Y-%m-%d %H:%M:%S}'"))
+    if asset.partitions:
+        found.append((f"{asset.partitions.column}:outside_partitions", f"NOT ({asset.partitions.known(now)})"))
     for number, key in enumerate(asset.foreign_keys):
         same = " AND ".join(f"k.{quote(there)} = typed.{quote(here)}"
                             for here, there in zip(key.columns, key.references, strict=True))
@@ -211,8 +213,18 @@ def set_aside(db: duckdb.DuckDBPyConnection, asset: Asset, traced: bool, lines: 
 
 def content_sha256(db: duckdb.DuckDBPyConnection, asset: Asset, table: str) -> str:
     """The content of a table, not of its file: a Parquet file differs between library versions."""
+    found: str = db.execute(f"SELECT {_digest(asset)} FROM {table}").fetchall()[0][0]
+    return found
+
+
+def by_partition(db: duckdb.DuckDBPyConnection, asset: Asset, table: str) -> dict[str, dict[str, Any]]:
+    """The rows and the content of each partition that has rows."""
+    assert asset.partitions
+    return {key: {"rows": rows, "sha256": digest} for key, rows, digest in db.execute(
+        f"SELECT {asset.partitions.sql()}, count(*), {_digest(asset)} FROM {table} GROUP BY 1 ORDER BY 1").fetchall()}
+
+
+def _digest(asset: Asset) -> str:
     line = " || '|' || ".join(f"coalesce('=' || CAST({quote(c.name)} AS VARCHAR), '-')" for c in asset.columns)
     order = ", ".join(quote(k) for k in asset.key)
-    found: str = db.execute(f"SELECT sha256(coalesce(string_agg(sha256({line}), '' ORDER BY {order}), '')) "
-                            f"FROM {table}").fetchall()[0][0]
-    return found
+    return f"sha256(coalesce(string_agg(sha256({line}), '' ORDER BY {order}), ''))"

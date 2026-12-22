@@ -30,6 +30,7 @@ from .contract import breaking_changes
 MANIFEST = "current_manifest.json"
 CONTRACT = "metron-manifest-v1"
 DATABASE = "catalog.db"
+QUARANTINE = "_quarantine"
 MAIN = "main"
 FORMAT = 1
 ENTRY = ("snapshot_id", "recorded_at", "rows", "data_sha256", "schema")
@@ -159,6 +160,12 @@ class Catalog:
                                f"{found['expired_at']}")
         return found
 
+    def knows(self, asset: str, snapshot_id: str) -> bool:
+        """Whether a snapshot was published, on any branch."""
+        with self.database() as db:
+            return db.execute("SELECT 1 FROM history WHERE asset = ? AND snapshot_id = ?",
+                              [asset, snapshot_id]).fetchone() is not None
+
     def path(self, asset: str, as_of: str | None = None) -> Path:
         return self._home(asset, self.snapshot(asset, as_of)["snapshot_id"]) / "data.parquet"
 
@@ -241,8 +248,11 @@ class Catalog:
         """What can be deleted and why, and what was passed over; with ``apply`` it is deleted.
 
         A snapshot goes when all of this is true: main replaced it more than ``days`` ago, it is not one of the
-        ``keep`` newest, no branch uses it, it is not pinned. So ``as_of`` works for each moment of the last ``days``.
-        Files that nothing refers to go when they are older than a day. The history keeps a record of what was deleted.
+        ``keep`` newest, no branch uses it, it is not pinned, and no current table was made from it (by its inputs or
+        foreign keys). So ``as_of`` works for each moment of the last ``days``, and a current table can be audited
+        again. Rejected rows go when their run is older than ``days``, unless a snapshot that stays names them or it
+        is the last run that has some. Files that nothing refers to go when they are older than a day. The history
+        keeps a record of what was deleted.
         """
         if keep < 1 or days < 0:
             raise CatalogError("keep at least one snapshot, and give a number of days of zero or more")
@@ -267,6 +277,8 @@ class Catalog:
                                [(now.isoformat(timespec="seconds"), asset, snapshot) for snapshot in old])
                 db.execute("DELETE FROM exported WHERE asset = ?", [asset])
         found = [(snapshots / snapshot, "replaced long ago") for snapshot in old]
+        found += self._old_quarantine(asset, [s for s, gone in known.items() if not gone and s not in old],
+                                      now - timedelta(days=days))
         stale = now.replace(tzinfo=UTC).timestamp() - GRACE.total_seconds()
         for path in sorted([*snapshots.iterdir(), *home.glob(".staging-*"), *home.glob(f".{MANIFEST}.*")]):
             if known.get(path.name):
@@ -462,8 +474,34 @@ class Catalog:
         spared = {row[0] for row in rows[-keep:]} | {row[0] for row in db.execute(
             "SELECT snapshot_id FROM pins WHERE asset = :asset UNION SELECT snapshot_id FROM history "
             "WHERE asset = :asset AND branch <> :main", {"asset": asset, "main": MAIN})}
+        spared |= self._made_from(db, asset)
         spared |= {snapshot for snapshot, _, replaced in rows if replaced is None or replaced >= before}
         return [snapshot for snapshot, expired, _ in rows if not expired and snapshot not in spared]
+
+    def _made_from(self, db: sqlite3.Connection, asset: str) -> set[str]:
+        """The snapshots of ``asset`` that the current tables were made from, on every branch."""
+        found = set()
+        for name, snapshot in db.execute("SELECT asset, snapshot_id FROM history WHERE sequence IN "
+                                         "(SELECT max(sequence) FROM history GROUP BY asset, branch)"):
+            receipt = self._receipt(name, snapshot)
+            pins = [*receipt.get("source", {}).get("inputs", {}).values(), *receipt.get("foreign_keys", [])]
+            found |= {pin["snapshot_id"] for pin in pins if pin["asset"] == asset}
+        return found
+
+    def _old_quarantine(self, asset: str, kept: list[str], before: datetime) -> list[tuple[Path, str]]:
+        runs = sorted((self.root / QUARANTINE / asset).glob("*.*"), key=lambda path: path.name)
+        with_rows = [path.stem for path in runs if path.suffix == ".parquet"]
+        spared = {*with_rows[-1:], *(path.stem for path in runs[-1:])}
+        for snapshot in kept:
+            if named := self._receipt(asset, snapshot).get("quarantine"):
+                spared.add(Path(named["file"]).stem)
+        return [(path, "rejected rows of an old run") for path in runs
+                if path.stem not in spared and path.name < f"{before:%Y%m%dT%H%M%S}"]
+
+    def _receipt(self, asset: str, snapshot_id: str) -> dict[str, Any]:
+        path = self._home(asset, snapshot_id) / "receipt.json"
+        found: dict[str, Any] = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        return found
 
     def _home(self, asset: str, snapshot_id: str) -> Path:
         return self.directory(asset) / "snapshots" / snapshot_id

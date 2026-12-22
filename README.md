@@ -26,7 +26,7 @@ SELECT * FROM read_parquet('lakehouse/eurostat_unemployment/snapshots/<id>/data.
 ## Run it as a service
 
 ```bash
-metron orchestrate              # builds each asset when it is due; one process per lakehouse
+metron orchestrate              # builds what is due or stale, until stopped (--daemon); one process per lakehouse
 metron orchestrate --once       # one round
 ```
 
@@ -71,6 +71,53 @@ shapes becomes GeoParquet with `metron geoparquet <asset> --output tile.parquet`
 
 Make a directory below `assets/` with two files: `asset.toml` (source, columns, key, checks) and, if the source
 needs reshaping, `transform.sql`, a query over `raw`. `metron build <id>` does the rest.
+
+## Partitions
+
+A table can be built in parts. It stays one file ([why](docs/architecture/0003-partitions.md)).
+
+```toml
+[partitions]
+column = "day"              # a column that is required or in the key
+by = "month"                # day, month or year, from start to today. Or: values = ["DE", "FR"]
+start = "2015-01"
+same = ["prices"]           # these [inputs] are read partition by partition; the others as a whole
+
+[freshness]
+max_lag_minutes = 60        # the sources below are asked often enough for this
+```
+
+```bash
+metron partitions                            # VERIFIED, STALE, MISSING, QUARANTINED, IN_FLIGHT, CIRCUIT_TRIPPED
+metron partitions <id> [partition]           # why: code, upstream, missing, circuit
+metron build <id> --partitions 2026-01..2026-03
+```
+
+`metron orchestrate` builds only what is stale. A new query for one table builds that table, not the ones it reads.
+
+## Backfills, sensors, circuits
+
+```bash
+metron backfill --assets bronze,silver --range 2024-01..2024-06 --chunk-size 2 --dry-run
+metron backfill --assets bronze+ --range 2024   # bronze and all that read it; each wave is current at once
+metron backfill                                 # list them; --resume <backfill> repeats the failed waves
+metron circuit                                  # tables that stopped because a source changed its shape
+metron circuit reset <id> --reason "..."
+metron compile --target praxis --assets bronze+ # a wave as a plan for Praxis; then: metron adopt
+```
+
+```toml
+[source]
+url = "https://example.org/data?from={from}&to={to}"   # only new days are asked for; needs [partitions]
+format = "csv"
+
+[sensor]                    # look for a change instead of downloading: http (ETag), s3 or nats
+kind = "http"
+url = "https://example.org/data"
+```
+
+How they work, and how to run waves on a Praxis host:
+[0004](docs/architecture/0004-waves-sensors-circuits.md). All settings of a sensor: `src/metron/orchestrator/sensors.py`.
 
 ## What a run guarantees
 
