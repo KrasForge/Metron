@@ -1,2 +1,0 @@
-# Canonical runtime requirements (build context: repository root).
--r ../../airflow/requirements.txt
