@@ -77,6 +77,7 @@ def build(asset: Asset, catalog: Catalog, *, now: datetime | None = None, memory
             receipt: dict[str, Any] = {
                 "contract": RECEIPT, "asset": asset.id, "recorded_at": now.isoformat(timespec="seconds"),
                 "asset_sha256": asset.digest(), "schema": asset.schema(), "source": origin,
+                "definition": {"transform": asset.transform, "inputs": asset.inputs, "source": asset.source},
             }
             receipt |= _stage(asset, stage, now, memory, threads, files)
             receipt["problems"] = _audit(asset, receipt, before)
