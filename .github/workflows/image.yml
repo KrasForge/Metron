@@ -38,5 +38,5 @@ jobs:
         TOML
         printf 'id,day\na,2026-01-01\nb,2026-01-02\n' > "$dir/data.csv"
         chmod 644 "$dir"/*
-        docker run --rm --read-only --tmpfs /tmp --tmpfs /state:uid=1000 --cap-drop ALL -e METRON_ASSETS=/assets -v "$dir:/assets/smoke:ro" "$IMAGE" \
+        docker run --rm --read-only --tmpfs /tmp --tmpfs /state:uid=1000 --cap-drop ALL -e METRON_ASSETS=/fixtures -v "$dir:/fixtures/smoke:ro" "$IMAGE" \
           sh -ec 'metron build && metron doctor | grep "1 published, 0 problems"'
