@@ -1,25 +1,52 @@
-"""``metron validate-packs``."""
+"""``metron validate-packs`` and ``match``: what packs bring besides tables."""
 
 from __future__ import annotations
 
 import argparse
+import os
+import sys
 from typing import Any
 
-from ..catalog import Catalog
+import duckdb
+
+from .. import matcher
+from ..catalog import Catalog, CatalogError
 from ..contract import Asset, ContractError
 
 
 def add(sub: Any) -> dict[str, Any]:
     sub.add_parser("validate-packs", help="read every pack; exit 1 if one is set aside")
-    return {"validate-packs": _validate}
+    one = sub.add_parser("match", help="run the matchers of the packs")
+    one.add_argument("ids", nargs="*", help="matchers (default: those whose table has changed)")
+    one.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2GB"))
+    one.add_argument("--threads", type=int, default=int(os.environ.get("METRON_THREADS", "3")))
+    return {"validate-packs": _validate, "match": _match}
 
 
 def _validate(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalog, wrong: list[str]) -> int:
     for pack in options.packs_found:
-        print(f"{pack.area}: {len(pack.assets)} tables, "
+        print(f"{pack.area}: {len(pack.assets)} tables, {len(pack.matchers)} matchers, "
               f"commit {pack.assets[0].commit or 'unknown'}")
     bad = [problem for problem in wrong if problem.startswith("pack ")]  # main() has printed them
     print(f"{len(options.packs_found)} packs, {len(bad)} set aside")
     if not options.packs_found and not bad:
         raise ContractError("there is no pack: --packs or $METRON_PACKS names a directory with areas/<area>/sources.toml")
     return 1 if bad else 0
+
+
+def _match(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalog, wrong: list[str]) -> int:
+    known = {one["id"]: (one, pack) for pack in options.packs_found for one in pack.matchers}
+    if unknown := sorted(set(options.ids) - set(known)):
+        raise ContractError(f"there is no matcher {', '.join(unknown)}")
+    failed = 0
+    for name, (one, pack) in known.items():
+        if name not in options.ids and (options.ids or not matcher.due(one, pack.directory, catalog)):
+            continue
+        try:
+            found = matcher.match(one, pack.directory, catalog, commit=pack.assets[0].commit, memory=options.memory,
+                                  threads=options.threads)
+            print(f"{name}: {matcher.words(found)}")
+        except (CatalogError, ContractError, duckdb.Error, OSError) as error:
+            failed += 1
+            print(f"{name} failed: {error}", file=sys.stderr)
+    return 1 if failed else 0

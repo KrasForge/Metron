@@ -1,6 +1,7 @@
 """Python of a pack, in a process of its own that can do little.
 
     connector.py    def fetch(settings: dict, target: str) -> None    write what was fetched to ``target``
+    hooks.py        def <name>(a: str, b: str) -> float | None        how alike two values are, from 0 to 1
 
 The sandbox is Bubblewrap. The process sees the system's programs, Python and its pack, all read-only, and a directory
 for its result. It has an empty environment, except for the variables a source names in ``env``. Only a connector has
@@ -17,7 +18,7 @@ import os
 import shutil
 import subprocess
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -43,6 +44,15 @@ def fetch(code: Path, settings: Mapping[str, Any], target: Path, seconds: float,
         raise ContractError(f"{code}: fetch() wrote nothing to its target")
     os.replace(work / "out", target)
     shutil.rmtree(work)
+
+
+def compare(code: Path, function: str, pairs: Iterable[tuple[Any, ...]], work: Path, seconds: float = 600) -> Path:
+    """``pairs`` are (number, a, b). Returns a CSV file with (number, how alike they are)."""
+    work.mkdir()
+    with open(work / "in", "w", encoding="utf-8") as stream:
+        stream.writelines(json.dumps(pair) + "\n" for pair in pairs)
+    run(code, function, work, seconds, network=False)
+    return work / "out"
 
 
 def run(code: Path, function: str, work: Path, seconds: float, *, network: bool,

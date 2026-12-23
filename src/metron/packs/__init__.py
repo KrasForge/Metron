@@ -1,9 +1,11 @@
-"""Packs: the tables of an area, from a directory that is usually another repository.
+"""Packs: the tables and matchers of an area, from a directory that is usually another repository.
 
     <packs>/areas/<area>/sources.toml      pack_api = "v1", area, and [[tables]] with the fields of asset.toml
                          sql/              10_bronze.sql, 20_silver.sql, 30_gold.sql, 40_audits.sql
                          sql/<table>/      the same, if the pack has several tables
                          connector.py      optional: fetches what no plain download can; see code.py
+                         match.toml        optional: see matcher.py
+                         hooks.py          optional: comparators of match.toml
 
 The first stage reads ``raw`` or the inputs of its table, and each later one reads the stage before it by its name. A
 stage may be missing, but not all three. They become one query, so everything that is done with the query of an
@@ -41,6 +43,7 @@ class Pack:
     area: str
     directory: Path
     assets: tuple[Asset, ...]
+    matchers: tuple[dict[str, Any], ...] = ()
 
 
 def find(roots: Iterable[Path], assets: Mapping[str, Asset]) -> tuple[list[Pack], list[str]]:
@@ -50,7 +53,7 @@ def find(roots: Iterable[Path], assets: Mapping[str, Asset]) -> tuple[list[Pack]
         for path in sorted(root.glob("areas/*/sources.toml")):
             try:
                 pack = read(path.parent)
-                own = [a.id for a in pack.assets]
+                own = [a.id for a in pack.assets] + [m["id"] + end for m in pack.matchers for end in ("_clusters", "_review")]
                 if twice := sorted({key for key in own if key in taken or own.count(key) > 1}):
                     raise ContractError(f"{path}: {', '.join(twice)} is defined twice")
                 if any(pack.area == other.area for other in found):
@@ -60,7 +63,7 @@ def find(roots: Iterable[Path], assets: Mapping[str, Asset]) -> tuple[list[Pack]
                 continue
             taken |= set(own)
             found.append(pack)
-    # What a table reads may be in a pack that comes later. If one is set aside, others may fall with it.
+    # What a matcher names may be in a pack that comes later. If one is set aside, others may fall with it.
     while bad := next(((pack, name) for pack in found if (name := _unknown(pack, found, assets))), None):
         found.remove(bad[0])
         wrong.append(f"pack {bad[0].area} is set aside: there is no table {bad[1]}")
@@ -69,7 +72,8 @@ def find(roots: Iterable[Path], assets: Mapping[str, Asset]) -> tuple[list[Pack]
 
 def _unknown(pack: Pack, packs: list[Pack], assets: Mapping[str, Asset]) -> str | None:
     known = {*assets, *(asset.id for one in packs for asset in one.assets)}
-    named = [name for asset in pack.assets for name in (*asset.inputs.values(), *(k.asset for k in asset.foreign_keys))]
+    named = [*(one["asset"] for one in pack.matchers),
+             *(name for asset in pack.assets for name in (*asset.inputs.values(), *(k.asset for k in asset.foreign_keys)))]
     return next((name for name in named if name not in known), None)
 
 
@@ -80,7 +84,14 @@ def read(directory: Path) -> Pack:
     commit = commit_of(directory)
     several = len(raw["tables"]) > 1
     tables = tuple(replace(_table(directory, table, several), commit=commit) for table in raw["tables"])
-    return Pack(raw["area"], directory, tables)
+    matchers = tuple[dict[str, Any], ...]()
+    if (directory / "match.toml").is_file():
+        from ..matcher import check
+
+        matchers = tuple(document(directory / "match.toml", "metron.match-v1")["matchers"])
+        for one in matchers:
+            check(one, directory)
+    return Pack(raw["area"], directory, tables, matchers)
 
 
 def document(path: Path, schema: str) -> dict[str, Any]:

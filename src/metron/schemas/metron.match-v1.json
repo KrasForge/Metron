@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/KrasForge/Metron/schemas/metron.match-v1.json",
+  "title": "match.toml of a Metron pack",
+  "type": "object",
+  "properties": {
+    "matchers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "asset": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "blocking": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "description": "rules; a pair is compared if all SQL expressions of one rule are equal"
+          },
+          "compare": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "enum": [
+                    "exact_non_null",
+                    "jaro_winkler",
+                    "token_set",
+                    "relative_tolerance",
+                    "hook"
+                  ]
+                },
+                "column": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "weight": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "tolerance": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "function": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "description": "in hooks.py: function(a, b) gives a number from 0 to 1, or None"
+                },
+                "when_missing": {
+                  "enum": [
+                    "disagree",
+                    "ignore"
+                  ],
+                  "default": "disagree"
+                }
+              },
+              "required": [
+                "method",
+                "column",
+                "weight"
+              ],
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "method": {
+                        "const": "relative_tolerance"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "tolerance"
+                    ]
+                  },
+                  "else": {
+                    "properties": {
+                      "tolerance": false
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "method": {
+                        "const": "hook"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "function"
+                    ]
+                  },
+                  "else": {
+                    "properties": {
+                      "function": false
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "auto_merge": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "review_band_min": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "max_block_size": {
+            "type": "integer",
+            "minimum": 2,
+            "default": 500
+          },
+          "max_pairs": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 20000000
+          }
+        },
+        "required": [
+          "id",
+          "asset",
+          "blocking",
+          "compare",
+          "auto_merge",
+          "review_band_min"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "matchers"
+  ],
+  "additionalProperties": false
+}

@@ -5,23 +5,25 @@ every_minutes`` in its ``asset.toml`` (default: the loop's own interval), or ear
 be fresher ([freshness] max_lag_minutes). A table that reads others is built when their rows changed, and only the
 partitions that read them. A new definition is built at once. Attempts are remembered on disk, so a restart does not
 fetch everything again. A refused or failed table does not hold up the others; it is tried again when it is next due.
-Backfills are worked on between two rounds, one wave at a time.
+Backfills are worked on between two rounds, one wave at a time. After the tables come the matchers of
+the packs.
 """
 
 from __future__ import annotations
 
 import fcntl
 import json
+import math
 import signal
 import sys
 import threading
 import time
 import uuid
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager, suppress
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import duckdb
 
@@ -36,6 +38,9 @@ from .backfill import status
 from .ledger import DONE, FAILED, QUARANTINED, VERIFIED, Ledger
 from .remote import Praxis
 
+if TYPE_CHECKING:
+    from ..packs import Pack
+
 ERRORS = (ContractError, CatalogError, duckdb.Error, OSError)
 
 
@@ -46,7 +51,10 @@ class Busy(CatalogError):
 class Orchestrator:
     def __init__(self, catalog: Catalog, find: Callable[[], dict[str, Asset]], delivery: Delivery, *,
                  every_minutes: float = 60, memory: str = "2GB", threads: int = 3,
-                 clock: Callable[[], float] = time.time, praxis: Praxis | None = None) -> None:
+                 clock: Callable[[], float] = time.time, praxis: Praxis | None = None,
+                 packs: Sequence[Pack] = ()) -> None:
+        self.packs = packs
+        self.unmatched: dict[str, float] = {}  # matchers that failed, and when
         self.catalog, self.find, self.delivery = catalog, find, delivery
         self.every_minutes, self.memory, self.threads, self.clock = every_minutes, memory, threads, clock
         catalog.root.mkdir(parents=True, exist_ok=True)
@@ -69,6 +77,8 @@ class Orchestrator:
                 happened[key] = f"its sensor failed: {error}"
             if what := self._asset(assets, key, demands.get(key)):
                 happened[key] = what
+        for key, what in self._packs(assets).items():
+            happened[key] = "; ".join(filter(None, [happened.get(key), what]))
         for key in self.catalog.assets():
             try:
                 if done := self.delivery.deliver(key):
@@ -82,6 +92,27 @@ class Orchestrator:
                     self.ledger.announced(key)
             except Exception as error:  # noqa: BLE001
                 happened[key] = "; ".join(filter(None, [happened.get(key), f"circuit not announced: {error}"]))
+        return happened
+
+    def _packs(self, assets: dict[str, Asset]) -> dict[str, str]:
+        """Match the tables that changed."""
+        from .. import matcher as matching  # it uses the orchestrator itself
+
+        happened: dict[str, str] = {}
+        for pack in self.packs:
+            for matcher in pack.matchers:
+                name = matcher["id"]
+                try:
+                    if self.clock() - self.unmatched.get(name, -math.inf) < self.every_minutes * 60 or not matching.due(
+                            matcher, pack.directory, self.catalog):
+                        continue
+                    found = matching.match(matcher, pack.directory, self.catalog, commit=pack.assets[0].commit,
+                                           memory=self.memory, threads=self.threads)
+                    happened[name] = matching.words(found)
+                    self.unmatched.pop(name, None)
+                except ERRORS as error:
+                    self.unmatched[name] = self.clock()
+                    happened[name] = f"failed: {error}"
         return happened
 
     def _asset(self, assets: dict[str, Asset], key: str, demand: float | None) -> str | None:

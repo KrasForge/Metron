@@ -1,4 +1,4 @@
-# 0006: Packs lie on top of assets
+# 0006: Packs lie on top of assets, and share one matcher
 
 Status: accepted, 2026-12-23 (specification v1.2, issues #34 to #43).
 
@@ -17,6 +17,8 @@ price: only gold is stored. To keep a stage as a table of its own, make it a tab
     sql/                  10_bronze.sql, 20_silver.sql, 30_gold.sql, 40_audits.sql
     sql/<table>/          the same, if there are several tables
     connector.py          def fetch(settings, target), for a source with connector = "connector.py"
+    match.toml            src/metron/matcher.py says how
+    hooks.py              comparators for match.toml
 ```
 
 The first stage reads `raw`, or the inputs of the table. `40_audits.sql` holds queries over `gold`, each of which finds rows
@@ -35,6 +37,11 @@ tables: those rows are published already. An `unnest` of an empty list is not no
 It runs in a process of its own in Bubblewrap: the system and the pack read-only, an empty environment, limits for time,
 memory and file size, and a network only for a connector. Without Bubblewrap it does not run. `METRON_PACK_SANDBOX=none`
 turns the walls off, for a container where Bubblewrap cannot work; code of a pack can then change the lakehouse.
+
+## Matching
+
+The matcher publishes `<id>_clusters` and `<id>_review` through the usual gate, so their history, receipts and events are
+those of any table. Noesis reads the pairs to review from the second one.
 
 ## Dates and origin
 

@@ -1,0 +1,26 @@
+[[matchers]]
+id = "demo_same_firms"
+asset = "demo_firms"
+blocking = [["country"], ["vat_id"]]
+auto_merge = 0.9
+review_band_min = 0.6
+
+[[matchers.compare]]
+column = "name"
+method = "token_set"
+weight = 3
+[[matchers.compare]]
+column = "name"
+method = "hook"
+function = "initials"
+weight = 1
+[[matchers.compare]]
+column = "revenue"
+method = "relative_tolerance"
+tolerance = 0.01
+weight = 2
+[[matchers.compare]]
+column = "vat_id"
+method = "exact_non_null"
+weight = 2
+when_missing = "ignore"

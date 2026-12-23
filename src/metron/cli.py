@@ -162,7 +162,8 @@ def _partitions(asset: Asset, text: str | None) -> list[str] | None:
 def _orchestrate(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalog, wrong: list[str]) -> int:
     # The definitions are read once: a deployment that changes them restarts the process.
     return Orchestrator(catalog, lambda: assets, Delivery.from_environment(catalog), every_minutes=options.every,
-                        memory=options.memory, threads=options.threads).run(once=options.once)
+                        memory=options.memory, threads=options.threads,
+                        packs=options.packs_found).run(once=options.once)
 
 
 def _path(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalog, wrong: list[str]) -> int:

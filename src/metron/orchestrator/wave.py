@@ -50,7 +50,7 @@ def short(key: str) -> str:
 def run(assets: Mapping[str, Asset], catalog: Catalog, key: str, chosen: Cells, *, memory: str = "2GB",
         threads: int = 3) -> dict[str, dict[str, Any]]:
     """Build the wave on a branch of its own and promote it. Returns the receipts."""
-    branch = _fresh_branch(catalog, key)
+    branch = fresh_branch(catalog, key)
     found: dict[str, dict[str, Any]] = {}
     try:
         for asset in _in_order(assets, chosen):
@@ -58,7 +58,7 @@ def run(assets: Mapping[str, Asset], catalog: Catalog, key: str, chosen: Cells, 
                                           memory=memory, threads=threads)
             if not found[asset]["approved"]:
                 raise WaveError(f"{asset} was not published: " + "; ".join(found[asset]["problems"]), found)
-        _promote(catalog, branch)
+        promote(catalog, branch)
     finally:
         if branch in catalog.branches():
             catalog.drop(branch)
@@ -168,7 +168,7 @@ def adopt(catalog: Catalog, key: str, approved: Mapping[str, str]) -> dict[str, 
         if problem := judge(catalog, key, name, texts[name]):
             raise WaveError(f"{name}: {problem}")
         found[name] = json.loads(texts[name])
-    branch = _fresh_branch(catalog, key)
+    branch = fresh_branch(catalog, key)
     new = [name for name, receipt in found.items() if receipt["status"] == "published"]
     if new and all(catalog.knows(name, found[name]["snapshot_id"]) for name in new):
         return found  # a process published it and died before it could say so
@@ -180,7 +180,7 @@ def adopt(catalog: Catalog, key: str, approved: Mapping[str, str]) -> dict[str, 
         for name in wave["steps"]:
             found[name] = _settle(catalog.on(branch), home, name, found[name] | {"branch": branch}, signing,
                                   wave["steps"][name].get("commit"))
-        _promote(catalog, branch)
+        promote(catalog, branch)
     finally:
         if branch in catalog.branches():
             catalog.drop(branch)
@@ -238,13 +238,13 @@ def _pins(catalog: Catalog, home: Path, asset: Asset, wave: dict[str, Any]) -> d
     return found
 
 
-def _fresh_branch(catalog: Catalog, key: str) -> str:
+def fresh_branch(catalog: Catalog, key: str) -> str:
     branch = short(key)
     if branch in catalog.branches():  # a process died in the middle
         catalog.drop(branch)
     return branch
 
 
-def _promote(catalog: Catalog, branch: str) -> None:
+def promote(catalog: Catalog, branch: str) -> None:
     if catalog.branches()[branch]:  # empty: every table is what main has
         refinery.promote(catalog, branch)
