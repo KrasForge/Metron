@@ -248,6 +248,7 @@ def settle(asset: Asset, catalog: Catalog, receipt: dict[str, Any], work: Path, 
 
     A run that found the same rows, good and bad, as the one before writes nothing.
     """
+    receipt["pack_commit_sha"] = asset.commit
     home, aside = catalog.directory(asset.id), catalog.root / QUARANTINE / asset.id
     rejected, run_id = work / "quarantine.parquet", receipt["run_id"]
     receipt["quarantine"] = {"file": f"{QUARANTINE}/{asset.id}/{run_id}.parquet",
@@ -356,6 +357,9 @@ def _write(db: duckdb.DuckDBPyConnection, asset: Asset, catalog: Catalog, plan: 
     if spec and spec.by:
         mark = db.execute(f"SELECT max({judging.quote(spec.column)}) FROM {written}").fetchall()[0][0]
         result["watermark"] = mark.isoformat() if mark else None
+    valid = db.execute(f"SELECT max({judging.quote(asset.event_time)}) FROM {written}").fetchall()[0][0] \
+        if asset.event_time else None
+    result["valid_as_of"] = (valid or plan.now).isoformat()
     previous = audit.Previous(last["snapshot_id"], last["rows"], last["schema"],
                               _data(catalog, asset.id, last["snapshot_id"])) if last else None
     checks += [*audit.hygiene(rules, first), *audit.table(db, asset, data, previous, **scope(asset, result, last))]

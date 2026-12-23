@@ -79,6 +79,7 @@ class Asset:
     sensor: dict[str, Any] = field(default_factory=dict)  # see orchestrator/sensors.py
     may_leave_out: str | None = None  # why the SQL may drop rows of the source; None: it may not
     audits: str = ""  # queries over the table ``gold``; a row that one returns is an error
+    commit: str | None = None  # of the repository the definition came from
     raw: dict[str, Any] = field(default_factory=dict, repr=False)  # what the definition was read from
 
     @property
