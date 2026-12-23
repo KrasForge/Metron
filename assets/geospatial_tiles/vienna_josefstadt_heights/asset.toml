@@ -1,0 +1,38 @@
+# For a scene in Chora: `metron geoparquet vienna_josefstadt_heights --output buildings.parquet`. It reads a column "id",
+# a column "height" and the shape, and lets each building stand on the ground.
+id = "vienna_josefstadt_heights"
+title = "Buildings that stand on the ground, with their height, a neighbourhood in Vienna-Josefstadt"
+version = 1
+key = ["id"]
+
+[inputs]
+parts = "vienna_josefstadt_buildings"
+
+[[columns]]
+name = "id"
+type = "integer"
+required = true
+
+[[columns]]
+name = "height"
+type = "number"
+unit = "metres above the ground beside it"
+required = true
+
+[[columns]]
+name = "geometry"
+type = "text"
+required = true
+unit = "GeoJSON, OGC:CRS84"
+
+[checks]
+min_rows = 500
+max_shrink_ratio = 0.1
+max_growth_ratio = 0.5
+
+[meta]
+publisher = "Stadt Wien, Stadtvermessung (data.wien.gv.at)"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/deed.de"
+attribution = "Datenquelle: Stadt Wien - data.wien.gv.at"
+dataset = "https://www.data.gv.at/katalog/dataset/76c2e577-268f-4a93-bccd-7d5b43b14efd"

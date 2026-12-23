@@ -63,6 +63,7 @@ this way: [docs/architecture](docs/architecture/0001-own-files-and-sqlite.md). H
 | [`macro_vintages`](assets/macro_vintages/README.md) | ECB Real Time Database: every release of GDP, unemployment, inflation | 15,687 (2026-12-22) |
 | [`market_equities`](assets/market_equities/README.md) | OECD share price indices, monthly | 15,494 (2026-12-22) |
 | `vienna_josefstadt_buildings` | Stadt Wien, building parts with heights | 862 (2026-12-22) |
+| `vienna_josefstadt_heights` | made from it: what stands on the ground, with one height, for a scene in Chora | 666 (2026-12-23) |
 
 Bank statements get a lakehouse for each owner: [personal_ledgers](assets/personal_ledgers/README.md). A table with
 shapes becomes GeoParquet with `metron geoparquet <asset> --output tile.parquet` (needs duckdb 1.5).

@@ -1,7 +1,7 @@
 """``metron geoparquet``: a published table with shapes, as a GeoParquet file.
 
 A snapshot holds shapes as GeoJSON text, in a column ``geometry`` whose unit names the reference system. The export
-holds them as WKB, with the metadata of GeoParquet 1.1 and, under the key ``metron``, the snapshot it was made from.
+holds them as WKB, with the metadata of GeoParquet 1.1. The keys ``metron`` and ``snapshot_id`` name the snapshot.
 DuckDB makes the WKB with functions of its core (1.5 or newer). Its extension ``spatial`` is not used: it is
 downloaded at run time, so an export would need the network, and its version would depend on the day.
 """
@@ -87,6 +87,7 @@ def export(catalog: Catalog, asset: str, output: Path, *, as_of: str | None = No
                    **{k: v for k, v in (meta or {}).items() if k in ("publisher", "licence", "attribution")}},
     }
     written = ", ".join(f"{name}: {_text(json.dumps(value, sort_keys=True))}" for name, value in keys.items())
+    written += f", snapshot_id: {_text(snapshot['snapshot_id'])}"  # Chora refuses a layer without it
     order = ", ".join(snapshot["schema"]["key"])
     temporary = output.with_name(f".{output.name}.{os.getpid()}")
     try:
