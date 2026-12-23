@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/KrasForge/Metron/schemas/metron.monitors-v1.json",
+  "title": "monitors.toml of a Metron pack",
+  "type": "object",
+  "properties": {
+    "monitors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "max_age_hours": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "max_row_delta": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_drift": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "asset"
+        ],
+        "additionalProperties": false,
+        "minProperties": 2
+      }
+    }
+  },
+  "required": [
+    "monitors"
+  ],
+  "additionalProperties": false
+}

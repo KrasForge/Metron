@@ -48,7 +48,7 @@ def table(home, name="demo_firms"):
 
 def test_the_demo_pack_from_the_file_to_the_table(home, capsys):
     assert run(home, "validate-packs") == 0
-    assert "demo: 2 tables, 1 matchers" in capsys.readouterr().out
+    assert "demo: 2 tables, 1 matchers, 1 monitors" in capsys.readouterr().out
     assert run(home, "build") == 0
     lake = Catalog(home / "lake")
     rows = duckdb.execute(f"SELECT firm_id, country FROM '{lake.path('demo_firms')}' ORDER BY 1").fetchall()
@@ -113,6 +113,7 @@ def test_the_commit_is_the_one_of_the_pack(home):
     ("match.toml", "review_band_min = 0.6", "review_band_min = 0.95", "review_band_min"),
     ("match.toml", 'function = "initials"', "", "function"),
     ("match.toml", 'asset = "demo_firms"', 'asset = "nowhere"', "no table nowhere"),
+    ("monitors.toml", "max_drift = 0.15", "max_drift = 15", "max_drift"),
 ])
 def test_a_broken_pack_is_set_aside_and_the_others_are_built(home, capsys, file, old, new, problem):
     good = area(home, "good")
@@ -228,11 +229,11 @@ def test_a_wave_for_praxis_takes_tables_of_packs(home):
     assert lake.manifest("demo_firms")["pack_commit_sha"] == "abc"
 
 
-def test_the_loop_builds_and_matches(home, capsys):
+def test_the_loop_builds_matches_and_watches(home, capsys):
     assert run(home, "orchestrate", "--once") == 0
     said = capsys.readouterr().out
-    assert "demo_same_firms: 6 rows" in said
+    assert "demo_same_firms: 6 rows" in said and "alert" not in said
     assert {"demo_same_firms_clusters", "demo_same_firms_review"} <= set(Catalog(home / "lake").assets())
     assert run(home, "orchestrate", "--once") == 0
     assert "demo_same_firms" not in capsys.readouterr().out  # nothing changed
-    assert os.listdir(home / "lake/_matches") == ["demo_same_firms.json"]
+    assert run(home, "monitor") == 0 and os.listdir(home / "lake/_matches") == ["demo_same_firms.json"]

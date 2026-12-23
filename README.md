@@ -74,12 +74,13 @@ needs reshaping, `transform.sql`, a query over `raw`. `metron build <id>` does t
 
 ## Packs
 
-Tables can also come from another repository, with SQL in stages, a connector and a matcher:
+Tables can also come from another repository, with SQL in stages, a connector, a matcher and monitors:
 
 ```bash
 metron --packs ../my-packs validate-packs     # or $METRON_PACKS; the default is /srv/packs
 metron --packs ../my-packs build
 metron --packs ../my-packs match              # find rows that mean the same; publishes clusters and pairs to review
+metron --packs ../my-packs monitor            # are the published tables fresh, and like the ones before?
 ```
 
 `metron orchestrate` does all of it. How a pack is written: [0006](docs/architecture/0006-packs.md).
