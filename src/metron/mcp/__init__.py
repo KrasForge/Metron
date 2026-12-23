@@ -1,4 +1,4 @@
-"""``metron serve``: the lakehouse for agents, as two MCP servers. docs/architecture/0005-mcp-servers.md
+"""``metron serve``: the lakehouse for agents, as two MCP servers. openwiki/integrations/mcp-servers.md
 
 access          who calls, what they may do, and the audit log
 data            metron-mcp: tables, contracts, queries, quarantine, promotion

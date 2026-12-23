@@ -75,7 +75,11 @@ def add(sub: Any) -> dict[str, Callable[..., int]]:
         help="GET /health also here, without TLS ($METRON_MCP_HEALTH_PORT)",
     )
     for flag, name, what in (
-        ("--tokens-file", "METRON_MCP_AUTH_TOKENS_FILE", "who may call: JSON, see docs/architecture/0005"),
+        (
+            "--tokens-file",
+            "METRON_MCP_AUTH_TOKENS_FILE",
+            "who may call: JSON, see openwiki/integrations/mcp-servers.md",
+        ),
         ("--tls-cert", "METRON_TLS_CERT_FILE", "certificate of the server"),
         ("--tls-key", "METRON_TLS_KEY_FILE", "its key"),
         (
