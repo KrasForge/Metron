@@ -21,6 +21,7 @@ on it. Both use the same lakehouse on the same machine at the same time.
 | `--tokens-file` | `METRON_MCP_AUTH_TOKENS_FILE` | none; needed for HTTP |
 | `--tls-cert`, `--tls-key`, `--tls-client-ca` | `METRON_TLS_CERT_FILE`, `METRON_TLS_KEY_FILE`, `METRON_TLS_CLIENT_CA_FILE` | none; all three or none |
 | `--max-partitions-per-call` | `METRON_MCP_MAX_PARTITIONS_PER_CALL` | `24` |
+| `--spill-bytes` | `METRON_MCP_SPILL_BYTES` | `2048`; `0`: never |
 | `--consumers` | | `./consumers` |
 | `--scope` (stdio only, may be repeated) | | `metron:read` |
 
@@ -70,6 +71,9 @@ needs the scope for each of its tables. Another scope that begins with `metron:`
   DuckDB itself may open only their files, with its settings locked. The process runs as the same user as the server.
 - **Previews** build in a temporary directory from at most 10,000 rows of each input, and delete it.
 - **Quarantined rows** are scrubbed of secrets and personal data. Rows of published snapshots are shown as they are.
+- **Answers.** One of more than `--spill-bytes` becomes a digest with the URI of a resource, `metron://answers/<id>`, which
+  holds the whole answer. Only its caller can read it, for an hour, and not after a restart. The limit is for the JSON; the
+  protocol sends it twice, as text and as structured content.
 
 ## The audit log
 

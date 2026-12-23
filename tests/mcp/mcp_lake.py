@@ -207,12 +207,16 @@ class Client:
         return asyncio.run(self._with(surface, work))
 
     def call(self, surface, tool, **arguments):
-        """The answer, or the text of the refusal."""
+        """The whole answer, or the text of the refusal."""
 
         async def work(session):
-            return await session.call_tool(tool, arguments)
+            found = unpack(await session.call_tool(tool, arguments))
+            if isinstance(found, dict) and "spilled" in found:
+                whole = await session.read_resource(found["spilled"]["uri"])
+                return json.loads(whole.contents[0].text)
+            return found
 
-        return unpack(asyncio.run(self._with(surface, work)))
+        return asyncio.run(self._with(surface, work))
 
 
 def unpack(result):
