@@ -7,6 +7,7 @@ import multiprocessing
 import os
 import random
 import shutil
+import sqlite3
 import time
 from contextlib import closing
 from datetime import UTC, datetime
@@ -125,9 +126,44 @@ def test_a_failure_does_not_stop_a_publication(lake, monkeypatch, capsys):
         put(lake, 2)
     assert "DuckLake is behind" in capsys.readouterr().err
     assert lake.snapshot("demo")["rows"] == 2 and ducklake.behind(lake) == ["demo"]
-    assert "does not have the current snapshot" in ducklake.problems(lake)[0]
+    assert not ducklake.problems(lake)  # it says what main said before
     put(lake, 1, "other")  # the next publication makes up for it
+    assert not ducklake.behind(lake) and not ducklake.problems(lake)
+
+
+def test_a_backup_between_the_two_databases(lake, monkeypatch, capsys):
+    doctor = ["--root", str(lake.root), "doctor"]
+    put(lake, 2), put(lake, 2, "other")
+    monkeypatch.delenv("METRON_DUCKLAKE")
+    put(lake, 3), put(lake, 1, "new")  # catalog.db has these, ducklake.db does not
+    assert main(doctor) == 0
+    said = capsys.readouterr().out
+    assert "note: demo: ducklake.db does not have" in said and "note: new:" in said and "note: other" not in said
+    assert ask(lake.root, "SELECT count(*) FROM lake.demo") == [(2,)]
+    monkeypatch.setenv("METRON_DUCKLAKE", "on")
+    assert main(doctor) == 0 and "ducklake.db" not in capsys.readouterr().out
+    assert ask(lake.root, "SELECT count(*) FROM lake.demo") == [(3,)]
+
+
+def test_behind_and_wrong_is_a_problem(lake, monkeypatch, capsys):
+    doctor = ["--root", str(lake.root), "doctor"]
+    put(lake, 2), put(lake, 2, "other")
+    monkeypatch.delenv("METRON_DUCKLAKE")
+    put(lake, 3)
+    old = lake.directory("demo") / "snapshots/s000002/data.parquet"
+    kept = old.read_bytes()
+    old.unlink()
+    assert any(problem.startswith("demo: ducklake.db") for problem in ducklake.problems(lake))
+    old.write_bytes(kept)
     assert not ducklake.problems(lake)
+    with closing(sqlite3.connect(lake.root / ducklake.FILE)) as db, db:
+        db.execute("UPDATE ducklake_tag SET value = 's000099' WHERE value = 's000002' AND object_id = "
+                   "(SELECT table_id FROM ducklake_table WHERE table_name = 'other')")
+    assert ["which main never had" in problem for problem in ducklake.problems(lake)] == [True]
+    assert main(doctor) == 1
+    monkeypatch.setenv("METRON_DUCKLAKE", "on")
+    monkeypatch.setattr(ducklake, "sync", lambda catalog: duckdb.execute("SELECT error('disk full')"))
+    assert main(doctor) == 1 and "cannot be brought up to date" in capsys.readouterr().err
 
 
 def test_commands(lake, monkeypatch, capsys):
@@ -141,16 +177,16 @@ def test_commands(lake, monkeypatch, capsys):
         db.execute(capsys.readouterr().out)  # what it prints works as it is
         assert db.execute("SELECT count(*) FROM lake.demo").fetchall() == [(2,)]
     put(lake, 3)  # DuckLake is off, so it is behind now
-    assert any("run metron ducklake" in problem for problem in ducklake.problems(lake))
+    assert ducklake.behind(lake) == ["demo"]
     monkeypatch.setenv("METRON_DUCKLAKE", "on")
     main([*at, "doctor"])  # puts it right, as it does with a manifest
-    assert not ducklake.problems(lake)
+    assert not ducklake.behind(lake) and not ducklake.problems(lake)
 
 
 def test_a_lost_database_is_made_again(lake):
     put(lake, 2)
     (lake.root / ducklake.FILE).unlink()
-    assert ducklake.sync(lake) == ["demo"] and not ducklake.problems(lake)
+    assert ducklake.sync(lake) == ["demo"] and not ducklake.behind(lake) and not ducklake.problems(lake)
 
 
 def _publish_for_ever(root):
@@ -178,7 +214,7 @@ def test_a_publisher_killed_at_any_moment(lake):
         child.join()
         lake = Catalog(lake.root)
         ducklake.sync(lake)
-        assert not lake.problems() and not ducklake.problems(lake)
+        assert not lake.problems() and not ducklake.behind(lake) and not ducklake.problems(lake)
         assert json.loads((lake.directory("demo") / "current_manifest.json").read_text())["current"] == lake.snapshot(
             "demo")["snapshot_id"]
 

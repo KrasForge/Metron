@@ -120,10 +120,14 @@ def _list(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalo
 
 
 def _doctor(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalog, wrong: list[str]) -> int:
+    failure: list[str] = []
     if ducklake.wanted() and os.access(options.root, os.W_OK):
-        with contextlib.suppress(duckdb.Error, sqlite3.Error):  # what stays wrong is named below
+        try:
             ducklake.sync(catalog)
-    for problem in (found := catalog.problems() + Ledger(options.root).problems() + ducklake.problems(catalog)):
+        except (duckdb.Error, sqlite3.Error, OSError, CatalogError) as error:
+            failure = [f"DuckLake cannot be brought up to date: {error}"]
+    found = catalog.problems() + Ledger(options.root).problems() + (failure or ducklake.problems(catalog))
+    for problem in found:
         print(problem, file=sys.stderr)
     failed = len(wrong) + len(found)
     for key in catalog.assets():
@@ -142,6 +146,11 @@ def _doctor(options: argparse.Namespace, assets: dict[str, Asset], catalog: Cata
         except (CatalogError, duckdb.Error) as error:
             failed += 1
             print(f"{key}: {error}", file=sys.stderr)
+    if (options.root / ducklake.FILE).exists():
+        with contextlib.suppress(CatalogError, sqlite3.Error):  # named above
+            for key in ducklake.behind(catalog):
+                print(f"note: {key}: {ducklake.FILE} does not have the current snapshot yet. The next publication brings "
+                      "it, or metron ducklake")
     for asset in assets.values():
         if may_be_refused(asset):
             print(f"note: {asset.id}: its SQL can leave out rows of the source. A build that does is refused, unless "

@@ -72,19 +72,34 @@ def sync(catalog: Catalog) -> list[str]:
 
 
 def problems(catalog: Catalog) -> list[str]:
-    """Where DuckLake and ``main`` differ. Nothing is wrong with a lakehouse that has no DuckLake."""
+    """What is wrong in DuckLake. Nothing is wrong with a lakehouse that has none, or where it is only ``behind``.
+
+    The pointer moves in ``catalog.db`` first, so a crash or a backup between the two finds the older snapshot here.
+    Then that one must be a snapshot that main had, with all its rows.
+    """
     if not (catalog.root / FILE).exists():
         return []
     found: list[str] = []
     try:
-        if late := behind(catalog):
-            return [f"{asset}: {FILE} does not have the current snapshot: run metron ducklake" for asset in late]
+        known = _known(catalog.root / FILE)  # first, so main has at least what is here
+        if not known:
+            return []
+        told = {asset: {entry["snapshot_id"]: entry["rows"] for entry in (catalog.manifest(asset) or {"history": []})["history"]}
+                for asset in known}
         with closing(connect()) as db:
             db.execute(attach(catalog.root))
-            for asset in _known(catalog.root / FILE):
-                rows = db.execute(f'SELECT count(*) FROM lake."{asset}"').fetchall()[0][0]
-                if rows != (told := catalog.snapshot(asset)["rows"]):
-                    found.append(f"{asset}: {FILE} has {rows} rows, its receipt says {told}")
+            for asset, snapshot in known.items():
+                if snapshot not in told[asset]:
+                    found.append(f"{asset}: {FILE} has the snapshot {snapshot or '(no name)'}, which main never had")
+                    continue
+                try:
+                    rows = db.execute(f'SELECT count(*) FROM lake."{asset}"').fetchall()[0][0]
+                    db.execute(f'FROM lake."{asset}" LIMIT 1').fetchall()  # the count comes without a look at the file
+                except duckdb.Error as error:
+                    found.append(f"{asset}: {FILE}: {error}")
+                    continue
+                if rows != told[asset][snapshot]:
+                    found.append(f"{asset}: {FILE} has {rows} rows, the receipt of {snapshot} says {told[asset][snapshot]}")
     except (duckdb.Error, sqlite3.Error) as error:
         found.append(f"{FILE}: {error}")
     return found

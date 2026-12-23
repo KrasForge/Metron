@@ -43,6 +43,9 @@ The way there stays open: the files are plain Parquet, and the history in the da
 - **It is a copy of what main says**, as the manifests are. If it fails, the table is published all the same, a line
   on stderr says so, and the next publication, `metron doctor` or `metron ducklake` makes up for it. If `ducklake.db` is
   lost, it is made again, without the older versions.
+- **A backup can find it one publication behind**, because `catalog.db` gets a publication first. `metron doctor` notes
+  that. It is a problem only if DuckLake cannot be brought up to date, has a snapshot that main never had, or cannot
+  read its rows.
 - **One publication is one version**, also when a promotion changes many tables. Branches are not in it.
 - **No byte is copied.** A version names the Parquet file of the snapshot. The paths are relative, so the lakehouse can be
   moved or mounted elsewhere; then the reader gives its own `DATA_PATH` with `OVERRIDE_DATA_PATH true`.
