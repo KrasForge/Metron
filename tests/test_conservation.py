@@ -9,6 +9,7 @@ import pytest
 
 from metron import refinery, sources
 from metron.catalog import Catalog
+from metron.cli import main
 from metron.contract import load
 from metron.refinery import Refused, build
 
@@ -190,3 +191,18 @@ def test_json_rows_are_found_by_number(tmp_path) -> None:
 def test_a_missing_column_sets_every_row_aside(tmp_path) -> None:
     receipt, good, bad = run(define(tmp_path / "a", b"id,day\n1,2026-01-01\n2,2026-01-02\n"), Catalog(tmp_path / "l"))
     assert good is None and receipt["rules"] == {"note:no_such_column": 2} and len(bad) == 2
+
+
+@pytest.mark.parametrize(("sql", "more", "noted"), [
+    ("SELECT * FROM raw", "", False),
+    ("SELECT * FROM raw WHERE id <> '0'", "", True),  # it leaves out nothing yet
+    ("SELECT DISTINCT * FROM raw", "", True),
+    ("SELECT DISTINCT * FROM raw", 'may_leave_out = "the source repeats lines"\n', False),
+])
+def test_doctor_names_a_table_before_its_build_is_refused(tmp_path, capsys, sql, more, noted):
+    define(tmp_path / "a", b"id,day,note\n1,2026-01-01,x\n", sql, more=more)
+    arguments = ["--assets", str(tmp_path), "--root", str(tmp_path / "lake")]
+    published = main([*arguments, "build"]) == 0
+    assert published == (not noted or "DISTINCT" not in sql)
+    assert main([*arguments, "doctor"]) == 0 or not published  # a note is no problem
+    assert ("note: demo: its SQL can leave out rows" in capsys.readouterr().out) == noted
