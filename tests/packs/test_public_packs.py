@@ -110,6 +110,21 @@ def test_geoparquet_is_read_by_programs_that_are_not_duckdb(tmp_path):
     assert metron["licence"] == "CC BY 4.0"
 
 
+def test_a_tile_for_chora(tmp_path):
+    """Its importer wants the snapshot, a CRS, an id, a height above zero and a shape for each building."""
+    catalog, parts, _ = published(tmp_path, VIENNA)
+    receipt = build(replace(load(PACKS / "geospatial_tiles/vienna_josefstadt_heights"), min_rows=1), catalog)
+    output = tmp_path / "tile.parquet"
+    export(catalog, receipt["asset"], output)
+    keys = duckdb.execute("SELECT decode(value) FROM parquet_kv_metadata(?) WHERE decode(key) = 'snapshot_id'",
+                          [str(output)]).fetchall()
+    assert keys == [(receipt["snapshot_id"],)]
+    stands = duckdb.execute(f"SELECT part_id, round(eaves_height - ground_height, 2) FROM '{catalog.path(parts.id)}' "
+                            "WHERE underside_height IS NULL AND eaves_height > ground_height ORDER BY 1").fetchall()
+    assert stands and duckdb.execute(f"SELECT id, height FROM '{output}' ORDER BY id").fetchall() == stands
+    assert duckdb.execute(f"SELECT count(*) FROM '{output}' WHERE geometry IS NULL").fetchall() == [(0,)]
+
+
 def test_the_reference_system_is_the_registered_one():
     pyproj = pytest.importorskip("pyproj")
     assert pyproj.CRS.from_json_dict(CRS84).equals(pyproj.CRS("OGC:CRS84"))
