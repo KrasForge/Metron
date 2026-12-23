@@ -7,7 +7,9 @@ nothing changed or because it was refused, when a source was last asked, and whi
 
 from __future__ import annotations
 
+import fcntl
 import json
+import os
 import sqlite3
 from collections.abc import Iterable, Iterator, Mapping
 from contextlib import contextmanager
@@ -60,8 +62,7 @@ class Ledger:
                                  isolation_level=None)
             db.row_factory = sqlite3.Row
             try:
-                if write or not self.path.exists():
-                    self._create(db)
+                self._create(db, write)
                 if write:
                     with transaction(db):
                         yield db
@@ -72,13 +73,24 @@ class Ledger:
         except sqlite3.Error as error:
             raise CatalogError(f"{self.path}: {error}") from error
 
-    @staticmethod
-    def _create(db: sqlite3.Connection) -> None:
-        known = db.execute("SELECT count(*) FROM sqlite_master WHERE type = 'table'").fetchone()[0]
-        if known < len(TABLES):
-            db.execute("PRAGMA journal_mode = WAL")
+    def _create(self, db: sqlite3.Connection, write: bool) -> None:
+        def ready() -> bool:
+            return bool(db.execute("SELECT count(*) FROM sqlite_master WHERE type = 'table'").fetchone()[0] >= len(TABLES))
+
+        if ready():
+            return
+        if not db.execute("PRAGMA database_list").fetchone()["file"]:  # in memory: there is no ledger to look at
             for statement in TABLES:
                 db.execute(statement)
+        elif write or os.access(self.path.parent, os.W_OK):
+            # SQLite does not wait for others while it turns to WAL, so one at a time makes the tables.
+            with open(self.path.with_name(".ledger.lock"), "w") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                if not ready():
+                    db.execute("PRAGMA journal_mode = WAL")
+                    with transaction(db):
+                        for statement in TABLES:
+                            db.execute(statement)
 
     def problems(self) -> list[str]:
         with self.database() as db:
