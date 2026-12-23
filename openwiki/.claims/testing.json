@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:2957f3c2c8dea04eba4cd3aeb5498dd7fbb3e71c04559699c1329f9ddeef48b0",
+  "claims": [
+    {
+      "id": "claim_45858bfcd53b41b4bd7084254ef64638",
+      "statement": "CI installs the dev extra and runs ruff, mypy and pytest on Python 3.11 and 3.14 with Bubblewrap available.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L9-L28",
+          "version": "repo-lines-v1:sha256:72330cc9b03ab625f7c64eef73ba89c52fb25034cbdd6a88081d2246a5e42225:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMDA1Nzc3NzZjNjY4YjcwMWQ3MTY1YTk3MmNiYWJiNmVkZWQxMjhiYjg1ZmE3MGMzMjYwYjU4ZTBlOWIwNDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZjJjYWYxYzc3MTg5NThiMjJiOTZmMDY1ZTAwYTJlZDFiYTIyNTRhNmY5ODcxYWU1ZjUwMDgzOWEzMzM4NTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0NWE2YTU0MGZkMWQzMTU4Y2IxZDIyNzg4NmRkNzFmNzQxMjRjMWI5NzY4MDFlMzJjMWM3YWVlM2I3MmU4ZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1NmIzMDYxNGIwMDU2ZmI4NGQ1YmZiNTc3NTRjN2NjNTE0NDRlMTVjNGRjNjI2MzBkMjkzMjM5ZTE4MWVkYTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f458f799e7a4be7bdf4ded889d41f65",
+      "statement": "mypy is strict over src/metron and ruff leaves out imported.",
+      "evidence": [
+        {
+          "resource": "repo://pyproject.toml#L39-L46",
+          "version": "repo-lines-v1:sha256:60753a78d066490ba816ab4ff4374514facaa28d57b53414d19fa142e4bfba43:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc0NWZhYjg2YjEyMWRjODViNGY3ODY3MzM5YTEzZmVlODA0YzhhMDJmNDcxMDY1NzJmMmJmMDY2NGQ1OTUxZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc2MWE4N2IyNDA5ZWIzN2JlNTBkMGNmZTI0ZTYxZGUzODI5YWRhMjY0Y2M1MmU0OGRkYzE2NjA0MDU4YjgzZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTdjODdjNzAzZmFkODQ0MjE1OTBhYTg3Y2Q1ZGY0NDRiMDVjZmJlZTkxZjFkZmRjMTU2MjdjOGZhNjM5MTE3OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjZlYWIzOTFlNmI1NzljNzNhZjk2MWJhNjc0ZjZhZGUwNjQ2YWUwMWU5OTA0YTRhOTFkOWE0ZTcxMTc4ZDM5ZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_df68c9e7470f4aecb6524b6bc625c660",
+      "statement": "The dev extra installs Praxis from GitHub at a fixed commit.",
+      "evidence": [
+        {
+          "resource": "repo://pyproject.toml#L16-L20",
+          "version": "repo-lines-v1:sha256:84461b7cc462f862c60b447a3e3ac6f656fe457217419d4a608b28c24c0ed237:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzUxZmRlOTJkNGViYWZjYTAyM2EwZTkzYzYzY2UwMmRhZDUwZTQyODhiNGViOGI4MTk2ZjY0ZDNhM2Q5Y2M0MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmI4N2JkNzRjNjQ4MjQzNWRjMGM0YTBkOTk0NjY2NWI1YWE3ZTU0ZWQ4YmY4YzU1ZmIyZDc3NGY3Yjc3Yzg0NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTQ4MTgzNWFjYTQxZDYyZWFiODczMzU4NDlhZjMyOTMwNzliMzRhNzc3NGZkZDg4NGYzMTE5YjM1MTI0NGZjNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2Y5MDVhODVjY2UyMzRlZGM2MThjZGVmMzcyMmI3ZDc5M2JkYmRiOWFlODU1MjQ4YWE1NmNiYThhMWUyZTE1MiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_549ce5ad7bee4bab9923e3ad5dadd22b",
+      "statement": "Sabotage tests spoil clean tables in random places over fifteen cases and require a refusal with the right rule.",
+      "evidence": [
+        {
+          "resource": "repo://tests/wap_sabotage/test_sabotage.py#L16-L72",
+          "version": "repo-lines-v1:sha256:2e094667e47ccd4a767bacbfa956e2e30c361355da1b5c62747142c35ac60a76:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwNTRjMDhlYTdmZWM0ZDVhOGNiNzgxOTAxNjI4MzgzNTJlYTRkM2ZjNzcyYjM5MjBhNjJlYjlmZWM4NTczYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhOGEzNmVjNTZmNWI3OTYyMzVhNmI1NjIyZGRlMDJmODQ0NzZlYmU4Y2RlYWFiZWRlMzcwNzcyMmYwMWFiYzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8aed7ee3bf9a4660a23efc2c76948fe1",
+      "statement": "Clean tables of every shape must be published.",
+      "evidence": [
+        {
+          "resource": "repo://tests/wap_sabotage/test_sabotage.py#L121-L134",
+          "version": "repo-lines-v1:sha256:e7059f94bd4d45a1d196ac31e5144ca8db8d03f49ae6d150e085232960cb6cc4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhNWVlOTdiZTgyYjE5YzE2YjIzNGViYzZiNzNkZjYxMDY3MWIzYzEwM2NjZDdlMmFkY2FkMjJmODAwNjVlMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2MjI2Mjc3NTcyNjhlYTEwNjQwY2E4NTk1ZjcwZGU3MTFkZThhM2ZmZTQ3YWUxZjM5ZGM4OGE4OGY0M2NmYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExYWI2M2Q1ZDU0MDZlMGI3NThkOWM3NGE5YWE5YmFiMzVmNjg1ZjNkNmIwMzMwYTkzYzM0MmQ1Y2RjZThkMzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmNDRmYWQ2MmQ0OWQ3MDFjOWU2Zjc3Y2E2ODQzYmQ1MTNlZGRlMjA2OTg5MGY5MzA4OWFlYzc5NDIzMzZlMDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a71b87fca934b998e75b092c434b4c9",
+      "statement": "Sandbox attacks are tested against the check and again with the check passed by.",
+      "evidence": [
+        {
+          "resource": "repo://tests/mcp/test_mcp_sandbox.py#L113-L137",
+          "version": "repo-lines-v1:sha256:dab056142c46a311d4008b596481611d67862b80a65ccc499b7063b003ef2aac:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkMzM2ZTU2M2QzODc2MmFjYTZmNWMyMmNiMmQ2ZjhmYTU3ZDM5YTVjYmJmZmI0ODY3Y2Q1OTQyOGU1ZjJiM2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NzBlMTM1MmU3ZTE2NjI2MzIyMjUxNTY4NDMxMDk3Y2YwYzkxYmIzNmYzNTAyOTE1YjY2MzliN2UxNzNmMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkNGEyZDEyYjg5ZmQ1MjEwYzNmNzBkNjFiOTMwYjM2ZGU5ODEwNWNkNmQ4ZTJmMzNlNTgxYjUxNzZmMzE3NjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0ZGQyOGM2OWVlYTJjMzFiODI2MWY4MDk0NmI0ZWI0NTJlZjAzMTMwOTg1YzY0Yjg1NDNmMjEwMWMyYzhkYWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c244d05155f543fca666e7cc21a76eef",
+      "statement": "The number of MCP tools and of those that change something is asserted.",
+      "evidence": [
+        {
+          "resource": "repo://tests/mcp/test_mcp_tools.py#L47-L56",
+          "version": "repo-lines-v1:sha256:91a8bbb4a5cf8281d48dc079c1d0c8b2aa3f623dc2dac0175a58fc36afca875f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmZTkxMmNjYzcxYTYwYWJlNGUwYTg1MmEzOWZiYTZiYWI2MmIzZmJlZjAyODBjZDA2MTY0N2IzYzkzNzkxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhMjkyMGEyZjFlNjE1MjM1ZWQ1NjE2MWVlNzMyMDk4YjE0NThlMjJjNGMwOWQwNzg5NzEwNDlmYWZmYjg2NjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhODNlZGI1YWFiOGVhMTkwY2I2MTgxZGE5NDNhYTYyNWM0MGU3MzUyMzQ3ZjcwZGY5ZDhjMDExMTE5ZWQ1NmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1NDU2N2YwZjk3NjVjYTExNjM0YzE1MjI0Mzk4NjM0ZDA0NWZmMjZhNTNmZmM1MDY2ODQ5ZmI3NGQ4NDJkODIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_78768abe066147d0b03d44e1d245ffaf",
+      "statement": "The orchestrator tests share a lakehouse of four tables read whole or month by month.",
+      "evidence": [
+        {
+          "resource": "repo://tests/orchestrator/conftest.py#L1-L1",
+          "version": "repo-lines-v1:sha256:faf5c8ee474e0030fe662c3f40d245bfb062d7144701a59a7f3ccd5c64fc72d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFmNWM4ZWU0NzRlMDAzMGZlNjYyYzNmNDBkMjQ1YmZiMDYyZDcxNDQ3MDFhNTlhN2YzY2NkNWM2NGZjNzJkMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFmNWM4ZWU0NzRlMDAzMGZlNjYyYzNmNDBkMjQ1YmZiMDYyZDcxNDQ3MDFhNTlhN2YzY2NkNWM2NGZjNzJkMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViNmU4NzA2YjQzMDQ3ZjJhNmRiNjdmMTMyNjM4NTk1NjA0ZTY3ZjM2OTY2ODc2Y2UwMTU4ZjAwNTNlNmJkMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a433cc3394164b2b919d00611fdada89",
+      "statement": "A test kills the orchestrator in the middle of a backfill.",
+      "evidence": [
+        {
+          "resource": "repo://tests/orchestrator/test_daemon.py#L85-L127",
+          "version": "repo-lines-v1:sha256:66353267aaf414374c086d0904ac8953fb38f4ecaf67d23580b7886d39350f03:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmZDIwODBkN2Q2MjM1Nzg5ZDhmZmIxMjMzOWZhMmEwYjQ0NmE3YmUzYzU0NzVlZWFhYzU0YzMxOWQzNmI3OTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhYTcxOTQzNWIxNTM1MDBmN2UwMGVkNmEyYzRiZjE2MDBkMmU1ZWViMTIzN2M5MWI2YTQ2Mzg5N2VkZDYyYjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhN2MyZjZmYTg0ZDc4YzUxYTRmY2E5MmRiZjMyZTgwMTEyNjRmN2ZlZDRmMGRmZjQzM2Q4MjhhYzk4M2Y2ZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2NGIzYzdmZjc2NzAwMDRlMThhZmIxODk4MGFhMzJmYTA3YTViZDhjYzMzZDhhNDdmYjE0MTk2ZmI3NTMzNmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_34497abab9c34454b79bfed6cc41a150",
+      "statement": "Shipped tables are built from sample files in place of their URL.",
+      "evidence": [
+        {
+          "resource": "repo://tests/packs/test_public_packs.py#L22-L40",
+          "version": "repo-lines-v1:sha256:d91a36f230ce238630de7f71991c25b3ef3d19828ea12e1175999d57b8481504:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlYTdlNGYzMWQ1NTBlMDhkYzkwMGEzMzk5MDMyNjMwOTVhNWM3NDM3YjFkOWJiZjE0YzE3OGZlMjU1MDM0OTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxYjZkZWRkNzQ0ZjcwNDIxOWY0MzcwNDE5NmYyZWUyYzJjMjU3MGFhYjFmM2Q5M2JhZTI5NDgyYWNhNTIwMWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxYWY0ZDM0YzA1YTJiNmMyODRkYjgxMGI4MjExMDg3Y2Q1YzM2NTU5NGM5ZGMzYWRmMDI2OGNkODZkNGYyYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0YTk5OGQyMzE1ZTdkY2ZiMjljYTUyY2Q5OWY2YWMyYzNkNzAzY2JiZmQyM2M0MTI2MGMxYWM5MTVlNjc3OTQifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-23T21:23:43.898Z"
+  }
+}

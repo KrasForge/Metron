@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:20648ec880231a1bf06d1c1c803e44a9d936b885627f44275f1486a82fc4414c",
+  "claims": [
+    {
+      "id": "claim_1cf4322d763a4c95ac594a31d3a32cae",
+      "statement": "Every snapshot of a partitioned table is one Parquet file with the whole table; a partial run unions the newly built rows with rows copied from the previous snapshot.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/partitions.py#L11-L12",
+          "version": "repo-lines-v1:sha256:7e2358257a783fb299b2708d313fe05037b588bde27a43915d56ff768dc70e70:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjAyYTc1ZjkwZWVhZDdjNzgyOTc4NGYyNDM3YmJlNDVjM2IyMmI0YTg4ODljYmNhNzE2YTlmMmQ5YzY4MDk3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjcxMDEzOWZlMmZkMDZjNWYyZjhhYjE3MDY3NTg5MzRhYmYwMzhhMjhiNTQ4OTU5ZDFkZTRjYTE5NjdiMmFmNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODU4OTkyYzgxNmI0MjNhMmY2NmU4Y2Y2NmQ2ZWViMmRlMjI2NmUzMDk0NzQ3ZWEzNzQ4ZjU4ZGRkN2YxOWUwNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWFhZjc2MzdjYjZlN2U1ZGI4NWQ2MzQyNzQ2MDE0ZGYwNDFjY2Q1NThhOTIwYjI5ZWI2YWM3MTlkN2JhZjVjMiJ9"
+        },
+        {
+          "resource": "repo://src/metron/refinery.py#L318-L327",
+          "version": "repo-lines-v1:sha256:a06450a18feaa93d2b1fb7fcea5fd711cc67775e0b92d1bfcd9cbc1d478076d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1YTQ5MDJjNjBkNzcwM2JjNGU4Mjk3NmEyMmQ5M2RjM2I5ZTk2N2UxZjc5MDZiYzEyYmQ5YjU0MGMyZGUyNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhNjk3MTlmOGJlMDliZTI5M2M4NWIwMWZkNzk4OTJlMjU5ZDc5NjBhZTJhNmMyYjRmY2FmNTcwMTRkZjYzMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4YjdmMzMwOTM2NmI5MDhlZjQ3NGYzNGM0Yzg2YmVkM2RjZjZhZTQ3YjU5YjVlNDBhMmJlMjdiODJhY2RkZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmNWUzYmMxNzVlZWViMzgxYzY0Yzk2MjQ0ODMwZTY2MjMzYTE5OWQxNWRiN2I4NTA1MjBiNDJiZDE2NjEyNjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0e5fe3d12c2a40d48038773a3e440aa6",
+      "statement": "Without named partitions a run builds all of them, except for a windowed source, where it builds from the newest partition with rows minus lookback plus partitions never read; a changed definition rebuilds all.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/refinery.py#L165-L178",
+          "version": "repo-lines-v1:sha256:3d92f13510b27ec393c6d1158a8251f2dd24b42a181848cb62ccf8cf92b89d01:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyMDI2ZThkMmY2ZmUzN2Y4ZWRiMDJmMmE4ZjZiNThlYmFmNGE5MjYwOTg0Zjk1ZWM4YWFiOTJjMTFkMjdjODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3ZDUxYjliNjc2ZjVmZGQ3NWViYzg5YWExYjc2ZmIzYTgyN2MyOTIwNmZhMDM2YTRjZjFkOGRlMThlOGFiYjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkMDdjNGFjNGQ2ZTA2MjE1M2Q1MjAyNDU4YzRlMjg4NzA1NmY1ZDg1YzZmYjhhYmVjOGYyYmJiODE3ZTEzZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4ZTE3MTBlZjI2MTIzZjI2NThmMDc0ZDg0OWM2YzRhYjc1NmVjZjNiYTY1YTNmMmM3NjNiNTEyY2JmNDc1YTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_174fb6895d204223b7f4a5251ebb107a",
+      "statement": "A partial run is refused when the schema version, a breaking change, a new required column or the partition shape prevents carrying old rows.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/refinery.py#L157-L161",
+          "version": "repo-lines-v1:sha256:b6dce7f7163cd794f023228925faf08f98435d73a88f2b44870a8dc795e9ef4c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzMxNjgzMDE1OWEyYjg3MjY4OGM3Y2YzNjFkODEyNWRiMjgwNjU0ZGE4ZjhhODYyY2U1ZDYyODgzYjBhNGYwOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTQ1YjcwZmY0OGRhNDQyMjc2MDViMTM2ODNhZTg0YzJlNmVjYjNhZTExNDU0NGZjNTgyZGViMDA5OWUwOWU3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWU3NTJlOWVlODZhOGU4MmZiOTA3N2YwMDRiOTEwMTJhZTYwN2E0OTM3NGIwNzUyODJmYjZhYmE1YjljYmM3NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWQwN2M0YWM0ZDZlMDYyMTUzZDUyMDI0NThjNGUyODg3MDU2ZjVkODVjNmZiOGFiZWM4ZjJiYmI4MTdlMTNlYSJ9"
+        },
+        {
+          "resource": "repo://src/metron/refinery.py#L181-L184",
+          "version": "repo-lines-v1:sha256:5f2c9a5a23e0d25fe91ec5ba92d09946c08567c6f4326815b890c46401601505:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGE2MGFjZGMzYWMwMWZiMjJiMWIwMGQ5OGY1NDIwMTNlMDIzNzk0NjE2ZjY0Y2ExZWZhZTc4YmJjZDUxYTUzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY1ODBlMjg2MzUwNDYxOTFjMmZmZWQzOTlkNWY1MWQwMzhjZjA3N2RlNzEwOGZmNGEwZWM5N2U4N2Q4ZWNhOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjQzYTQ1YTlkZjUwZmE4NGE3YjNhNjlkNTI0YjY0OTZlZjc4Y2ZjYTJjZGVjY2I3OWQwMGQyNjU3NTNmM2RhOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODU4Yzc0Mjk3OTg5ZWRmOWE3MzFmYzJiMmYzMmE4NmQyMWFhMWY5Yjg5NTFiNmE0Mjk4YmZlZDg3M2EzNmYzYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_85ef8520bc8d42e895c404f596317e49",
+      "statement": "An input named in same is filtered to the partitions of the run and must have the same by and values.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/cells.py#L84-L90",
+          "version": "repo-lines-v1:sha256:382fd9edbdea71c69514739da060fdc72b8102ea27f965946b916085b2577514:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQwNzI2NTQyMTc5OWQ3OWVlMjNjZjVlZjY2YWZiZDcyOGQzZmI0OWJmMmM2YWEyZjgzMTY1ODQwODU5ODEwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWIyY2Q0NjJkZGFiNTk4YTE2YzFhM2QzOTE1ZTdjYzVmNDQwOTUzZTU3MmQ0NzJiMmM3MGVhZmMxODE0YmEwOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTRhYWIwOWQxMzNmMzQ2YzcxZTUzNTlkYzliZWEyOThlNjI3Y2Y2MzRkZDc5YmVlNmZmMTM1MGRlZGNhYjNlMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTgxZGViYjQ2NTE3M2I3MTM5MDhiZmUyMjg4NjFlMDY0OTM4OGExNDNmNjBlMzllYjMzNzZjZDExZTNmZTBiNyJ9"
+        },
+        {
+          "resource": "repo://src/metron/refinery.py#L294-L299",
+          "version": "repo-lines-v1:sha256:45dcb2e16e368bf788a6541bc085ba8c484861ae6e04040195c6150c94268b06:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDRkMjViNmIwZDc4MTEyZTdmNjIyYzMzYjM1ZGExYzkwZTUzMmRhNjkzZWQ2Y2I2YzU2NGUxMDM1NmU4OWYyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTA2NjAzMWYyMmQ4YTZmMzNlYTA4MzAzYzljM2RjYTA2MDc2ZjVhOTQzYmM0NDYxZjRjYmM5ZTM0OGVjYzRmMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjE0MzU3NjQxMmFhZGM2NzVmNTdkNmYxYTdkOGJkNTk4OGY1NjU5MDljOTIzYzE1M2JhMGIxOTFlOTFkMTY1YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGJlZTczZjNjNDMwYWVjODY3NGQxN2UxYzE0ZWE1NGIwZGI4NGY0Yjc5MDc5MmVlYzFjZTc1NjYxMTA2NDhlOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b72c8bf099974d5ca109f15440f9fe22",
+      "statement": "The receipt records per partition its row digest, code digest and upstream digest.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/cells.py#L55-L74",
+          "version": "repo-lines-v1:sha256:5dc3a39a53d15ec23a2773d847cfedfe84bd8c14611db723832f4df3ac05b737:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwYTk4ZmY0NjE2ZWExMzlhNmViMWMyZDg1N2M5NDJhNGE4ZjllYjk0MWMwZjIyOTYzNWY4ZjVlOWUzZWY0MjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlYmE3YjM3YjFjMGI3N2MwODkwNGRmNjkwYzMzYmEyZjJiMTVlNzIzNTE5OWE1NWE3MDgyZTE2MWMzMjU4N2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyZDY4ZDMwM2FlOGYwNWVhZTczYTA3YWExODg4ZmE1MTY3ZDY2YjJhNGQwOTRkMTlmYmIzNWM1MTE5ZmQ1OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwZmQ4NTg4OTBhNTg4MjdjNmUzZjRmNDRmYmQ0ZTQ0N2E5MGZmZWY2NTc5NTdjZWExZDRmYTA4NzA2MGU4ZDAifQ"
+        },
+        {
+          "resource": "repo://src/metron/refinery.py#L354-L358",
+          "version": "repo-lines-v1:sha256:7ae8cc783484608be51aecaefdbd4aaa154fe739c6905596151ff9de92d7a15c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQyZTI0MTgxNWE1Nzg0N2NiNDk5NzU3NTJiODY5NGMyNjUxMzBiNmEzMTczMzEzNjAwMjNjMTZhODVmMjliZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjJmMWVjMzE4MDk3NGVmYTY1NzgwMWMwODkxOTg5ODUzODNmNmJlZWEzYjRjNTdhMjU4NWY3ZTU1MTM5YTU4ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTZiODIzOGYyY2U5NTFhNjNjNTY3MmNhYmUyYTk1M2FmOTlmMGIxOGVkOGZmNTVkOWZjNzJjYjExZjIxZjMzMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGEwZjkwYWMxOGE4NWZjNGNmZDA4MGM4ZjczZmFjZjIzZmE3ZTcxYjcyMTcxNjAyYjFhZDY1NzJkNTc5N2IxMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_52a5878131814ea28bbe60851d0d7e77",
+      "statement": "Upstream digests are taken from row content, so rebuilding a table with identical rows makes nothing below it stale.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/cells.py#L63-L81",
+          "version": "repo-lines-v1:sha256:7355a59233962f4cb00c0ec97178851740d8df443ec2f3575f11c563202cafb4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1NDcyYTgzZmQ2MDljZTQ0OThjZmJmNjFkZjhjNzRhMTNhZjRiODZhMmFjNDIxNDY2NjIzYTI4NGY2YjcxZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5ZjNkMzc1MmQ5ZGM2YTExODI2NTEwMDBiMzk2MjUwZGUxODEzNGJmMDBjMDVlYWExYzc4OTQ2OTY4NjdkYTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkMDczODk4OWNkM2Q4ZjFiMzI0OWRlYjk2ZTdmNTlkN2MyN2QzZTlmODY4NDM1OWU2YWI2YzA2NzU1Y2QyMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmZDA5MDQyY2RjZThkNDZkYWNmMTkwY2U5ZmM3OGNhYTI0MDRiOGRkNDI0MTE2MWVmMjNjZDQ3ODliN2Q5NTkifQ"
+        },
+        {
+          "resource": "repo://tests/orchestrator/test_partitions.py#L56-L63",
+          "version": "repo-lines-v1:sha256:3468764880b0178f1f32926c448e360f670d8edaeb6db7cebaa2f2e5b2ef7ea6:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWIzYWFhM2Y1ZjczNGU3MDEwNjg3MjA4ZDY1ODkzYjZmNjU4NGZkMGI4YmVjZGRhMmJlZDY4ZDNkOGU5MWE2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NkZDExMTczYWY5NjJiYmI0MmE3YTAyZjg0OGQzOTA1MGU4NDUwMzIwYTk2YWU0MDRiNWRjNjQ1MmJkNDA5NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmM1NGIyMDRiMTgyYTA0NDI0NTc0OTQ4NjljZDkxOTJlMWM5Mzc5ZGM2Njk0ZTYxYzk1YzNlY2Y1OTAxNjQzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmI0MTk3OThkOWQ2NGYxYTRiZWFiOGVmM2JiZDUwODU1YzliZDAyN2NmMTg5NGQ0Y2VjN2JjZTgyODkzM2VkNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1d3c926a57f24fd9b18b284183a48e1e",
+      "statement": "For a table with a source the upstream digest is empty, so changed foreign key tables do not trigger a new download.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/cells.py#L63-L70",
+          "version": "repo-lines-v1:sha256:b260be1db5fdb6ddcf10c47cf24f9fafbcaf7c43e968f812286e316c6b6798f9:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTU0NzJhODNmZDYwOWNlNDQ5OGNmYmY2MWRmOGM3NGExM2FmNGI4NmEyYWM0MjE0NjY2MjNhMjg0ZjZiNzFkZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2VhYWFjN2I5NWQ3MDM1YzJhMTJjZGM3MzJlNzhjMDcwZDAwNDhkMDljYjVjODI2YjFmN2Q2ZWVlYjFmNjVlNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2QwNzM4OTg5Y2QzZDhmMWIzMjQ5ZGViOTZlN2Y1OWQ3YzI3ZDNlOWY4Njg0MzU5ZTZhYjZjMDY3NTVjZDIxZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjQ5YTg1ZTlmYzhhMGZiYjQ4NDQ1N2YyODY2ZTRjNTZkMDI0ZmVjYTc3ZGM5MGM1MTdlNGYzMzExNjg1NDkyYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4e492b91d01f4489a0bbb993bd5a5bc1",
+      "statement": "Partition states are computed on demand by comparing recorded digests with present ones, and a refused run with unchanged digests stays QUARANTINED.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/planner.py#L60-L100",
+          "version": "repo-lines-v1:sha256:d4362fa12609c6a8dd0ed348e238b5e457b028abdca90a72fa809ecc164673cc:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ODJiMTRmN2NhZDVhNTczYTkyMjhmMjI5NmVmMGRkMjI1ZTU2YmRkZmEzNThhYzk2MDE3ZWViZDczNzRhNWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NzU3NGNmYzVjZTgxNGExYzM4NjdmMGE2NTNmZmUzMGJiZDU1ODI1YjVkOTc4OGJhY2QxNjViODhmNjUwOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzMDdmZWEyOTc0OGM3OTQ2ZmQ3MGJjNWM4N2E2NmExZDJiMjJjODVhZDM0ZWQzZGI2MzljMzkwZGU5NWM2NjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhZjk4YTg3MDI3ZDA4MjM3NGRlMjg3MzExNGU1ZDdlZGZmZDUxZGU0ODEzZGU5OWE0ZGIzOTQ2NjRhODI2NjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5d9f9ce052f24624b05d1883efc0cde4",
+      "statement": "A verified partition below a stale or running table is reported as STALE with a pending reason.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/planner.py#L111-L119",
+          "version": "repo-lines-v1:sha256:9edbe5529c70ceec3f52eae1f5ebc161076521a1727ecaadd410a6c775b09329:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDJmMTAzMjNlOTA5NmE0ZmNkMjQwYzA4NzljZWFiMzNjNDJhOTYxNTNkYjJhODI0OTU1MTA5YzA5MThlZTFhMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc3MDY4ZmU1ZGZkNDczN2I3MjRjMTViNmI0MGEwMmZmYzcwYTI3OGY5OThlNjdjODhjOTFkYmY2MDdjYjFlYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjVlMmIxODkwZTk3NmMxMjBmOTQxODg2MjQ1YmQ4NmRiNDUxZGE2YWRiZmMwMjA5NWQ0NGU0OTU0MjA2YzQ5YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTQ2ODQ5NTQ4MmZmNzVjMjBmYzEzMjIxMWI0ZWNhMzllYTM2NWNhZGZjYmNlNzAxM2ZlY2Y5NmY3NDQyMjQ2MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_46879dfbe64f4debad4d52aa36ff0aa7",
+      "statement": "The ledger supplies digests of a run that found unchanged rows and therefore published nothing.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/planner.py#L88-L92",
+          "version": "repo-lines-v1:sha256:92ae3056e240fc180bd292687e04dc287713c8832258faa29e0367599a48859e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDcxN2I5OWM2MjVmYjFkYjY3NjFlN2ZiNDdlODc1NDczMTU3NDZiOWZlMDA2NTJlZWFlNzkyOTIwZDMwNjBiYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjRkZTc3MzU5NjlkYzMwODY0MTk3MDM1OGRhZTVjMDZkYTJkYjNjNTc4YjJhN2U3NzNhZDE1MTJiZmI4OWI4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjgxYmQ1ZDUzYWZlZTNiN2RmNmNiYzZlYTczYjNmMmQ0NThkZWI4Y2RiMTE2MDhlYzczODM5OWZlZDNjMTk1YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTg1MDgzNTA4ZTc1ODgyZGI5N2IwNzAwYWNiOTQyNDczNGQwYTQ2YzZhYmI1OTk3NTc1MTM2MzgyMjA1YzM2NCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b69d09c6d21141eba011fa9039d89eeb",
+      "statement": "A partial run refuses keys that occur in both a built and a carried partition when the partition column is outside the key.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/refinery.py#L345-L349",
+          "version": "repo-lines-v1:sha256:1bbdafb4dbf364ca6a19147f408a26239071aea6943586838766559cf8226590:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjE1YWU4MmQxYTFkMDVmOGU1NjI3NGEzOTBiMTU1NzkyNzM0N2I3Y2FlMDAzNmExNTM1YzNmNGJlYzJkNTY1MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWExMmQwNzRjZjk0Njc4MGFkNzc0ZjdhODAwMWViNDI3Nzc4NzI4MDA4NDlhOGMxMWRhY2ZiNjRlYWZjOTI4MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmM4OTZkNTNmN2Q2MjcyNzZkYzk3NDNkMTY5M2JmZjk0MmUyNTUyZmU5MjA5ODFlODA3Y2FmNjc2YjI4ZTgwOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTA0ZWMxYTA3MzVlMjA0ODM2YjBjOTk5YTA4MGU1YzFmZmNlNjAzNmM1MjcxYTUyZGRjZTU0ZTAzNDA2MjgyZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d3e1cd8c77d447e7a023d0682df04629",
+      "statement": "min_rows applies only when no partition is missing, and size and drift are compared only over partitions both snapshots have.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/wap/audit.py#L111-L136",
+          "version": "repo-lines-v1:sha256:65537f26d33d27b3b69d522086d0c62a79a4d6a4594a288f52a7cecbff803bc0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzODg2OTFiMzFmYTEyYzE0M2ZkMDg1MWU0ZjZhZTFjNTA0YmQ0MDIwN2QwNWQ4OWQ2ZjE5ZGNiYzQ2NjU4YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlZGMyNzMyZTJiYzUzZTdlMjFjOTY1MjNlZGJjMGM2MDIzMTYzYjlmYzJmYjA1NjhiNzkxNjAwMDBlNGU4OTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5YzY0YzI4NjUzYTFhYzBkMjM3ZGI0NjlmNjE0ZGEwODg5Nzg1YjFjYWVkY2MzNGZkNmVhMWNhNjZlYTQxMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhZDMwOWNkOWJlMjlhYWY5NmI5MGEyNWQ3YWQ2ZjI0MzYyY2Y4ODAzMDA1Mzg1MjQzNWNmMzliMTg1NjI0ZGEifQ"
+        },
+        {
+          "resource": "repo://src/metron/wap/snapshots.py#L128-L135",
+          "version": "repo-lines-v1:sha256:952424d3698a0282275a3ce8676d83a5d73c195743f2618a043cedf5a9b41152:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzFhMzMwY2QyZTJmMTYwNDFhMzAwZGI0ZmFlY2U2MmQ4MjRmY2RlZjJjNTMwY2E2NGM5YWZlNDc1NTI3YmQzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzU3Y2Y4NmIzMDhmZjM1ZTI4YTg3MTI1ZTE4ZThkNDBlNDY1OTJiNjEwMTU5YzY3ZDc5ZWJiNTczM2UyMWNlNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjcwZWM3MzFiYmE4ZTkzMzQ4ZTQzODgwZGE2MDJlNDA0YjAwNTIwNjI1MzQzMzUxZTVkMjdiMDk1ZmM1YjJlYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTAzYzE0YjIzMTJkYzAxM2EzMmFjMjhjMTJmMmVmZjcxNGI2MmVkOTQ4OWEyNDY4MjkwMWQ2MGZjYWUzOGY0ZiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-23T21:23:43.898Z"
+  }
+}

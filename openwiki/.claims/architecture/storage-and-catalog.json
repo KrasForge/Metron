@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5f29625b666770b62898ba20d0e98ef91230809c828efdf4144219a0b9ba8e82",
+  "claims": [
+    {
+      "id": "claim_68b2d53ef03c42beb9def0f99dd2fb3e",
+      "statement": "catalog.db, a SQLite database in WAL mode, is the source of truth, and current_manifest.json is exported from it for main.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/catalog.py#L1-L11",
+          "version": "repo-lines-v1:sha256:8ece8194a35bb2df18ae5881d97539bb846104436880600f1ed01695e543d561:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjMjUyYjM0MjE0NWNmZGYxMmMxZjkzMTgxZDVkNjIyMzVmNDJkZDNhNWQzOTU3MGQ3MmNkMWVkMTgzYjQ1MGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMDNlY2RkNGE0ZDEwZjE5YzczZmQ0MmZkMTI0MzdmZDMzNTRhODI2ODE2MDVkYTUyNTVhOTdhMzkwNjhkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1YjZlODcwNmI0MzA0N2YyYTZkYjY3ZjEzMjYzODU5NTYwNGU2N2YzNjk2Njg3NmNlMDE1OGYwMDUzZTZiZDEifQ"
+        },
+        {
+          "resource": "repo://src/metron/catalog.py#L359-L361",
+          "version": "repo-lines-v1:sha256:2271227d3003195980d97ec204d2d0aa8ccc6e3b60a9d886f44e0442e36331b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzFkNjIxMmI0NGYzYzRlOTJmYTI1YzIxNTkwNmI1NDAzNGRkYzI3MTEyZmEzNjhjZDdjZjY3ZjQyZmRhZGY3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjM2YmVmNDU0YWE2ZmVmYWE1ZjZjMjU0ZDc3ODE2MzUyMmJlNDNkYzg0Y2U2MWJmZDE0MTM5ZTllMjlmOGY1OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDYwNzM2MzFlMDg3ZDQxYWFlZjY2OGYwYWMwY2Y4NzczODQ1YzBmMjNiOWQ0MTJlNTY0ZTJlN2NkNzA1YmY0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTI1MGRlNmIzOGIzZDYyYmUxYTZiYzYyMDI0MDQ2OWIzYzA4MDYyMDI5NTMyNjJmMmViOWFhZGI3ZjI0NzRiOCJ9"
+        },
+        {
+          "resource": "repo://src/metron/catalog.py#L385-L390",
+          "version": "repo-lines-v1:sha256:924aa84099b22eac9dc65c79a88af61742e86ab5aa7b0805d2d9dc085af4258a:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDA2Mzk1ZGRlYTk5NTRjZjkzZWRiYTVhOTQ5NDQwNWYzOTA2YjJmZjcyZmY0NDBlYzhkMzA4OGRkMjJmM2E4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Y2MzIwOGU2ZTAwM2E2MjIwODZhZjEzOTNiYmVmMmM2NmZlNmVlNjBkN2YxNWNkMTkyMmY4MzljZjkyZDU5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzQ5YWIzMTkyOTMzYWZkYWY3ZjdkYzNmZmY0M2ViOGE4YWVlYWJkYzg5NmRlMWJlYjFjYzdkM2RjMWQ4OWQxMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTlhNzljZDhkOGE4YTkzODIzOWZiMWVjNDc1ZmNkOGNhNjEwODVhNTI1ZTZkZGU1MTY2NzZkMjdlZThkY2NhMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_23aa6115426d4b2ca2510f46ace66142",
+      "statement": "Snapshot files are fsynced before one transaction moves the pointer, and manifests a dead process did not write are written on the next use.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/catalog.py#L132-L144",
+          "version": "repo-lines-v1:sha256:6e4b6b6f72be7f4670cdc331635ad3e3e5959a679a829f09d0e7ff7ad5cd54f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1OGZhYzM0NDgxNGFhMDA4N2VjNWU2ODc5YTY1MzQ5NDNhOGJkMDEzY2ViNzYyY2FlMDE0YWZkMjUyNDZkMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyNjllOTc3MDQ3OWQ2ODM3Y2I2NzgxODMyMDk0MmE5ZTQyMjNhY2RhZTM1NWY2OTllZjE2NzhiMDViYWMzMzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhNzU4ZDE5ZDFlYzNkYzhhN2U3MTRmMTZmZDcwZWVhNjg3ZjUwNjhlZWFjNjBhMzY5YWQ1OTI0Yjk0ZGNkMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4M2JjMTJiYjhiMjhmZjY3OTUwZmYyNmM5OTJlNTZjMjczYmJiMTE5Mzg0OGFjMGRhYjk3ZGY5OTQzZjVlN2MifQ"
+        },
+        {
+          "resource": "repo://src/metron/catalog.py#L368-L373",
+          "version": "repo-lines-v1:sha256:19767182d62f8c8290b226ab5c499c6f7fcdc8637aa30d380105470abf59a020:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODcyN2VkZTMzNWRjZTg0MjczM2JjZGZmYjRiODc0N2M5NDY2NmU2ZTg2OGI4ZTY2OWNlYjVjMWIwNmI4ZGNkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTY4NDhhMzIzNzdlYzU5OTIxNjNmYTNjMzgwOTgwNjRiMzM5NDc4ZTBmODRjN2RjN2M1MjFhODU3MmExOGRiZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDRkNzU1MGVlZWEyMTFhNDIzYzdhZmMzODYwYzZiMWZkZTE4ZDIzNDc3ZjE5YWM4MGVlZjIxZTc2ODI2YzRlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2NiYjJlNzhhMDhiM2QzMjI1NzQ5NDQ0ZTY0ODM1MTkwZTgyMDVjOGNiNmRhNDYwMjVhMDAwY2E4NmZkMGExZSJ9"
+        },
+        {
+          "resource": "repo://src/metron/catalog.py#L524-L530",
+          "version": "repo-lines-v1:sha256:2664d846a613f5f72194e62978482d9059d765c4cae862e2befa93af1efbd8ee:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzliYzM3NzI2YThhNjMwOTY4YmI4NzYxNWY3OWYzZmMyZGI2MjBhYWYzNjNjM2FkZDUyZjI5NGVjMGMzNTI3NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQyYzRiZjYyZWVmNGEwMWZhZGVlYjUzMjJjNDY5OTFhMjRiZjdmMmEyMzRhYWE0NTg1YTkxMTMyODIwNTI3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWU4MWEyNzcxNGU2MDhiY2Y4NzJhNGY5NDJiZmQyMzJlYjQ2ZGMwOWFmNDVjMWJiZTA2NTBmYzBiNzM1YmU1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzk3YjhhODhlNjNhNjY0ZDAzZTU3NTZhYmM4YmExOTBhNzJlZGM0NTU5MzA3ZjNhZmI0MmE3MWFmM2NjMzE3MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_34817ef4d5124bf9b7cce597deb3a03a",
+      "statement": "Publication survives a publisher killed at any moment in one consistent state.",
+      "evidence": [
+        {
+          "resource": "repo://tests/test_catalog.py#L276-L310",
+          "version": "repo-lines-v1:sha256:8cd3cdcaa9a0584b5cf6d52f4d421326fbc3ae71bcd14ea0d3ded060cd022178:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMjY5MjhkOWMxZDEzZmU2Y2MyMDIwZTgzNjMzZTQ5ODBlMmJlYjRiM2VmMGMxYzY3N2RlNjllZmI0OWI3YmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NjY2NDU5MmY5ZmNlMjkwNzhiNjRkMWU5MWVkNTk4YjYyYTk0MTZiNDdlNzQ3YTJhZjMxZTJkNzc2Mjc2NDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5NzhjZmM1OWRkZmQ1ZjMwY2UyOGZiNTY3YTE1NzljNDMxNTBmODM3Mzk1OGYxODA0NDFhNGE3NDBlYmJlZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyYTAxNDIwOTJjYjQwODE2YTg3YzRhMWU2NDcwNzRlN2Q4YzExYWUxNGIxM2VmYzFlZGViNzVlM2ZhZGY4ZTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5df6bad4f0a94791a486281efb32dbd5",
+      "statement": "The recorded time of a publication never goes backwards, and an as-of question about an expired snapshot is an error.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/catalog.py#L151-L164",
+          "version": "repo-lines-v1:sha256:e09a585d2de6dc7f29e24981eac4467fa9bc02ef92795b58ca0f5f3fe5256464:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxYjIzYTlmMzA5YjMyZDk4MThkMWFmNzBiYzg0MmYwYzUyMGIxYmQzMzBmM2JjZmUzNjRjYjQwYWMzYjcyODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhMDBiMTMzZTQ1MWZiZDc4OGQ1NDVlMDIxOTMyOTNiOTMxNTY2MjczZWIxNGU2MDllMjU3ZGZkN2M3N2NjNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmY2ZhMmJmMWNiOTZlMDIzNTc4MDdkOTYzZmJlYWU4ZTA2OGJhNjc2YjI2N2NjMmQ5NDYxMTRlNmM2MWE0YjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1ZGMyMmMyMzBiMWU0MGZmMTczMGJkODFlOTA2NzRmNGUwOTQ1ZTNlZDFiNjMwZjdkOGQ1ODg4MjUzNjY3ZDMifQ"
+        },
+        {
+          "resource": "repo://src/metron/catalog.py#L463-L465",
+          "version": "repo-lines-v1:sha256:fbe19c29c3541575e23cee7fdf3a6763f764fe311550cae103016059bef6e05d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGIwYTQyNDAxMGQ0MmI5ZDdmYmJkYWY5MzMxOTAyYzhlNTQ1MzY2NDg1Y2IzZmYwNjU5NWRhMjFiMzBkNmFhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWI1NDM4NWJiNzg4MGUxYzg4YTU4OTczNjVmOWRkMDk5M2Y3OGI5OGQ1YmUzOWExMTY0ZTIzNTBkY2E0Yzk2OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTIxYTI3MmI3NDk5ZDk2YzRiNzI5NDAwZTRiMTY3ZWRjZmIzZWY4NGRlMWJiN2ViYTU4NGQyMzE2NDE5NGQ4ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWVhN2JkYjFmNmRkYTJjZWJjNDk1YWY2NjQzMmM5NGI5MWMxMmY1MTg4YTE0ZmVjNTE5MjlmM2FmMzRhZjVjZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a45545984987480bbf59e1a7baabd043",
+      "statement": "A promotion publishes all tables of a branch in one transaction and is refused if main moved for one of them.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/catalog.py#L205-L231",
+          "version": "repo-lines-v1:sha256:82e9dc9e6bd71b195376ccd95a8e095a245984adadbdf1b657634adf3ce1d32a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMTc3OTNjODNjYTc5NDQ1MTQzM2U1ZDYxNTcyNDdkYTFiNTg1OGI3MGFhNjViODE1NDhmODhkZmRiMjE3OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhN2U2NDJkMjYxNDg5NTVjNzE0YjliNzcwMzE1YjAxODZlZjRlNmMwYzM1NjVkY2IwMWY4NWQ3MTdmYzFlYmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1NDljYThkOTVkNzdiZDg3ZDE5NTVhZThjNDExNDIwM2QwNGQ3MzI4Njc1MTYxMGI4NmJiMzcyNjc5NTUwMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmOTEyZmNlYTliNWRjYjFmNDEzMmM1YmU0YTcwOTgxMWY3MGE0OGNmMWNmMWYyNWNiMGUwMzIxMGRiODhmN2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bee0ea063e0e432d8a0f543cb7d4e42f",
+      "statement": "Promotion verifies receipts, signatures and file digests before it moves main.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/refinery.py#L98-L113",
+          "version": "repo-lines-v1:sha256:87eef924c35cfd6592a586b2e1e697769dc905038193b64e572fc026280b6f48:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwODY4YzFmM2ZhZThhMWRmNzlmZmYwYTJjZGNkMGMxNWVmMjZmN2ZmYjNiZTNjZDdhNmY3NGJlMGNkOWU5ZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzMWNlNGE1NjU0NzgxMmI1NDY3YTY3ZDk3ZDY3N2UyYWQ0OTNjMzU1ODM4MjA2NjdiZmU5NzMwN2Q2MDg4MDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3N2FhZWI2ZGI3MTVkNmI1ZGNiOTlhNTQ4ODVhZDY4MmExODhlMGUyMGU1MTQ4ZmNjNjZmZWY1OThjNTM2NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMWYwMmZkN2VjMWQ0NjJjMGNiODE4Yjk0OGZmZTRmNzE1YjJjMmM0MzI2MzBjMjMyZGZlMzRkNDI3NDNmYTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_40ea48bb047f4eaa8356be978a8908bb",
+      "statement": "Expiry spares recent, newest, branched, pinned and cited snapshots and those a current table was made from, and records the deletion before it removes files.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/catalog.py#L249-L300",
+          "version": "repo-lines-v1:sha256:8b194d0af0e802ceb816a6159a6310eec8b0082e1081e0cfb985d3a9559cf6b3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0NDAzMWM4OWMzMjQxNDRjN2NlZDU0YmU0YjAwMTBhMGQ5MzQ1ODBlZWM4MzBjZDRlZmQ0YmNhMzI3YjRjODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhMDBiMTMzZTQ1MWZiZDc4OGQ1NDVlMDIxOTMyOTNiOTMxNTY2MjczZWIxNGU2MDllMjU3ZGZkN2M3N2NjNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiZTVjMDUyNDQzNTdmOGNiYmMzMTUwNTFmMGNmNjYwYTdiMzJkN2E2NzZjYWVjMzMyYjE2NjUzZjU3ZDJmMmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkZjM0MWUxYWYzNjgzZTcxY2I4MDNlYTFhZDExN2E4MzAzNzIxY2NhYmMyNWIxMzlhZDYxYTNjZmM0YjZkYzUifQ"
+        },
+        {
+          "resource": "repo://src/metron/catalog.py#L486-L504",
+          "version": "repo-lines-v1:sha256:abbfe5e3b5cffd39a2f1f15ffc9d7c0c99b1e4609ee4ba3c80889ac057cab576:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5YjE5NDAwOGM2YzgzYjEyZWM4MThhODY4YjI4NmExYTM3MTM5YjI2NjkwMTkzM2RkNDdkNGUwMzhiYTc2NWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhMDBiMTMzZTQ1MWZiZDc4OGQ1NDVlMDIxOTMyOTNiOTMxNTY2MjczZWIxNGU2MDllMjU3ZGZkN2M3N2NjNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiM2U1ZDk4MTkzZTdlMTU5Yzg4N2RjMjNhMmY2YTM0OTNhZGY4N2FkYjc5ZjIxYmQ5OTBmMTk2OWMzYmU3MjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2MmQyMjQ2OTJhNjk4ODg2NWM1YzFlNWFmN2M2Yzc2OTg5Y2I3YTIwN2ExMjA4Njg1ZDVmNDE5ZDUwNWQxMmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_62e7f5d6b8714386ab0da5c7b64c7e33",
+      "statement": "An unreadable evidence bundle stops expiry.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/commands/expire.py#L33-L43",
+          "version": "repo-lines-v1:sha256:b0de977462e391a169d079b912c127bcb09ccc4315ca667800ec52dca48df83e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4MDMxMjEyY2U2NDliNTFiOTljZDhmMTFiMTA2ZjIyNmMwNmQxODk4MWRmOTkyMTI2NjM2MGZiZDQ1M2FhYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiY2VlNzUxMWM3ZmI1NzcyYzQxZTBlMjA5YjYyOTMxOWVlZTExNzRjYmE5YjRmOTgzNjkzM2FiZmM3MmU1M2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkMDlkMWZhNTY1MDAwNjc3ODMyM2MwZjI5ZTAzMmZlZTFlNjA3NjExNTFkNGMyYjBlZjRlMmM1NDZmNTA5NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4OTcxNDU1NzJiNjUwMDFlYWZlMmE0ZTY1MmRiNWMxM2E2ZmMxYjlmMjc5MzIwMjIwYjVjMDJhOTVkODAzODcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c734a7040fff459eaa72734bfc6ee9bc",
+      "statement": "A DuckLake failure is reported on stderr and does not undo a publication.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/catalog.py#L375-L383",
+          "version": "repo-lines-v1:sha256:8889fbc8b07e00915182071a59a1938cbc6047a4b4268dc1246d1c45e4554af0:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWVkY2FiMzQyNWZiZDdkMDdlYjdhOWJhMjkxZjYzMGZhYzFkMThlYTZhMjFiOTc4NDA0ZTNjYzVkMTE1NTkzNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU3ZjExMjYzMWEzMmIxODI2ZTZjYWE3MjAxYjdjN2FhM2JmMzc5Y2ViYjQ2Yzc3ZmE1YjA4NjBmZjk2ZDI5ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGQ4ZjBlMDQ3ZGZjZDI2ZTZhNWRlZWNjMGM4MjJiNjJkNTNmM2E3N2Q3NmU5YzI4ZTIxYzRhOTE4Y2NiZjQzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjU1ZjQ4YWZmYWZjNmNiYWFhZDZjNzE4NTVkMjcwNGM4NTlmYjRiODNlY2FiYTkzNWI3ZGIyMWM2MjM1ZWRhMiJ9"
+        },
+        {
+          "resource": "repo://tests/test_ducklake.py#L122-L131",
+          "version": "repo-lines-v1:sha256:1f0739141c65c91d77ca75b1fbd59df4fa5f587e7e965c6a412233e58c190d66:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0NjMxNjE2ZDFjOGJhNjE2MDdlMjlmM2MzODgwODQ1MWM0YzYyNWRjYjc2ZWNkYTc4OGFlMWFjNmVhNTU1NTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1ZWU0ZmFmNzdiNjEyN2Q5MWI1NWEyMTAwOTg3YTc1MjNiMzBiOWUyZjEwNGU3M2EwZGNkYjY5OWEzOWNkNjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0OTQ4MTU3ZTUzZjU1ZWM1Y2U3MzgxYjk3OTRiODM0NmE2NTI0ZThkNTI5ZmM4YTNjNGY3MmQ3MDM1OWQyNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiZWRiZjcyNGJiMmI5YzhhZjM2OTFiOTU1NjhkYzRlNGE5Y2EyOGU1ZTc3Yjg0YTAwZWJkOTYyNmVkNDNjZWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_230ba6229f7445f6b4a41b6c777b7c74",
+      "statement": "DuckLake references the snapshot Parquet files with relative paths and replaces the table on every publication.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/ducklake.py#L122-L151",
+          "version": "repo-lines-v1:sha256:6dedd90f590070deb56f18c9e27dc3b10fab66c09a53ad18104377d40643dd70:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlM2JiZDc5ZjVmYjY0NTRlZGRhYjA1MmI2OGZjOWRlZGIzYzEzZDZiZGUyMmE5NmZkYWE5ZjdmNGNjY2FiMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiNzkxMTE3OGJjZmQ4ZjgwYzAyYTY3YzZiOGRjYWI1MzEzYWVhZWMxYTdiZjY1MjAxNzgyMjE0YTE3YjUwN2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzNTBkYzQ1YmJmMDZlM2Y4NDZjZmQ0YTBmZjAzMzFiMzcyY2MzMGYzMThjOWU5MjI2N2ZmMTU4MzhiNzY4ODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjNzhmYjg2YzJjMTdmNjBlNjE5YjlmMTk0ODIyMDMzMTgzMGUxNGZhZGEyYzc2YWFhOGExM2RmZDU2ZjZhMTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6aea71bca1194ffe80a865a392dcbe4b",
+      "statement": "All changed tables go to DuckLake in one transaction and one version.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/ducklake.py#L56-L66",
+          "version": "repo-lines-v1:sha256:ac07b8cf28ecd44c8cf96e620cd2fef8ac5cba69c076c6bc4a764daff9220172:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3NjQ2NzNiYzg5MzE5ZDg3Y2ZlYzcyOWRjOWY0ZmE3OTE0OTExMGViNjEzZGZmOTQzOWYxNmMyN2U5MDg2YjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4YjJjMTE4Y2JjNTY3ZTllZTljNTNmZmFhZDkxMmZmOTQxMjc2NGZiNjA3M2FhNDY4NTkzMjNkMGUwYzczYTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhNTU4ODA4ZmFlOGU5NjAzZmNjN2JjYmViZDg2MzIyMWZjZDM5Mjc1MGFjOWUzNTliNzk3MjM2ODBhMzhhMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiYzE4MDdlYmQ5N2MxYTVjNGY5MmRkN2I3NjlmZTkyOGIyYTJjZDI0Mjc5NjFhODVmZmJiOWUwMjQ5ZDBkMmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2246a3a52ea646b3a355eac17e7dc4e9",
+      "statement": "A DuckLake that is only behind is not a problem; a snapshot main never had is.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/ducklake.py#L74-L105",
+          "version": "repo-lines-v1:sha256:36eeea89a6d51f5917d7e751e4a8d67dec430f660ee7be7a3859fc66aa6bc0c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkNmYwN2Q2NGJjOWFkNDU0NGViNjEyZTNhZjAyNzgwZDk2YTNlMzFkNWQ2MTgzMDRmMTFjYTdiMDg1ZDQ4ZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NzU3NGNmYzVjZTgxNGExYzM4NjdmMGE2NTNmZmUzMGJiZDU1ODI1YjVkOTc4OGJhY2QxNjViODhmNjUwOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjZmU2OWZiZDkyMGNjMDVjYzVlNDU3ZGUzM2Q3YjMzOTc5OWE1YjYxMDVkMTk1NmMzOThmZjQ0NGIzMDQyNGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwOWExZGQ0ZTY0ZDdlYmQzNDBlMTQ2YWVmNzc2Zjc1ZTJmNWE2NTliMmIxZGQ4YmUzOTg2OTJmM2NhZjIyY2UifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-23T21:23:43.898Z"
+  }
+}

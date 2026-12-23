@@ -1,0 +1,320 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:efa9f2ad5f0ea2286bbfc3e942d5bd5babe085a28b515ccb44656c58a342dfc9",
+  "claims": [
+    {
+      "id": "claim_adcadfdcc3bf4e66b311813777c6c04b",
+      "statement": "One HTTP process serves both MCP surfaces, and each call is checked against the scopes of its caller, who sees only usable tools.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/server.py#L131-L133",
+          "version": "repo-lines-v1:sha256:6b4ad0e96b78a7c15305a440a64da7a3467eb7b06737790d952d75492ec26b1e:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg4M2Q0NTJjNDNlYTkxMTBlYjgzMTM1NGEwZGQ0MGEyMGE1YjE4MjVlN2RkMmFjMmM4OWZkMDg1YzUxMjNlYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzU5ZjExYzk0MTZmNDNkMzk1Y2ZkZTVlMmY2MmRmNmNkYTVlOTA5OWE4NDQzMzNjMzliODhlMjYwMzg5NmJmYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2ZmMWNhMjNkOGQ4NmUwN2Y0YzFjZDNlNDNiMmEzMjMxZmJlYzlhZDliMjBhYTIyM2Y5MWYyN2ZjM2Y1YWFkNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjI5ODY0YTk4YWI5ZjcyZWU3NGQwNDFlZWY5Yjk1MTUzNDMwMzk2MDRiNmU5ODU0ZWFjY2FiMGRhZWEzOTZlZCJ9"
+        },
+        {
+          "resource": "repo://src/metron/mcp/server.py#L211-L220",
+          "version": "repo-lines-v1:sha256:2f16508fd5941b0ec42796e037286902156dcc2c67a3530128c9495e4bd72b27:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyMTc1NTYwYzA0NWI0ODQ5ODYwYTM1Y2RhOWVhMWE3NDg1ZjkzNzIzNDg5ODMyNDhjOTY2YTFiOGYwNDRhZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhNDY2ZTY5YmMzY2ZmNDZhYTBjYzlkMDg5NDk1N2QyMTg0OTQ3MGFhOTdlNmYwMGMxYzNjM2ZjZDFlYzkxNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNWRiZmZlZTBiMjE3NzI1ZjZkNTYxYzkxODg3ZTlhZDgzOGFiODljZTU0ODA0OWY1NjI3YmFmY2FjZTg4ZjYifQ"
+        },
+        {
+          "resource": "repo://src/metron/mcp/server.py#L49-L49",
+          "version": "repo-lines-v1:sha256:92ddff439b2088581750048bfba50197d9b1b78be2d3eba6fed9a9c80dbf4166:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTJkZGZmNDM5YjIwODg1ODE3NTAwNDhiZmJhNTAxOTdkOWIxYjc4YmUyZDNlYmE2ZmVkOWE5YzgwZGJmNDE2NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTJkZGZmNDM5YjIwODg1ODE3NTAwNDhiZmJhNTAxOTdkOWIxYjc4YmUyZDNlYmE2ZmVkOWE5YzgwZGJmNDE2NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmVmMGYzNGM4YjYwOTMxODU5M2NmMzA0ZDVkMDNiMTUzMTUzMzhhNzMzMzc4NDBhYzMwYThjMTI5YTBmNjdjYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWU4NDI5ZGZiMTViNDU2YmY1Nzc1ZWVhMzdjODJiNjBhZjhhMmIxYzUzOTk5NDdiMzFiYzE3Y2ZmYjM5YmRhMSJ9"
+        },
+        {
+          "resource": "repo://src/metron/mcp/server.py#L71-L82",
+          "version": "repo-lines-v1:sha256:d68c33c4ce418574daa2964f9acbc8817a18c0fa73154bd35ba6ee830132e7e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNTRmYjg1YjVhMDFkZDZhYzc5NDg4YWNjZjJlNTM2MzljOTg3YzZlMTRiNDdkYzNmZGEyM2M0YjRmN2Q3NmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhYWU4YTBjYTc2Zjk4ZjdiN2RjNzk4NDk1MWQ2M2U1N2RiM2M2NDU1NzljYTUxYmFkNmE1MzlkNjE0ZWRiYmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0MTQ0ZWI0NmFhODNjMDI3NThjMjVlYzc3NzhlYjUxYjExMWY2N2MwMDVkZTRmNmVjYjViNzBhODA5NDA5M2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlOTRjYTA1YjNiMDdmMTgwZWIyMjIwMGUyZGRkOWJhNzg2NThjM2ZmMGI2ODMwZDhkMmFjNWMwZTMzNjE0ZmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_06da47572d0045a7b9d3c3f92773bdfc",
+      "statement": "The server builds no published table; execute_backfill writes to the ledger and metron orchestrate works on it.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/orchestration.py#L1-L8",
+          "version": "repo-lines-v1:sha256:0ef611c946fccfd5930c7790dc733edee184f573616594ff6892ff83254421f9:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTMzMzMzYjU0NDcyZTNkMzNhZWYzYWRlYzFkYjE4OTQ1MzE0MThjZmYxNWNiNDE5OGUyZWE3MzlkMGQ4M2E4ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViNmU4NzA2YjQzMDQ3ZjJhNmRiNjdmMTMyNjM4NTk1NjA0ZTY3ZjM2OTY2ODc2Y2UwMTU4ZjAwNTNlNmJkMSJ9"
+        },
+        {
+          "resource": "repo://src/metron/mcp/orchestration.py#L110-L135",
+          "version": "repo-lines-v1:sha256:37c508326453a52caaffcc509a16e9fb7612ef34aed7658b97dff7bd7d6452e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2YTRlZjIyMzc5ZDI4NzA2MjAxMjllYmFjYTBmOWY3ZjE5ZmFmYjhjMjBiMTUwZWEyNDgyZjc1NzMzOTYxZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhZTk4MTA1MGRhZDE4MDdmZTA3YmI5OGFhOTBhMzAzMjMxNTFmZDc2ZjdkYjIwYzk5NDdmMTYwNTRlNzUxZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmYmQwMDkzMTRiYzI3MDg0MTY3MzRhMDJhZTVmZjM5YTFlNDhhMDUwYmU5MWY0M2IyZmFhOTIwMDJjNjJiZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3YjQ1ODE2ODE1ZDkwYWI1MzFlNjFlZjJiMjcwNzkxYmViMzQ3MjBhZWUxMDAzMjg5NzI2ZjA2Yzg3ZTFhOTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_84208991199a4cd29809b96e5a05f69a",
+      "statement": "Default port is 8150, the partition limit 24, the spill limit 2048 bytes, and the default host is loopback.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/commands/serve.py#L20-L20",
+          "version": "repo-lines-v1:sha256:ea566175309634bd7dc383eb817cd9f7ff46d8a90a24cb7c86fff96e2a86ed8f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWE1NjYxNzUzMDk2MzRiZDdkYzM4M2ViODE3Y2Q5ZjdmZjQ2ZDhhOTBhMjRjYjdjODZmZmY5NmUyYTg2ZWQ4ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWE1NjYxNzUzMDk2MzRiZDdkYzM4M2ViODE3Y2Q5ZjdmZjQ2ZDhhOTBhMjRjYjdjODZmZmY5NmUyYTg2ZWQ4ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTk0ZWFmYjAyYmYwYThhNDJiMDZmMTkyNDNmNzdmMDg1ZDQyODljNGEyZWYyOTk5NGI1MTFkZjE3N2YzNTYwYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGJmMzA5OTM0NjczODQ5ZDIyMWIwMWIyOTlhYWYwNjNkYzRhMDU0OTQ1MTc2OGUzZTEzZmRlM2MyNzE1Y2FmMyJ9"
+        },
+        {
+          "resource": "repo://src/metron/commands/serve.py#L36-L49",
+          "version": "repo-lines-v1:sha256:68bda9bf72e314b1ff61e659e6e1b402efc36f0397a56a3915d1850d2544a554:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5ZTY0MGE1MTUzNDViODMzZWM5NGRiYjMzY2U0MTVmYWQxODU4NGVlZTNiNDE2N2MxNjE5ZjljMzc1MDI1NWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjMDA4ZTlkODc3ZWMzNDAwZmVmMGZiOTRiMzk1OTI5ZmE0MmU1ODdhZTg2ZjRiNDJkMDYyMDMzN2EwZTE4MjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1NGVlYjI1ZDJiMGIzZGJjOGU1MmNmYmM2MGFlOGM2YmY2MmNlNWJhMGNjMjdkNDA2ZWEzYmZkZTQ4ZDdjZjAifQ"
+        },
+        {
+          "resource": "repo://src/metron/commands/serve.py#L60-L70",
+          "version": "repo-lines-v1:sha256:440ec10795453bdf7dc83be42e91942bc51b9e074a48d9fc77cc192fbe4bd360:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmMDNiZmM4YmFlMmUxMmU0YzMzZDcyNjIxYWQwODg0NTRhYmY3ODVhYmNkOWQxOTE2Zjk5ZWE0YzZjOGFjOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0ZWM1YWQ1ZDRkZjk3MzExNTMyYTVhNzM2OGE4ZDY1YWNjNTAxMGQwZjdmM2ViZWZiN2Y0Yjk5ZWE3OWZlYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmZGQxNDNiZjE3MDU1NWIyOTg4ZDkwNjdlZWVlNGFlOTY5YWFkZmMwZDFhNmE0YWU5NGNjYmZhZDZlNjgzNTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_114cdee090ec4cda89d578814ab7b194",
+      "statement": "HTTP does not start without a token file, with --scope, with an incomplete TLS set, or on a non-loopback address without TLS.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/commands/serve.py#L138-L151",
+          "version": "repo-lines-v1:sha256:47c6f931b70da69419653ef38446101dc2e7b5879679d1f011930a6d67c5b24f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkZDZkOTcyNDJhNjc0ZGUwYTIzNjY2NDFmNDViOTIwNTlhYzhhNDBiODFkY2Q5ZWYyNTc4ZWJjNTEwMGEyNWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1NzIyYjhjNGYyODMxYTA4YTZmZjE2OGQxNjUxMTRiNmZkYmFjZjk4NDIxNTM2NjI3NzY5M2JkY2IzYmQwMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmYWJkMWQ4NmI5Yzg5NWZjMzY1MzVhMDMxMDRiZDJkNTYwYTI5Yjg1ZmU2OTk2YjNmZTRlYTcyNDcwYmU2YmIifQ"
+        },
+        {
+          "resource": "repo://tests/mcp/test_mcp_start.py#L37-L90",
+          "version": "repo-lines-v1:sha256:575694c454f6e3c02c7a14358b29e97ccf6bf52f6bb720150f0bfbd28e60327f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmODk0NjQwNmE1Y2I0NDQyODBjNTk0YmIyMmZkNjJiYzI3ODFlOWMxODRhZDRkMjRlMzUxMjIyMTY1MDZhN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkMmUxYThhNDcxNzhmNDcxZWIxYTVmYTM4OGZlOWVhZjk3ZmI0ZjQxNzc3ZmM4YzYyOTg4ODYyZWViMGM4NjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4YjdiNjkzNjg0OWM3NTA2MzIxNWY1ZWJjOTRmMmZlM2M3OWQ0MzBjOGQ1NDAwZDliMmMxZTUzNjJlMDQxNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiZTkzMTRiOWQzM2UxNWFiNWQyZDdkNTQ2MzI2ZWRkOWQ5MTdhYzAyYzZlODZlNzE1ZGE3NWMwNjE0NDMwMjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_873e930421eb4568b67d1b35141e93bb",
+      "statement": "With TLS every client has to show a certificate signed by the client CA.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/server.py#L295-L304",
+          "version": "repo-lines-v1:sha256:9c3be2ae2fcebfd4d7253e379204edc95788de4cc4657dc0c27ae1a600582feb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhNWE2YTI4NjUyM2ZiZThlNmUzZTdhMjE3ZDc2MjJlMGZhNjkxZjFjOWUzMDEwY2MzNWFkODZlYjkxNmYwMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzYmQ0ZGI2NjE3ZDRiNzNmZGVmYzM0MjAyZmNjN2ViNzk5YjVjYTc3N2FkMDUwZmMwZjUxMGNjOTE4ZDBmZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5ZTM3Zjc3NWJmMTIwZDViYzI5ODU0NGJjYjc5OWFkZmI3NGYxMWJjNDVlNzA5MzIwYzFkZDVhMWI3MGM4YzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3e93798ddb1144cba21d5d2045e7973d",
+      "statement": "A renewed server certificate is checked every 30 seconds and taken over without a restart.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/server.py#L268-L285",
+          "version": "repo-lines-v1:sha256:a18ed6f92a9e514a4271bb277183d2f1d7a83a17b4927d0377bb441d43f06d0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlNDE3YzRiYjhlYjlkODQxM2MxNThhMjliNGYzMWZmOTc0YTJmOWNjNTg0YzVhZjViM2I4YWU3Njk1NTQ1N2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5YjY1ZjM5YWE5YjdmMmQwNjk1MWQwMWJjZTRmYjFlNzIyNzNjYzliMDMyNjQwZTNhOGY3MjBmOTVmM2UzN2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhYmE5YmNkZmIzZThjMWRjNzNiMTUwMTJmYTc2YjI2NDFkMWM2NDllNzAzNDA3MGI0NjZjOTQ5YTk2YjBjY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkNDcwZmNhZTg4MjdjNmMzODY1MTFiYjVkMjRjZGZiNzQ1MWNmZmRhNzdhYzk3ZDc5ZmU4YjVjNGUwOGE3MTAifQ"
+        },
+        {
+          "resource": "repo://src/metron/mcp/server.py#L51-L51",
+          "version": "repo-lines-v1:sha256:208ea3262ff42e9e36e9e6ea25d027119afbb77f9bc5c034e871435c2c821e32:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjA4ZWEzMjYyZmY0MmU5ZTM2ZTllNmVhMjVkMDI3MTE5YWZiYjc3ZjliYzVjMDM0ZTg3MTQzNWMyYzgyMWUzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjA4ZWEzMjYyZmY0MmU5ZTM2ZTllNmVhMjVkMDI3MTE5YWZiYjc3ZjliYzVjMDM0ZTg3MTQzNWMyYzgyMWUzMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjA3NmJlOWJkOTA1ZTQ3NGFhNDM0NzdiY2FmNTIzZjJjY2IyMmRhMDQ0N2I1MmQwZDk3ZTQxMzdiMzI3MTk2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2RhNDFkZjQxZGIwNTcxNjE5MzUxYWFlZmQyYjg3Y2I2ZTM0OTdlZGEwOWVjMmI0NmUxYWJhZDE1ZTllODcwNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0dca1fd010d94cc899d72646829d6ce5",
+      "statement": "The MCP routes accept only POST with a bearer token, without sessions, up to 1 MiB.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/server.py#L196-L202",
+          "version": "repo-lines-v1:sha256:ba6c94f2c39b87a9b8bde87bf60a333fda67e146dc6c6a96b29e81cce941456a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjIwY2U3NGM5YTkxYjU2YWRjZTRiNzhiZTA1NjI4OTA1MjgzMmQxMGE0YTUzMzU4NGE1ZGQ2ZmM0YTZhYzIxZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTdmM2RkODJlOTY5YmJlOGRhNGQwYTU0N2YzNWFhZDZiNjlhYTZhNTBlYzc1MTBiZWQ5N2Q3MjBkNmM5ODE3ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjliNGRlYTRhNjEwMjllZDE1ZDE5NzJmMTUyNjhmNjk2MWM2OWE0MjFiNTUyMWJiZGJiY2ZkODgxMDgxNjE2NCJ9"
+        },
+        {
+          "resource": "repo://src/metron/mcp/server.py#L229-L239",
+          "version": "repo-lines-v1:sha256:b18ceea0fa0d29a63c29c6dd00216215f294ba801967ac07456525e468f874e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2OGMzMDFiZTE0NjBiZTMxZjE5NTE3OGU4Y2FhMTJhOGZmMmFhYzE3YjM4ZTEwNTQzNDc0YjQwZjQyZTVjMWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzYzA0NjBiYWU2ZjhiNGU2YTg0ZjMzOWMyYzk1MzRkMjRiNzAyMDBkN2ViMWJmMTI5NDc0ZDQ0MDJkMWFiZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwODUxMTJmZjIyM2ViNzk5NWFiMDcyMTE2ZWViZTk1ZmVmMTJmYmZlNzg2ZGI3MTYzOGI4ODMzZjNlNDYxYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiMjhhZjJkYjU0NjYzYmY0NWY3NWZkY2E0MGY0ODg2NzMwZTNhMzNlMmQ4NjNjYzgwN2Y4MmE5NDkwZmI5MmIifQ"
+        },
+        {
+          "resource": "repo://src/metron/mcp/server.py#L50-L50",
+          "version": "repo-lines-v1:sha256:511778094186b94c370166666c8e1dd4c6d579b2195e8d325d43c8b0020ce4c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTExNzc4MDk0MTg2Yjk0YzM3MDE2NjY2NmM4ZTFkZDRjNmQ1NzliMjE5NWU4ZDMyNWQ0M2M4YjAwMjBjZTRjMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTExNzc4MDk0MTg2Yjk0YzM3MDE2NjY2NmM4ZTFkZDRjNmQ1NzliMjE5NWU4ZDMyNWQ0M2M4YjAwMjBjZTRjMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjQ1OGI2OTU1NTllM2FkNDg0OWIyYzZiMWNiMGNhZDdmNjgyOGFhNGViYjM1YTk0NmU4ODZlNGEyZmZkNWJmOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjg1NTNkMmI1YzU0OWMzMDY1NjBhNTkyZTc3ZDVlZTNhYjAwMmVjOWZlNzZlNDc0NzA0ZTk5MWEyNDEyZGQ0MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_04babe4c97674300a7c58e5981d3def6",
+      "statement": "The health endpoint needs no token and only says whether the catalog can be read.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/server.py#L242-L257",
+          "version": "repo-lines-v1:sha256:6df5fd38071b18ac5920050d257f640311d7ef44deec5ee54089e2a93cfa2050:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZGY5MDYzY2U0YWI5Mjg2NzczNmUyMTkyYTRlMGQ1NGY4YzMxYmQwMmRlOTc3NWUyZGQ0NDVmMDkxZDEwOTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmZWVlY2ZhMjEwYTE2MzYyYjk5YWE5YmZjM2M5MjkwOGFjZjhmNmQwZTgyYTVlNDFkZjFkYmQ2YmM5NDdiOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViZWQ1MTlkMDQ0MTllOWMyMWQ3MzFjMjE0MzA4ZDQ1YWE3MmZlZGU1NzQ2NGNmYTQ3YjFkOWUwYzVjMTZjZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzNjUxNWUyZDMzZGM1NDE2ZDY3ZTIxYmYxMDUxN2YzYzM5NjIyZWQzNjBjMWJiMDJlYzBlY2MxMmU0MzU3OGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0730d06dbee841ebafe5954805e43294",
+      "statement": "The token file must be writable only by its owner and closed to others, tokens have at least 32 ASCII characters, and client ids are unique.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/access.py#L125-L158",
+          "version": "repo-lines-v1:sha256:40ac365cf888e4e83a38bfc69d94416601f1f2f42197315dac85eabce4d95388:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0NmFmYjIxNzY0ZWJiYzk0ZmU3ZGZmMzFhYzNhM2Y1NTk2ZTc3NDk4NDg3ZmI1NTM1OWUxODg5MDlkZWE2NjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MTM1ZGFiODY1MWQ3Nzc3NmQ0YmJhNTg2NjllODBlZWRmNGM3Y2NlYzA4N2YyYTgzYWExYTA0NmMxM2FlYWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5ZWM0NTBmYjNkM2VkM2E4NWY5Njg2MDEyZTdkY2QzNTZkNmE2YzJjOWNlOGY5OTBhZThlODI4Yjk1ZTk2NDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3ZTYwYTI3MTM2MmFmNzIzNWI1ZTMxZTAxZTYzNmQ5ZWVjNzRjMjRiMWJkMDNjMmYxOGM4NmY4MWZiZmM5OTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_303b8de0c5d8460abb81fdf7d8da0cdc",
+      "statement": "A changed token file counts at the next request, and a broken one lets nobody in.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/access.py#L103-L123",
+          "version": "repo-lines-v1:sha256:cb49867e95f38beb6c7301c3b765b8d6be81a1efc8934f49959217633a503a5f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYjUxY2RhNWRlZjlhZDM1YmI3ZDFmMGM2Y2JjMjFmODYzNzZhMmIxNDkwN2QxMjI3NmFkNGI1OGY2ZGNiMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhMDBiMTMzZTQ1MWZiZDc4OGQ1NDVlMDIxOTMyOTNiOTMxNTY2MjczZWIxNGU2MDllMjU3ZGZkN2M3N2NjNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyZDY4ZDMwM2FlOGYwNWVhZTczYTA3YWExODg4ZmE1MTY3ZDY2YjJhNGQwOTRkMTlmYmIzNWM1MTE5ZmQ1OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiNmRhYzc0ZWRjM2FmZWRkNWUyNzE1ZjY2NzgzYzNmMmE2ODExN2IxZGQwNWY5YWZmNTkzZDE1OTRkNTFjZjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6209c4db732645c7bd649269a5ad72d6",
+      "statement": "A misspelt metron: scope is an error while scopes of other programs are ignored.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/access.py#L82-L91",
+          "version": "repo-lines-v1:sha256:73279076481739f45f4d81e328eeec3f4f0aa46cb49c4149283a52355498c3f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1Njk4ZDAzMTNhYWFjMzVhYjk2OGM4MmViYWQzOTc2MTVmMmNiMmY3NzcwMDlmZjI3MzQ2MmZjMGIyOWU1NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlY2UwNTQ2MWEzMzBmMWVlYTA5YTgyYTU0NjI0YzhiMzYxMWJjMzMxMjU4ZjI5NDExOTcxYjQ5MzRmMzBmZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2ZGZiZjQ1M2Y3ZjFiZWJhYjcyODM2MWIwZjM5M2VlYjRjMWZiNjY4ZjllYTIyYjkxNmRhY2Y1ZGZmODFkODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhYzg3OTRkNTYxMWNjNjFjNDFjMDM5NTQzMzFiMWVkNTIzYWQwZTI2ZTNhODEyYWE2Zjg2NTYwNjY1ZThiNjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_aaf175e991a640a6895ef5adfce6594f",
+      "statement": "A namespace is the first directory below the assets directory, and a backfill needs the materialize scope for each of its tables.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/access.py#L71-L79",
+          "version": "repo-lines-v1:sha256:c98a503c1349d7d37221dfd8245e81345c5946ac3caed6a6f3b55f9217eb32a3:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmMzNjM5ZWNhMWE5MGEwYzQ0ZDZkNWIxZmQ1YzY2OGE3OGJhMWI1ZjY2YjYwMTc2ZTE0NGExYzA1ODdiNjQ3OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUwMzJlOTY0ZDA5MzIzNTFlNWQxODUyNjkyODFiMTcxYTNhMDliMDhiMjg2ZTY2MWVhNDcwMzIzYzgyZWI0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODliYjdkYjQxNDFjM2ZmODhiMjNiN2VlMzFkNTQ2NDM4NmE0MTRmYmQ4ODlmNjc0OTkyYWRjMjdmZTBiZmU0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzM1NmMzYjFlNmRkZTIzNDg3NWMzOGZiZGNiODRkMTFmMTZkYzIwOWFmYTc4NTVlMTJlOWJmNmNmOGMzYmExNyJ9"
+        },
+        {
+          "resource": "repo://src/metron/mcp/access.py#L94-L100",
+          "version": "repo-lines-v1:sha256:e7d41cabecec44e1da3cff0446738a3ab1c1c3f74854051ade0e585038ae3804:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjVjNWFjNjIzYjAyNDBlMmExNDkwNDgzNzgzN2Y4MWNlZmEyOTVkZDY3MTc4ZmI0YjY1ODc0MWQyYjVkZmEzNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDU3NTc0Y2ZjNWNlODE0YTFjMzg2N2YwYTY1M2ZmZTMwYmJkNTU4MjViNWQ5Nzg4YmFjZDE2NWI4OGY2NTA5MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2VmZDlhNDYxOTY1MDg0ZTBiNWUxOWMzNDJkMDgyMTQxZjVhZTIwNWU0ZjJmOGJiNjdlZTgwMzkzZWEwNTE2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTRhYTI3ZjMxYmI5MzNkMWU2MWRlNjZlNTU4ZWU3NTY5ODJlZTBmMDM1YTg2ZGI1ODA0M2YyMmUxNWNjOWE4OSJ9"
+        },
+        {
+          "resource": "repo://src/metron/mcp/orchestration.py#L123-L123",
+          "version": "repo-lines-v1:sha256:ebd0dd2d361b7762b62d0b19f49953c7d8bcdc6f0dfb8ec350ab424d35f189cb:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWJkMGRkMmQzNjFiNzc2MmI2MmQwYjE5ZjQ5OTUzYzdkOGJjZGM2ZjBkZmI4ZWMzNTBhYjQyNGQzNWYxODljYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWJkMGRkMmQzNjFiNzc2MmI2MmQwYjE5ZjQ5OTUzYzdkOGJjZGM2ZjBkZmI4ZWMzNTBhYjQyNGQzNWYxODljYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTk5ZDJhMTNjNzA4ODZiYzIwZmM3MGMwODA5OGQ3OTgwODE3YjJhYWQ1MDVhZDRmYTg2OGM3MjhjODhiMTg3NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2JhNjkzM2E5MmQ4ZDhmMWI3OGJjZjQzZDMwOTk5ZjYwMjE3ODZhMDlmYmI1OGZmMzA5MTg3MjUwMjMwNmVhNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8521d57e14d94b21b18885598fd62536",
+      "statement": "A preview of a table with a source needs the materialize scope because the source is asked again.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/data.py#L174-L180",
+          "version": "repo-lines-v1:sha256:893b5111b3d00484daf2bc9d9c3ec520f4c25abe1703c481f07b8671c6191ced:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzMxZTRlN2NhODBjN2MxZjFlODZlNDliMmMzNmRmNGI3YzUyNmUxYjNmMDcyYmYwZjY1NjE0M2M1Y2FhODY5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmNhMTc3ZjIzMzZkYWY5ODQ4YzlhOGY1ZDY0N2NiZDMxMWZmNDFhOTE3YWEzMjJmMjQwM2M1MWRlMTdkMzM3OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzc3MTMyZjE2MDIwMzNjNjJkOTEyYmNmNWYyZmQ5MGRkMTljMGYxMzM1NGViMjc2NmZlOTIyMjZiY2QyMjFkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2NjZTRkOGY5YmRmYTgyMDliNjhkODUxODU4NTZiMzZhOWQ0MmU0ZmU2MzFjNTM0NTc2ZmFjOTE4NTc3MzNmOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_cc4c8452c56b4281afecd3672be454ec",
+      "statement": "A plan_token works once, for ten minutes, for one caller, and only while the digest of plan and lakehouse state is unchanged.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/orchestration.py#L110-L125",
+          "version": "repo-lines-v1:sha256:461b34d41331ce7c6632c28ef3d328d87e9cae77b81e92e98f6ab5223132cfb9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2YTRlZjIyMzc5ZDI4NzA2MjAxMjllYmFjYTBmOWY3ZjE5ZmFmYjhjMjBiMTUwZWEyNDgyZjc1NzMzOTYxZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MmRkMDI2NzYyMjY5MTVlODIxMGY5NjY2MDFkNDgwYTJlOTdjZWJmM2M2NTZkMzE2OGY0NWEzMzA2ZWM3ZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmYmQwMDkzMTRiYzI3MDg0MTY3MzRhMDJhZTVmZjM5YTFlNDhhMDUwYmU5MWY0M2IyZmFhOTIwMDJjNjJiZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyYjJiOTA5Y2JlMzQ3NWMzOGJjN2VmYjAxNDJiN2RiODMyMjM0NmRiM2JkNjQ4ZTQ2ZDZmY2Q2Y2UxNWQzOWEifQ"
+        },
+        {
+          "resource": "repo://src/metron/mcp/orchestration.py#L183-L204",
+          "version": "repo-lines-v1:sha256:6c1964d923a604e05381f50907048d18324bbd41ee40fc61cde72da6c251e126:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmZjgzNjVkM2QzMmIzZmQyMWQ5MTc5ZDg1MzM5ZjI0ZGFiMGI2M2QxYzgwMDJlOWQxNGE5NDU5YTMwNzI1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5NjNkNTQ0MjkzMWExNzA3OWU3ZjFlZGNmYzUyZTI4YmM1MmFhYzVmMDExYzdhOTI1ZjE0NWFiNDNjZWI0MjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkNTQ3NzIxZDE4Njk4OGFmZTRhNTM5MmE3NzU2YzRjN2JhOTM1ZjBhZTYyMzc2M2M5YjE1ZmQwZDM2YTYwYmYifQ"
+        },
+        {
+          "resource": "repo://src/metron/mcp/orchestration.py#L33-L33",
+          "version": "repo-lines-v1:sha256:c9361f81a40e52e484d25c2c9d67a03e2d23463231b6f2c360581173c7e5b64b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzkzNjFmODFhNDBlNTJlNDg0ZDI1YzJjOWQ2N2EwM2UyZDIzNDYzMjMxYjZmMmMzNjA1ODExNzNjN2U1YjY0YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzkzNjFmODFhNDBlNTJlNDg0ZDI1YzJjOWQ2N2EwM2UyZDIzNDYzMjMxYjZmMmMzNjA1ODExNzNjN2U1YjY0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWIzMTBlNzdkMGFkMDA3M2UwNWU3Njk5MWRhNzEwZGYwYzVhODY5NmZkNGEzNWRiNTIxMjk1Y2JmZGY0NDRkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjUyYjIzZjk5YTRhNmNlZTg2MGI1ODllNjM3YjIwODI4YmEwNGJhM2E0ODJhMzcwNDgwYmExNGVhM2Q0ODI1MCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fd13ea3f93d54ac9894ea802a14f7a29",
+      "statement": "A backfill above the partition limit is held until somebody other than the requester approves it.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/orchestration.py#L126-L134",
+          "version": "repo-lines-v1:sha256:34e8c9859312ebad6c5eca5430260594fc6ae1a765cc757e1dd05c42c0d0f201:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjI2YTc1ZTRmY2RhZWQyYWRlYTQxMjc4ZTg0YzlkYmZkYmYyMDczM2RlZDc2M2I0NzY3NmQ4M2ViMDc1MzE5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzBjNGEyNTQ3MjE2ZTlkYzMyMGMyNjg4NzNhNjc2NmZiNzNiMzdjYzQxYmYwNTM5NjM3YTM5NmFhZGUxNjJkZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWU1MzY2MTE1MTFiMzcyNDE1MTEyYzdiZjM2NDYzY2FjODI3OGEzOTdmZjg2MWNiMjgyNTcwOGJiNDY5MGFmNiJ9"
+        },
+        {
+          "resource": "repo://src/metron/orchestrator/ledger.py#L198-L200",
+          "version": "repo-lines-v1:sha256:9ebd5f31c5dce431ce2f3666e6310c5ef46cc92de79e77c6e283b51692fcaaa6:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzg4OTg2ZjkxZjA2MjNkOWY2ODEzYTc1YzQ2MmUwYzE2NjQ1MDhiNGY1NTEzZGY5MTczOWI3MDllMDRlMTUyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2MyYzcwYThiNjBmNmZiMzk2OWRlMTkwMTg0YTI5N2ExNGJlMDM3ZWEwZTJmOTJmZjdhZmQ0NWE0MDhkMzQ2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjNhYzAyYzJhNjc4Yzg2MjhmNmJkNzk0ODczOWY5ZmUzZDc2NWQ3YjlmMzNlYWVmY2NjMzRhMDJiY2IzYWE5ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2Y5NzA0NTEzOThkNDFiODM1NWMwN2RhZDFhZDNiYjQ4YTE3ODIwZjIwNDgwYTRmZjA4ZjEwNmJlN2E3MTNmOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f6fc4ccd5b24507b427441e68e5f7a4",
+      "statement": "resume_failed_wave refuses more failed partitions than the limit of a call.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/orchestration.py#L148-L154",
+          "version": "repo-lines-v1:sha256:6975c4b324b3edb5992c209b74bb5fe6ec92da9802ef5b4c96a53fefcae62229:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDViNmJjNjc4NWQ2ZGUzM2Y4ODJhODIzZjc1ZDZhN2E5NGMxMzVkNjI2ZGVhYTJiM2E4NTQ3OTgwYWI2ZmQ2OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUwMzJlOTY0ZDA5MzIzNTFlNWQxODUyNjkyODFiMTcxYTNhMDliMDhiMjg2ZTY2MWVhNDcwMzIzYzgyZWI0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGVhMTFiNTRhMjA1MzExZjU2YzhhMzRlNTI4ZTc0ZWJmYmYxMzY3N2U3YmY4MmM4MmVhYTJjM2ZmNGRjNjBhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODRkYTliODg2NTU0NDkwZDk5ZjdlYmUzZGQ2NTJmZWQxZGIxYWI2NDMwYmQ5YmYyMjAxMTE4Yzk5NDJlZWI1OCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_263a9a61cb864e1c801783be07a701e1",
+      "statement": "Promotion over MCP needs the exact snapshot ids of the branch and refuses the branch of a wave.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/data.py#L258-L268",
+          "version": "repo-lines-v1:sha256:a5169f61d19512c48c5fdd0a01e4c76726de21d64fc513a06351dabcd7cc294b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MjVmMTI1Y2UxYjJiYjlkN2I5ODQ3ZmJhNGZmMDQwODk0ZGYzMjkyYTZmOWQ0NTMyZDY0MTUwOWExMjM4YWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkNjZkMGJjYzFlN2RkZWYwNGU1MmM2ZmUyM2ExNDk4Yjc0NzliYTljOTc4YmU1MWYwZDZlMDY3YTM0ZjljMGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhY2RmZWViN2Y1MjExNDJiOWQ2MjY2MjVhMDdhNGRmNWYxMGY1ZWFkZjRjY2Y4YzkzOWIwNTAwNDFmNTE2N2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzZjMwOTQ4OWEyYTk5YzM5ZGIyOGQ4NDhjZjBhYTcwZjczZjc3OTVmZGE1ZWNhMWI1YTNhZDVmMjk2MzA3ZjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_48ddd64d8e2047188b99b502ff200ef5",
+      "statement": "SQL of a caller is checked as one SELECT over named tables, runs with locked DuckDB settings that allow only those files, and has kernel limits.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/worker.py#L144-L153",
+          "version": "repo-lines-v1:sha256:a23c1b51585eca5a567ae894c9a2456ecc78feed32ff2d9677b39dbe6d985c2d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwYmM1MTI2NWRhM2M0OTRiZGQyOTQwOGMwZTE3NzY2NWJmZWFkNmZkMjc5MzZmMDU5ZDJjNTU3YjE5YTNjZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxY2UwOTJkMTUyZDM4ZjI1ZTY3MzlkM2IzZTRkYTljZGRhM2ZiYzU2MmFhZTU4NTZmNzc0NGVjNzhmNjUwNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2Yzc2YTBhYTNiOGZkMGEzM2MxZjQwZTY0MzY4OTQ1MTQ5OWYwNzUzODUxN2RjMWUzMTlkNjY2M2E1NDZjMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlYjQwMzIzNmU0NWY0YWJkYTZiYjAwYzQ1NDQzNWE1ODIyOWNmMTYxZTM2MGVmYWI2NjBiNjlkNzczNmFjN2YifQ"
+        },
+        {
+          "resource": "repo://src/metron/mcp/worker.py#L22-L26",
+          "version": "repo-lines-v1:sha256:e5fefc8a83beff2a7889013d8d9b07e59382537095826df2fb26c21075208a5b:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjIwOWVjZDU4NWExN2VkODU3MWFkOGIxYTQyMDA2NzE5MzdlNDUwNGMzOTgwZjg4MDRkYzNmOTc1OTNmZTJhNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODQ2MDJjYjk2NzJiODA3MGJjMWU0MzI2Nzk0NzdiMmJkMzJiNmMyMmYxN2NjZDY3YjIyZGU3ZTdhNmVkZDBlMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDI5ZTk4ZGE4NGM4N2RkN2UxNzA5OGY4ZDYwMmE3YTgzNzQ2MTcyOGMxYjM2YTUxOTkzNTNkY2VlNjI0MzlkNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzRhOWJjN2JiNzlkMGJmNjQ0NTEzZWU0ZDU4Yjg2YjMwZDU3M2M4MTE3MWRhOWE5YWFjYmEwMTVmZmE1MmVkYyJ9"
+        },
+        {
+          "resource": "repo://src/metron/mcp/worker.py#L34-L94",
+          "version": "repo-lines-v1:sha256:26a4d0d57fecb57cc1ab594736322de63298e2bad19c8c2276273e760bbbadeb:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmODJlNDgwNmI4N2ZhMGQ5MTNkOTNjZDY5NGQ1ODhlZTRjMWU1ZGU2ODMwMjg1ZDBkZTc3NzhiYzBkY2FhZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1NDEyNzMwOWZkZTJiZWUxOWQzODY1MWRkOWU5ZmJiZmQzM2E5MGM2Yjc1ODk4NjY4MzM3N2U1YmNjNzUyOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiYzI0OGFiZjhhYjc5YmMyZTFhODIwYzEzYzZlODI5MGZjZDFkZTUxN2FkM2QyZjYzYzgwMTY3NzZmMzcwMzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_07dbbd0aa4f346f7bbae49ddc906bb5c",
+      "statement": "Queries get 10 seconds, 512 MB and 256 KiB of answer, run two at a time, and start with an almost empty environment.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/sandbox.py#L24-L38",
+          "version": "repo-lines-v1:sha256:f884dbd58edb93e51dde0650c4d29a20bbd60a6a1a8d2da4df355c43cd488a30:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2M2JjM2MxYjViYmVjN2E4NTNhY2E3NjViNTQ2NDllOTg4ZmY2MDkxYWMxMzMwNTBlZGIwNWQ1NTAzMzgxYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5NDliZTY5NWQ4YTljYjI4ZGY1NWE5MWFmYTM1ZTYxY2VmNzBhMWZjNjQ3YmFkNTg0MTM5MWE5NjZmNGJhOGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmMTZmYzk2NzI3MWExODA1NzE5NjZkYjg0MjI0NDkyNzAzZmE3MzJlNmI0NmQyNmQzYzY0N2E2Nzc0NmIyNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0M2NjNjQ5MWFkYWQwYWViODY2OTBmNDUwYmEzM2Y4ZWVjNTE5MWViMTYzNzg4Y2U3YjEyNTAyMjE4Y2JmNGMifQ"
+        },
+        {
+          "resource": "repo://src/metron/mcp/sandbox.py#L54-L65",
+          "version": "repo-lines-v1:sha256:f0b444d040ece39bab4dd53f5a33d4227613f9318ea3dd45b361a06b86349ceb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYTVjNjZlMTdiMTQ1Mzk3ODM0YjhjODU0ZGM0MTkzZTIxMjUxODBhODk5NmExNGMzMTg4MzMyNmIyZWZiY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxZTlkZDRjM2VmMDQ3ODMwYzM2MDI1NmE1NjVjZTNkN2U2YTM3OWFkMDQwY2I0ZGZmNTY3M2RhMmU4ZTgxYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjM2E0YjliNDQ1NWZlZTJkYzBlNWMxYTNiYmZmMWI3NThlYThmZGE2NjJiNTViYjE0MDYyNTUzNzk4ZjYxODcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7fca0b93eca743a298fc62e4a3d293ab",
+      "statement": "A preview builds the present and the proposed query on a sample in a temporary lakehouse, without foreign keys and min_rows.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/sandbox.py#L83-L127",
+          "version": "repo-lines-v1:sha256:1e2fe8e31ca5fa7901a0261b7fb34a624d719be5b194c750b4174451abe2baf8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjYWVkNjBmZDEzNDI4ZWYyNmMxZDcxZGRhY2Q0NTZlODNlMzc1ZmM5YzAyNDlhYWU0ZjFhZDg1ZDVmZDlhZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxODUwMTQ5OTVjYjM0NTljYzY4MzI1YTFjNGFlZmIzMWRjNGJiMzUyMWE5NTAxODVlODc0MDc0M2ZiMmU0ZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlNmNjNzQwMmFhZmQwODBkOTNkZmNlN2M0YWNhOWRjYWI2MmQ2OGZhN2Y5OTZiY2JiZmQ3ZDViYmRmMDUzZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4MTM4ZjNjNDIyZGQ5YzI2NGQyM2E5ZDRhNTMwNWRiN2VhOWQ1ZDhhZTQ4MDViMzFmYjU0ZTViNTRmMDE1ODIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ea01eeeae2db4ab8b361038deb7eb398",
+      "statement": "Answers above the spill limit are kept in memory for an hour, up to 64 MiB, for their caller only.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/answers.py#L20-L60",
+          "version": "repo-lines-v1:sha256:3925c38dcb2f9305cf9b5ebaabbf828122bb13b3699917d557734d784f0ffd2d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiNGQwNTc3OGRhYmIzYzNjZjE3MTczOTQ4ZjJhMzBkNjEyNTU4MzE2MjgzNjJiMGMwYzUwZmJiNjc4OWJjOTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmNTQ2NDg1YmY1MzFjZTlhZWE2ZDM1MWJmOTI1NTUzZGY0OWY5MWFkMGNlZGVmZjBlOTEyY2ZhZjA2YTAxYTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlYjdlYWI2YmIxYmM4Nzg0NTk3NzVhYjNhODI4ZDA3M2IzZWQ5MjBjODFlZTA0OTEwY2JiNTBmNWYwNTk3MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzMjY2ZDU2ZmZmODZiMTc1NTM1MTZlOWJiY2EzMjc0ZmFkMTkwZTBhZTYyZTYwYzZkMDEzMGQ5MzI5MDUwZTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b05af4e389af44a8a7fc5e07dfce4ce6",
+      "statement": "A changing tool runs only after its started line was written to mcp-audit.jsonl, and plan tokens are shortened there.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/access.py#L169-L184",
+          "version": "repo-lines-v1:sha256:34f6e2f12743723fdb17d9b9157d88a660b748c88df289bba1a9da51348d7f68:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyZTRhMjQ3YmE5Y2RlMDhhYjM3MzQxNzQzOWQ5YmEwNjRkYzRlYTAwY2Y1MGQzOGRkOGM3NTI3NTI3NzcxMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjMWU3NzkwYzcyYmI3OTViZmJhYjBkZGQ1NzMzN2UyYWFiZDk4NzUyOTdlN2U5NDZlZGU1ODc3YWRlY2U3YTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1OTE4ZTMyNDg3ZWUyMTA5MDM1ZGI5YWY4ODA4ODcwM2I3ZGQxOTJmM2I1ZDI2MjNkYmQ5ZGE0MzY3YzNjOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI0ZGU0MDYzNTM3ZWNiZTM1ZTA2OGQ4ZWIwODFkNDRmOGNhN2RlZTE3YWRkODYwMDU2ZjE2ODg2NzBlYjkifQ"
+        },
+        {
+          "resource": "repo://src/metron/mcp/server.py#L127-L140",
+          "version": "repo-lines-v1:sha256:d74166ad3ec9fcc8e022236de45c0eb9ea619d96df24160f1e547e922432617f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwY2U4YjJmY2JmOWM0MDAxYjlkYjg1NWU3YWUwNzUzYmY0OGQ4ZjllNDgzZjBjOWM5NTg4NzY3YjVmODZmNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyYjRjYTE5OGJhYjJhZTIwNDQ4NjQwZTEwNjY2ZGI1ZDAwMDFjZDQxNGJjN2Q4ZTlmZDMyYmIzNGY5MjJjMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3ODBmYTdkZTVmYjNiY2U1MWQ4MDk2YTBlNDhhYjg1NTlkMzg4OWQ4MGVlZGE5ODQ5Yjk3NzM2ZjhmYTM1YTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3NDIwZTRkNjVkMDIzNDU4MzgxYWEwMjljY2UzZDQzMTRmNzZkZGQyMDI5MzlhNGZmY2RmZDNiNTU4MWY3ZTEifQ"
+        },
+        {
+          "resource": "repo://src/metron/mcp/server.py#L160-L166",
+          "version": "repo-lines-v1:sha256:a1955188e8893bc510f2b545cb5fe6894fafad313db2534d2e401e838348d6ac:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjJmZTdhNjAzYTY3NWFjNzIyZTk2Nzg3NWZjMGQwNzljMjJjMjAwMmNlOTUyMzY5MzhkNjg3YzJhZDIyZmNjYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTJkNjhkMzAzYWU4ZjA1ZWFlNzNhMDdhYTE4ODhmYTUxNjdkNjZiMmE0ZDA5NGQxOWZiYjM1YzUxMTlmZDU5NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWVlYTNkOTljMDY0MWUzMjNmZjdiNjBiYmM4YTM3ZGQ1NWVkNzA2YmY0ZjIyM2IyODA0ZjRhMGQ2NzBjOWNiOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_877fe501348247c78e77c533ea5a9230",
+      "statement": "Unexpected errors are hidden from the caller behind an id that the server log explains.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/mcp/server.py#L148-L152",
+          "version": "repo-lines-v1:sha256:719ebde6f77770b9589de99b83b0ce53e7489052021f3c37e1bc7785fd0bedad:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2YzZTZhMmEzYzFkMzQxZTcyMjU5Mjc1NzU3NGQ0NjYwNzI0YjQ2NTNiNTNlODg2NDJiM2EwZjc0MTJkMTEwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDgyOGZhMDZhOWVjNjQzZTM1YTRmYjViMmExMTE1YmRkMzAxMWQ4ZDY3NjgyZTE1YTVmNWMzNDQ0ZjZhMmEwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzIzNDQ1NTQ5NWEwYzJkYmNkZDY4OTkzNjQ4ZjZjZjQwNzg5MTFiMzdjMTNhNmMzODg4MjcyZmM1MzU1MzA4NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjBjYTZlYWQwODY0NmYwMTQ5MDM0ZGY5OWJjNDMzMDgzMzYwYTA0YjJiNDIxM2NiMGFhY2Q0MmU5ZGU2NTgyZiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-23T21:23:43.898Z"
+  }
+}

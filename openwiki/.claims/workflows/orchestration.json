@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:b575c4f5cfeb6d5b09316092f4ce8e2e878166bb9a9235ffbb87bb0b87f0c84f",
+  "claims": [
+    {
+      "id": "claim_6ed3ec04cee84209b92a50f445f3fbbf",
+      "statement": "One orchestrator works on a lakehouse, guarded by a file lock, and the holder requeues what a dead process left running.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/ledger.py#L171-L174",
+          "version": "repo-lines-v1:sha256:bb5b7ed6f4ea79529a71d9cc8941585a1e13dc8685233c23b9d58898ebf18140:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGUzZmQyYzRjOWMwNWM0MDYwOTNiYWEyNjVkNGNkNDIwY2NjNzZhNmM3MjI5OTNmZTc0ZmNlMmJhYjNiNjVkOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWUxZjUwODcyMGQxYzlmNWM4ZTRmMWU1M2FiYTM2NzljNzQ4YWRiZjVjZTE2ZDNjMTBmOWQ5MTVmYjg1MjI4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODk1ZDM4ZjJiMjg4MTYxZGY3Yzg1NTMyY2E2YTk2ZDU4MDIzNjc2MmU3ZmNhZDhiZjM1ZGM2NmYxYTAyYmJiZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzczZmVkZTY2OWJmOWEwMjVjYzk3ZjkzM2I5NTBmNDk3YzVjNjU0NGY4ZjlmZjdiNWJjOGQ4MDI4ZDM0ZTJiNSJ9"
+        },
+        {
+          "resource": "repo://src/metron/orchestrator/loop.py#L270-L279",
+          "version": "repo-lines-v1:sha256:933933efbec41f135cb5636798056c69cd9785d9b774a2f8e07262710d6a0a1b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NjdlYTcxNTM5ZmEwOTRhYmNlNmU3MWU3ZGFlYTllZjQyMTg5YmQ3ZmE5MjExOTZiN2VlYjFkMzY4YmQ5M2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjMjZkZTBkMmU5MGY3Zjk4YWUxM2U1ZWZiYWNhNmRlYTc4ZjEwMjRkNzA2NmUwYmE3NjhjNWQyZTAxMjRmNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4YzE0NjBiZmM2ZWUzNjJmZGY1YjRiOGFkNWUwNGZhYTdlMjU1M2E3YzdmMzBmYmQyZmVjZGZmNGYxODI0NGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkNmYwYTg5OTI0NDE1NzQ0MjVhZjZhNmIzZGI1ZTVmYTA1N2VhZjllMGRhNmNkNjQxOTZkZTA5MmI5ZDU5NTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c29fb9ab95aa4660bb4deb3f58f8e468",
+      "statement": "A round skips tables stopped by a circuit, asks sensors, builds what is due, runs matchers and monitors, delivers, and announces circuits.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/loop.py#L69-L105",
+          "version": "repo-lines-v1:sha256:6eb87c741940fd111de9e7f2352aba26ed0b68cddf29b29a8d8c1d7991596d40:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMDMzMGU1YWUyNTFiYTE5YmJiZjMzNTAwZTJlNDE1ZDE1M2MyMDk5ZDcwMTU0YzJjNDdmZWM5MDU4YmQ4YzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhYzJiYTU5N2ZiMmZiMzE1ZDdjMGM4NWVmMjY0NWJiODk4MzRkYTk5ZDI0ZDZlZWQzZTFmOTNiMDY3YjE3NzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExYmUzN2U2N2VkZTAzZGFkM2RkZmVmMDkyNTY2MjUyOGQ5NDIxNjM0NmM2MDAyNzRmY2U3MjBmMmFhNDU5NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlYWMxZWRhMGEzZTdhYzVlNzI4YjI2NTljNzg2OTY1MWNjMTQ5N2JiNmVhOGY1ZTNhMDg2ZmM5MDVjYjc3ODgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_04432f69b3b8490d9acb63efca2d6562",
+      "statement": "A table with inputs is built only for missing or stale partitions, and its own schedule limits how often.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/loop.py#L171-L181",
+          "version": "repo-lines-v1:sha256:0171e14b049bd6ace0888de8825e58bbfa3df069b9b8bf65e65f8d2cfc405b00:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1MDc2NDIzMzMyNTUzMGIzODQ1MGJiNzYwODcwNjdhNDMxY2JhMWFhZmI4ODg4MzNjMWFmYTk0NjJhNDVkNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwNWM0OTYyYTYyMWYwZjE5ZGNhMTUwMGQ3YzYzN2NmNTc2NTc5NjViOWRkMzQ4OGZlMzNhNjViNmJhZGJmNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwZDQxNjc2MjJlYjU1NTI1YzFiOTFiMTEwMWI5ZjIxZDYyMjc3NTA2N2M3YWY4YTJiMzRkN2JmNjI5YWExMzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzMWRkODM4MGU3NjcxZGNiZjY3OTI3NDljZTZhODdiNTU1OGFlY2RkNzQ0NTVhMzkzZDhjZjQ3OThiNzliZjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e07d72d340154d5bba553e8c9ab8145c",
+      "statement": "A source is asked at once when its definition is new, otherwise after its interval.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/loop.py#L182-L187",
+          "version": "repo-lines-v1:sha256:aa95b4c3b71d28a778d1835029ac2080569cd71d392ac46cb3960961d7361556:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjc1ODMzODlkMDE1MDU5ZDYwMzIxYTNkOTVjOGQ5NjA0ZmUxNTdjNTY4YzkzYmQzZDQwOGRiMDgyNDZmYTlhMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTcwMjM4MWI4ZDk0ODJjNzE0Mzc2ZjcyNWRjYmJiNzcyMGE5ZDRjZWM0YjZhMzA4NDQwOTUyZTFhYWU1M2RlNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTc0YzNlYTc0ZDM3NDI5NmFkN2Q4NTE2ZGQwZGQ1MDNkZGI3YTdiYTZkZTdlYzBiMjE5OTliNDA3YzllNWYwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODg0NWYxNTk5ZTJmODhhZGUyNDMwZmFhMDE2MzBlN2FhYzQ5NmY5YjNjZDA1ZThlYjAwMWFhN2M5NDNmZGRlMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_72b5b004f6f7423791673b866f28250f",
+      "statement": "The interval is the smaller of every_minutes and 75 percent of the lag allowed below, and without both the interval of the loop.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/planner.py#L136-L151",
+          "version": "repo-lines-v1:sha256:b15bcbb91d7abf802bf36f02c0c1c68575ed7fca0919860741951afae8951e5e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxY2I3ZTc1N2YzNjU3ZmQ0MzBmMTdkM2JhNjY5MTA1YjU3ZmU3Mjg5Y2U5YzI2NjVhNzZlOTE2MDY3MTA3MDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExZGJmYzZmMTc5NzA4MWQ2OTk2MGZhNDk2NzI0MjMyMzIwNmY4OWNkNWMxNWZkY2MwZDcwYjUyNmU4NDQ1ODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkZjRkOGRkNDliNGZiYmU0YzliNzAxNDA3NDJkMzZjYjA4NjM2ZTgwNmM0NDE5OGRjZWViODE1MTQ1NWVmNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5YmQwMDJjYTQ0OGNhMDViMTNlYWRkYmY4MjgyYTVhZjUwYjc1N2YzODI5ZWYzYjdlNWExNjcwM2RlYTg5ZWEifQ"
+        },
+        {
+          "resource": "repo://src/metron/orchestrator/planner.py#L26-L27",
+          "version": "repo-lines-v1:sha256:8f383d0685d393f05f02e3c21a17e8496deaebeecaff15e3d4f2d8a15a46a277:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQwMjYzZjc0NGZlOWZjNmNiODhhNTczNTNkNzQ0ZTBkZDgxMzI5YWNhM2ZiOTFiYmFjNjI2YTg1ZjE5MGY2ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjk5ZjE2NzQ4NGEwNjljNGMxZmMwNmUzNDY0YmEwOTQxZTRiZjQwYmNjZmE1NTI5Mjk1ZDg3NGU2NjViZWRkYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2JiMWRhMWRiNDdhOTY2OGRhNGE2YjliZjQwM2FmNGJmOTgxNTYwODEwOTliNmIzNzI1MTk0OThmNzBiNjFiNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzBjZTNmMjRhYjQ3YzJmNWE5ZDMzN2YzNzdlZDg1NzNmYTU2NTg0MDc2NDAyZjFhZjA1NGEzZGVkNjE5NDYyZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4bd883b183954c3d8c19324f3be5938a",
+      "statement": "Workers build tables in parallel while each table waits for its parents.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/loop.py#L107-L122",
+          "version": "repo-lines-v1:sha256:b3dd7c8c2b03e51b038999d98f1952c617b29df96d310077efa64381c5c6da7d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhYTFkYjllNzEzZjc5NmE2ZjdhYzU5YmNiNzBlMjhlNDIzMmNhZjgyNjlkM2VjNTFiZWM4MzFmZWRmNDI5OTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmZmNkOTZjYThiNzZiOTg4ZTg4NzE4Y2JlYWYxMjM0MWMzNTJhY2JhMmU1YTA1MzY3YWM1MmIwNzVjYzExMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjNDg5MmVjNzVlYzkwYWJlMTU3ZjViMGJlZjVjNTEzMWVmNDlkZDU3ZDc0N2UyMWMwMTY1NWFkOGEzODEyZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3ZWM2ZTAxMDI5NDUwYTJiOGY5MWJlNGFmZjg1MmMwYjYxNjZiODExZTJiY2E1YTJkYWVkMGIxYzcxNzU1ZWIifQ"
+        },
+        {
+          "resource": "repo://tests/test_workers.py#L30-L43",
+          "version": "repo-lines-v1:sha256:5c47e1ae830127716e250cae67223f8b76b22fe1c3ea45c24fdb902ce71e3e92:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ZmY5NzRiYTRlZGRlMDFhNzRjOWUyZTk0OGRjMTIzZDczODlkMWU0MmI5NTQyNmUxNDRiMTNkMWM1ZmU4NGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MGIzMDc3ZmYxMGYzNGJiNTk4MTE5NDQ2ZmU1N2FjNDdlMTNjZjRlYzM1ZDlhMmM1OTNkMDAyOTNiNTVkYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwNGNmOTY1ODgwZmE3NjEyYWNjMGU0OTRlZDczNTM1OGFlMzI0N2M0OTRiMWRkZDE1M2U0NDVjNjA3NjRlYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjYmI1YmYzYjIzNzYwNTEyNWEzZmViMDhmN2JiMjI2NjZjY2U5NDI3ZTk1ZjRiZjdjOWVkZjExMmFkYzM4OWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_596e3677fd3c4f8293c98a8936ec0c0a",
+      "statement": "The ledger is not the record of what a partition was built from; that is in the receipt, so losing the ledger costs one more look at the sources.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/ledger.py#L1-L6",
+          "version": "repo-lines-v1:sha256:633cb94aa9cfe04a678e74217b65529d04c573af6f6d4271c131fdf9ed618828:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ4ODQ3Mjc1MDYzZGJmYTZkYzcyNmY1ZjEwOTVkYjNmOWQ0MWI1ZmJmMGI3ZWEyYTM0ODEyNzA4ZWFkMDQyNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViNmU4NzA2YjQzMDQ3ZjJhNmRiNjdmMTMyNjM4NTk1NjA0ZTY3ZjM2OTY2ODc2Y2UwMTU4ZjAwNTNlNmJkMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b2a25c30ca584e8f88da3bcd758bba04",
+      "statement": "A wave is built on its own branch and promoted at once, and a refused table drops the branch.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/wave.py#L50-L65",
+          "version": "repo-lines-v1:sha256:8dec45d1d6558b321e178fd3f6b1ee03fd77db005f93e133ed2329da759ae9d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViOWI5ZmNjZjY1OTRjMGIyMTZhMDc2MjYxMmU0MWU5OWY2Mjg2OThhNTk4Mjk3YTYyMmU5ZmExODM1NDY1Y2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NzU3NGNmYzVjZTgxNGExYzM4NjdmMGE2NTNmZmUzMGJiZDU1ODI1YjVkOTc4OGJhY2QxNjViODhmNjUwOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3YWIwODY0OTE1YjViODIwMjlkYjk3MmI0MThlNmE1MGZkZWQxZDczNmFmYmFlZmY5NzYwYTVmZmE5ZTkzMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkNjhmMTdjMTBhMTNhNzZkZTU1YTAwNzQ1ZDhmY2FhNjVhM2U1MTA0NTA4MDFjZjYwZTMzZDk2ZTdjZjQ3MGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_71ed946799704aaaa20d16ebd17dd0ae",
+      "statement": "A backfill cuts partitions into chunks, places unpartitioned tables before or after them, and refuses tables with different partitioning.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/backfill.py#L44-L75",
+          "version": "repo-lines-v1:sha256:93227c46019e756eb3c841f4c0043635fbdd8c24211ac11c928b45c11418ac23:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmMDQ4OGYyMmQ5MGEzZTFjNTZlYTkyNjExN2RkY2FhODJiZTM4YjIzNDZlZDU5YmFkZjc3ZTdkOGRiNDAyMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3ZTJiYWI2OGU2MmEyNjg0NjdjM2NiMzYyOTE4MDljMjg4YWY5NDg1MWJhMGY2YTEwNDE0NDE1MGE3NjMzMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwZmYzZGVjZGI1NThmMzFiZTEzMGUzYjdiMDU0M2E4NjJkNzU3M2Y1MjMyOTVkYzA5ODVmOTQ2NmRlNzhhZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4NWY2YWJkYzQ2MGE5NDdiYjMxZTFhMTM3OWIxZGIzNDZmNzI1Y2I4NmRiZWQxYzMwMmI0MWY5NmU1NDVlYTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_09861f0145e44d79a8af461084cda25d",
+      "statement": "Resuming a backfill queues only its failed waves.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/backfill.py#L107-L113",
+          "version": "repo-lines-v1:sha256:c92f0874993ac578c4a1dd05b80d1c4ef948a0b9dc166cbc528cfdd82a91445c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDBmOTA4MWIzMjAzNWY3YjI2YTQ1MTQ5NGE3MzI0NmE3ZGM2MDMwYzU1ZTFiZmY5NTIyNjVkODhhZTZhMTUxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmIzMzlhZDA1ODcwMDYwNTdmN2EzM2Q2ZWRmMjU4ZDk2MGEzN2YwM2NiOWQ4ZmM3NTIxYTM2ZjY1YmFkYjY1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWJmMWY2N2NhMzA5MzIzZjU5ZGE2MWM4ZDdiMDhlNGQzZWI4YWVkZGZmMzYxMWQwMjUxYjFiZmU3MDY0NTYwOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://tests/orchestrator/test_waves.py#L121-L134",
+          "version": "repo-lines-v1:sha256:13606aca927f9657e998568f4c9d1d78e86ddbae0a7e243e1872504b56b702e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0NjQyNjQyZTYzYjM5MmMzNWNkZDM1OWE4MzhhYTRhYTkyOGI5MjMyMTRjZjNhYThhNTZjYjY1NGQ0N2EzZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkOWY3YWQzODZhMjk5YmZmOGZhNWQxNDMyMDJlMGIyMTBhMDEyYjYxZGYyYzg3YWE4ZWRkZGZkM2FlY2ZlYzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmYWJlYmU0ZmVkMmUzMjBkZjU5NDAxZWUyNjJkOTJkN2Y2OGEwNjQyMGQxMDI2MTQ5YmFkOGJkZjMyNDUyNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhYzZjYjc3ZDMwNTMyNzQ3NzgzZTE0YWNlMzhjODg0NzQ1YTljODA1ZWRhN2IyMDY4MmE4MzUxMWRlM2E5NmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b90db75a70364d938f7944c5fbcda69f",
+      "statement": "One backfill wave is worked on between two rounds, and an open circuit fails it.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/loop.py#L230-L261",
+          "version": "repo-lines-v1:sha256:745a27b74b3967774ce1647ca7c5b46b9e522aa152e010612a0272544df24267:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxY2U1ODdiNWUwYjQyZmNhMTIyNmUyYmY0Zjg3NTI3YzYyYzVjMzRiNDQ2N2I1MzgyZGEyODdjZDBiNDczMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxNGE5NDRkOTA0NWU3ZTY2ZWQyN2I0NWJhYTMzMDViNzAzODIyYzNhZTBmOTZlMTY4YjNlZGIyMmNlNDcwMGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExZGRjYzk3Zjc5MTExZTc4NTgzZTc5NmE2NjM1N2UyYzBjNDRiNGQ5M2RjZmE0MDVjN2ViNjY4ZmNlNWE5NGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0YjA3MmQ2NThlYTljMzdmMDU5NWYyNjg0N2M0YTM1YzNlMzg5ZTIyMTJkOTdlZmM4ZDc0ZWI4ODhkY2UyNzQifQ"
+        },
+        {
+          "resource": "repo://src/metron/orchestrator/loop.py#L288-L292",
+          "version": "repo-lines-v1:sha256:8b9d943ccfa4923ae2f950a781982bb444955f4e69ec3a69d22a4a3a489b3b72:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDFiNjNlODMxZTVmOTA1YTRiOWE2NmI0YzU5YTVlZjZjOGIwNWY3YTljOWE1NzFhYjZhMDllNWMxYTdkMDg4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY5ZGUwNGFlOTg3YzNlMDI2NjMwYWIzZTZkNjljZjVlMzgyZDNkMzVmOWUzNjczNjE0YTUwZGQ2NTYzNzQxMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjBlNTRjMWJlOTU4YTY0MTk5MTdjMWE5OTM3YmQ3OTVhZmMzYzFhMzE2YzRiMTAwOTNkYjE5ZjY4MzZjMTBmMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTlkZjQzYjdjYzYyZThmOTczOGUxYWZmNzU3Yzg3ZGQ1ZjhmNTc5MjMwODY3MjAzYzVkMDg1ZmJlMzM4NzJlOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_013fd05331834f369a07659a11fcd6de",
+      "statement": "Sensors compare an ETag, an object listing or a message number and never read the data.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/sensors.py#L1-L17",
+          "version": "repo-lines-v1:sha256:9fc6262a5a80531b72e4d12fbfdf107b047cc10760770a3c1f7d9fe8a254468e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3MmJkYWExZjc3NzkyNTc1MWNhY2VlOGU0ODg3ZDhjZTc1MzY3N2U4MTcwY2NiYTcxYjk1MjZlOTg0NmMwMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMDNlY2RkNGE0ZDEwZjE5YzczZmQ0MmZkMTI0MzdmZDMzNTRhODI2ODE2MDVkYTUyNTVhOTdhMzkwNjhkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1YjZlODcwNmI0MzA0N2YyYTZkYjY3ZjEzMjYzODU5NTYwNGU2N2YzNjk2Njg3NmNlMDE1OGYwMDUzZTZiZDEifQ"
+        },
+        {
+          "resource": "repo://src/metron/orchestrator/sensors.py#L37-L87",
+          "version": "repo-lines-v1:sha256:2523a89cf1af608f90004cdae4ed37408e591039dadebda9f7807224e7f56287:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzYjM5OTZjOTBmNDViZGU1OTBmYjIyOTkwNmI4NTgyN2UwZDZmZWNhYzkwYTYwNWY1MTRkNzQyZjA4NWU5NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNmFkYzVkNGMxZWVkNDQzY2FmNzc4OTVkMTZjMTI1ZGZjNGNjMDJmYTFkZjRlNWY5MjIxMjg0M2I0ZjY4ZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwN2Q1ZGI1M2M1NzRlYjhiZmQ3NTQ5ZjQ2MmVhYzQ0MjllMDQyOTZiOTZmZjFlOGZmYzkyY2E2YjMwNjhiNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhZTFiNGI5NTQ1NjhjZjdkYTk4MzBmYmQ1YjE2ODYwMGIyYzg5ZjgwNjkyNWY1MjcxNjA5YWZkYjBlODRlMzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3733c27a9c9a45848c66e5e7b44e96cf",
+      "statement": "A sensor's cursor stays pending until its run has ended, and changes within burst_seconds become one run named after the cursor.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/loop.py#L161-L169",
+          "version": "repo-lines-v1:sha256:a1fb18114036cd80365ee46d7d71218d1340a9177c245981d97bd8c37404458d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjgzYzhlOTY5ZjdjMTkwNDdmOTVkYWE3MTExMjM4MmQxYzBkMzY2MmUwODNmM2QyODFmMDZhMjc1ZWMzZWI4MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDJhNWQ3YTEzNGQwYjY1NTRhZmUxNjU1ZDY3MjNjYjZhODllZWRhNDQ0ZTNiZDdjOTc0ODUwZjczN2I2ZjZiZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGU5OTQwMTI3ODRjMzBjMzUyNTdjMWU3N2UxNTlmMTk4N2I2MTk5MGVmN2NmYmJhYTFlOTU3Zjc4MDY1MjJhYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWMzNjAyMDAzN2YzNzYyMzNkZTAxNDMzMzA3MmIxOWNiMjA3ZTE2MDcwZmFhMGI0NDFiZWE3MzgxYjczNGNjZSJ9"
+        },
+        {
+          "resource": "repo://src/metron/orchestrator/sensors.py#L122-L127",
+          "version": "repo-lines-v1:sha256:7c2682b4fe85aeb31d2bb08ab50cd8c217c23d75fbff9c8512362d2029713a4e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTBjNGNjYjNjNmY3ZTZkZDQyZDZmY2RlZjUzMDkzZDY0ZGRiMTdhZmYxYjVkNjRjN2M0ZmM2ZGY1YWM3ZmEzNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTRjMTI2MjE5ODFkZWUzODJhMTcyNjE0MWM4OTJiMmU3ODE3OGIwNjdkYWQxZWE4NjdmZmQ4NGFlN2U1OTIyNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWIwOTM2MTMyZmI0OTEyMmMwN2U5YWM1ZDMwYWQ2ZjJiMDQ1MTk3ZjRkMjg2ODM1OTYwOGFkNjVmYjYzMjc4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://tests/orchestrator/test_sensors.py#L52-L79",
+          "version": "repo-lines-v1:sha256:e6a23a12fb9f9efdb5edc6fae0024860864d88992c8a15c70fb757c3a02e5542:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmOWIwYjE5ZGFlYWNiYTY1MmFhZTJmNDUxMzVkNDZkYWU4ODU5YWE3MmM5YTVkYTFlZTlmYWMyYTRmMWQ0YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5Mjc3N2MxMDEyMzc1ZWZhZjNiMGEyMmY4ODc3NjNmNTU4ODg0MTk0MjMyMGU2MjkwMWJhYzlkYThiYzMzMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdjNDhlZmI2NWVmNGFhNWIxMDU5MzU0YThlYThkMDUxMzRhNWI1OTEzZmMzMDg2NWY3MDMwOWYxNjcxZTY3YTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7815dfd0143440638a2b1ff3769a07f1",
+      "statement": "A source with only a sensor is asked when the sensor says so, and a run that did not end well is repeated at the loop interval.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/loop.py#L184-L187",
+          "version": "repo-lines-v1:sha256:f47fdf0a5170f4f0966d85a59d1af0fa9571ddc16334b2a3d15866299682a3a9:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWU5NjdlYmQwMmNhNmE1OTAzNWFjYmY5ZjI3OTUwZDdiNmU2ZTg4MjE3YzEyMWE0MDIxZmUxMTAyOGI1ZmFhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTcwMjM4MWI4ZDk0ODJjNzE0Mzc2ZjcyNWRjYmJiNzcyMGE5ZDRjZWM0YjZhMzA4NDQwOTUyZTFhYWU1M2RlNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODkxNWI5M2FkNjgwZjYzZWQ0MGUxYmI4ODhjNTNmMzlhYzU4YWUzZGM3ZTgyZWEzOTUxYjU3Mzg5NDM0YWVkMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODg0NWYxNTk5ZTJmODhhZGUyNDMwZmFhMDE2MzBlN2FhYzQ5NmY5YjNjZDA1ZThlYjAwMWFhN2M5NDNmZGRlMyJ9"
+        },
+        {
+          "resource": "repo://src/metron/orchestrator/planner.py#L147-L149",
+          "version": "repo-lines-v1:sha256:d47114fd99649bbf12aa202c176b105062c29ea002082c4576421646d71f6c64:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDhkOGY2MjFhZjljYjk0YjU0MGYzMjc1MGQxMzBkNzkwNDBmMTJhODM0MDIyNzY0NWM5YWM2NTE0Y2IxYjcwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjk4ZWFkMTU5ODQxNzZkNTExMmNiYTFmOTg5MjZiYjk4NWUyYzgyZWYwMmM0MjYyNTliM2ZiYjFiYjJiYzRhOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjZkZDdmYzYzODYzNzNhMjU5ZWUxYjk0MWU2OWRmN2M5YzdhMWRiMDQ4MDRiNmU1NjQ2NzAzMmQ5NjEyMTA5OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzY4MmM1OTc1MDU1NzhhMDkzYzAzMTBkMzZlZjNkNWQ2MDZlNGIwZTUzN2U0NTk2ZDc2ZDE0NWMyZGYyYTUwOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_18114106cfef4c9ca49b23d8f5552833",
+      "statement": "A circuit trips when a source lost a column or has the wrong type in every row of ten or more.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/circuit.py#L23-L36",
+          "version": "repo-lines-v1:sha256:1cf04b4a5f17761759e8fce5dbd75fef2123b17334acd70738970e7e05f40ff3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjYWJjOTk0MGJkYWQ2YWI3ZTdjNGViMjA0YzMwOGQ5MWFkMjNhN2M1NTc1MzM2OWNkNjE4MmVjODI1Mjc3NzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3YjRhNzVhYjY3NDk0ZDZhZGVlMDc3ZmI3MjQzOThlY2RlZGM3ZDYwNWRlNWUwN2Q0YjBjMWFjMDhhNTA0ZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlNjJhZjBhOTUwMDQ4N2NlZjk2M2I5NDU2MTVmNTBiZTBiMzcyZmFjMzliMWM4NjQwZjg3MzM3MDQwZTgzMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkZWY1NzljYjhlYTBlZmU4NTgwM2EwNDk0NzA2ZWQ5ZjA1NThlMzE5Njk0NzA3OGIwMTJmZmY5Yzc1NGMxYmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fd073cba031940c6bd1bfbc4f7866e80",
+      "statement": "A circuit trips when a table above had a breaking change while the query below is unchanged.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/circuit.py#L3-L5",
+          "version": "repo-lines-v1:sha256:8e623437128b7583f7985b144dd772e0f713a8ee7ab6d7a6e3cc455b53e01d18:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDlhMjJiZjVjZjVmZWFiYjQ0ZTMwOTVjMDJmZDQxYzliNTk5YTE4ZWU3NjBiODBhMTA1MjZkNjYyZWYxNjBjZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjhjMWVjOTlhNDc3MjFkODcyNzAwYTY1ZWZmYzA0NmVjOGMxMGRmYWM2ODM5MjIwYmIyYzBhZjBjNTFhMjAyNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGFjOTI5ZjM3MjQ4ZjA0MzRiN2Q5MTdlZDQ2MWNjY2QxMjRkODlkODIxZmEyYzMxMDliYWMzNzE4NjVmNDFkNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGMxYTc1ZTQxMTM4NzU1ZjY5NzdjODg4ZTMwNDY1MTJlNzMyNDdmNTQ5NTc0NWU1YjIwYmE3NjhhYzAwMDBjMyJ9"
+        },
+        {
+          "resource": "repo://src/metron/orchestrator/circuit.py#L39-L57",
+          "version": "repo-lines-v1:sha256:8e1f1513ce0deb6c95d28796a3e6c2a8bab825579f43187e23de30b01ac9cd49:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjZTljMWFhYmE5NTFkMjI5ZDBkODQ4MmZjMGUzNjYxYzk1OGNhOGNkNWQ5YTAwM2QwYTcxYmM1NzNmYTBhODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NzU3NGNmYzVjZTgxNGExYzM4NjdmMGE2NTNmZmUzMGJiZDU1ODI1YjVkOTc4OGJhY2QxNjViODhmNjUwOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmNTk2NDA3MjY3YTFjMjgzNDU2YTA5NmEzYzM3NmU4MWM1YzA2YThjNTEwOGZmNTA5NjRhYmMyNzNjODg3ZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1Y2VlZDc1Y2U5NGVkODBmNTU5MWQ2NjNkZDE4ZDQwOGQ0ZDZkZDAxODMzMzQxNmY2NTZiMmMwNjg0OTIyMzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0e624d74b1744bfd8d13d9c6c8cf792a",
+      "statement": "A reset needs a reason, and the accepted change does not trip the circuit again.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/circuit.py#L60-L76",
+          "version": "repo-lines-v1:sha256:4df28f969e0f35b43111bbf8bb3d1b33036f2165f17bbbb263326fed7b2eb783:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2YTE4NWQzMzExNzc4OWViODQ3ZWE3NWQxYWNlYjBmODY1OGM5ZjA0YjI5M2JjZDg3NGEyOGU3Nzk0ZWFiYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkMmZkYThmMmNmNmYxNGVjOTI0MjUzYzNjN2ZiMzI2YWNlNjRkNGM3NTBhODAyZjdiNzNiNjRkYzNmNzJkMzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyZDY4ZDMwM2FlOGYwNWVhZTczYTA3YWExODg4ZmE1MTY3ZDY2YjJhNGQwOTRkMTlmYmIzNWM1MTE5ZmQ1OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmN2RlOTZiYWIxYzI2ZDQ4NTY3ZjQ3ODMwZWYzZWFmYTY1MzMxZjg4MzY1ZjBmYjY4Yjk1Yzg2MzMxYzQxZjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b79bac6383724e9baa43804beba445d3",
+      "statement": "For Praxis a wave is prepared, built in a sandbox without network, and adopted; only adopt signs and publishes.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/wave.py#L3-L10",
+          "version": "repo-lines-v1:sha256:d98662ba4b4454c5e62ba178530ee70698cb8b71fb607a4b17bb06cc45b3334a:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWE4MTAyZDU2MTliNTEwYmUxYWFkNjI0MGQxMmYzODA3Mzg0MWFmYzJjY2FkNDVmOWNmYjBmOWZlMjVjZjRmMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjQ1Nzk3ZTdiYjExMzNiZmQwNzdkMTVhMWFiYzhjMjBhZmYxN2Q1NTg3YTU0ZGZkZjgwYzA4YzQxOGUzZjllYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGQxMGM3ZmVlODExODAzMmQ0OGY0YWQ3ZjhmZmYzY2QwNDFiNzk1ODQ5YmE1ZWU0MmIxY2JiOTNhOTI2NGQ4NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWFhZjc2MzdjYjZlN2U1ZGI4NWQ2MzQyNzQ2MDE0ZGYwNDFjY2Q1NThhOTIwYjI5ZWI2YWM3MTlkN2JhZjVjMiJ9"
+        },
+        {
+          "resource": "repo://src/metron/orchestrator/wave.py#L68-L103",
+          "version": "repo-lines-v1:sha256:0d1ac88d78eeaa671bca2be6c4f30168d80b07e9ef9fa9056cf20ab75f8156db:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkYTM4ZTQ0MmQxNjFiMGYzMTA1MDVhZjA2MDI2ODMzOGQyYTljY2U2NGRlMDYyZTBjYThhN2QwOGMwMzUwMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3ZDZkN2M5M2Q5OTJjMGQyNTJiMjQ2OTgwOTY2ZGE1OGZhZDRjYzY4ZTA4ZGU1MGNiNWVhM2RiNWRkNmRkZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyZDY4ZDMwM2FlOGYwNWVhZTczYTA3YWExODg4ZmE1MTY3ZDY2YjJhNGQwOTRkMTlmYmIzNWM1MTE5ZmQ1OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0ZDMxYmE0ZjZkOTc0MzJiZTg0ZDBjMmFhMDhiM2I1ZmZlNjI1ZmYwYzkwNjVmNmVjOTZlZDdhYmZmY2EyYmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_decb419458ae4bd78e4016e923d0021c",
+      "statement": "adopt accepts only receipts with approved digests whose files match, and refuses when main has moved.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/wave.py#L135-L187",
+          "version": "repo-lines-v1:sha256:fb355d5d35d08bd28d9e223ee0fae7177900d79e16f3d6b9b4354cafe7e38cdb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmNjk1ZjA4NmFkOWM2OWZlOGY0ZmFkNTk2YjNhNjZkYTU1YWI4NTI2ZTNkNjE1ZTNmZTJlYjhiYTJhNGQ3MGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NzU3NGNmYzVjZTgxNGExYzM4NjdmMGE2NTNmZmUzMGJiZDU1ODI1YjVkOTc4OGJhY2QxNjViODhmNjUwOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjYzZiNzg4M2Q2ZTlhYjAzMDZjNjNjMTIyNThhMDA0YjMxYTA1ZTZiNmU3OTBiZmUxMTA1ZDhlMmMzMDk1ZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlODkxYjk4YTBmMmQ2NWIyMWQxODBjMTg0ZTY0NWNlMjFiN2ZjMzc1MjIzOTc1MjY1NTM1MGNkOWVlZjE0YTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e6de2290984c400d8f550e00e44dd6d5",
+      "statement": "The Praxis sandbox mounts the lakehouse read-only except for the directory of the waves, and each process needs the metron-receipt check.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/compiler/praxis.py#L1-L9",
+          "version": "repo-lines-v1:sha256:3aa2c09494f3d735c8513526fdfb0aa30eaee0cb01f4c9dc5fffa29d2fbb2150:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODFhZTZlOGEyNjQ4MzkxMjFmMDU3ZTc2NWE4OGZiYmY0ZjI0NDk4YjM3MDA3YzhjNjIxZTA2M2Q4MTkxZWI2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViNmU4NzA2YjQzMDQ3ZjJhNmRiNjdmMTMyNjM4NTk1NjA0ZTY3ZjM2OTY2ODc2Y2UwMTU4ZjAwNTNlNmJkMSJ9"
+        },
+        {
+          "resource": "repo://src/metron/compiler/praxis.py#L40-L51",
+          "version": "repo-lines-v1:sha256:33b1973b5bbbcfe44e501ad52570b0ee4a7602b8c4e30ffa9ade1dd03e4202bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzZTI3YzllNTg0NWZhODFkZWUwNTA4YzUyNTNmYzk5OGJiYTYzZWZmNzZmNTRmMWIyZTM4ZjA2YzQ3YjFmZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NzU3NGNmYzVjZTgxNGExYzM4NjdmMGE2NTNmZmUzMGJiZDU1ODI1YjVkOTc4OGJhY2QxNjViODhmNjUwOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjNTI1MWNkMmNjOTFhYmQ0ZDgyNmI2ZGE3YWM0MDhhM2NlZjNlN2NlMjFjNzEyYmFjZmI4ZjhiN2M2Nzk1ODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkZTY3ZDZkZjY1MmQ2NTQ1ZjE3OGY3NmU5Y2M0Y2U3MGI5OTgxYmQ1NTY5YWFhY2VmYzk0YzA3ZDczMDIyYTAifQ"
+        },
+        {
+          "resource": "repo://src/metron/compiler/praxis.py#L63-L74",
+          "version": "repo-lines-v1:sha256:e5503b5d527f8a12e41aeec546e62e571816bf176ee08231bfc798f39b84db0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2OWExMzk3NWMyNTZlYzgzMjBlMjAxNjA4M2M5NmRmNjM3Y2EzZDM1YmViZGUyMzE0YmVlM2E0NzExYjU2Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNmY5ZjkxZWVhOGE5NDcxM2E1N2Y5OWVjZjFhNTI3NTBiMDcyNmVhNGY4ZDllMTk2YTNjZmRjOGE3MWFjOWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1ODM1ODRiYWUwN2Y1Y2IzMjZkYzQyYWE1YmI1NWVkMDRjYmMxNGVjZjNkMDQ5NDczNDk0NjBkZDgzNzNiMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1MmE1ZTQwYzRkM2QwYTY1MjM2YzRiZGI2M2ZkNzM1MzM2YWZkNjZjNzc0NGRkYWY5ZDA0MGQ1YThhY2I1NTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_30d1d949c200463f8533074e52978aef",
+      "statement": "A submission is noted before it is sent, so a repeat finds the same process, and a host silent for 600 seconds fails the wave.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/remote.py#L1-L6",
+          "version": "repo-lines-v1:sha256:512d40fbae471815a37f7d1a8f33b73405bc0539977cbdf24361bfff8603b4be:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGU4MGYyYzVhNDhjODhiNGM5ODNjOWU0NTk3MjcyMDNjMWM1NTVmMTFjM2QyY2U3YWNmYmQyZWQ3M2Y3NWM4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViNmU4NzA2YjQzMDQ3ZjJhNmRiNjdmMTMyNjM4NTk1NjA0ZTY3ZjM2OTY2ODc2Y2UwMTU4ZjAwNTNlNmJkMSJ9"
+        },
+        {
+          "resource": "repo://src/metron/orchestrator/remote.py#L24-L25",
+          "version": "repo-lines-v1:sha256:f8805af9ac06c6ac1caf261052fd93406b6f583bf69c8849f317662d9b88a7b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjI0Yzk3NmNjNTdjYWE2ZTc2YzBlNmY4NDc0NTFhODhiN2JmZjllYWVhMzQ5ZGJhM2I3MDViMzIyNTNhNWE4YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGJjOTM4ZTUwMzdhMTIxMjAzZGE5NjAwYjJmYjI1MzAyZjlhZWQxM2JlYjNkNWUzOWQ0N2Q3N2Q3OTY4ZmFjZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjkyYmQ4YWIxMTY1NmUxMDUwNzg1Y2I0NTRhOWM1YWYxNTU2Y2QzZWE4YzFmNzM3NjBkNmY2NGQ0M2JmNDdkYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjUwMGE5ZWNiMjJjMTY4NTYzNTFlNmExMWE4NjJiMGNlMzdmNDYxMzIxMWYyYzQzMjhhNzE5OGQwMjg1YmYyMiJ9"
+        },
+        {
+          "resource": "repo://src/metron/orchestrator/remote.py#L59-L90",
+          "version": "repo-lines-v1:sha256:5eaf66313ab7a7c21b6edaa2a1eae9dd83a59d8068c39324943e71c867e7af80:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYmY4YTlkNzkzZmU3ZDYwOTEyM2U3YTRiZTgxM2ZjNzQ5ODUyNmQ0MTU3ZmM3ZmJmNDliNjRkNDMwMWQ1YzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2OTUyMDY3MGU2MWMzMjZmZTQxY2FiMmFjNTc2MTViYjI3NzZjMzE1MjQwNTk2MjRhMmI5NGZiZDc5MzdmMjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxOTdiMWI0OTE3NzVkZGUxNzkyM2Y5YzFiN2FhOWQ2NmQ3NGZkMjIzNDE3MDc4MjI2MWQ2ZGNhZjZhZjQyZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5ODA5NDFkNTEyNjk3YWRjNjJkNzQ3YzY1M2RjNDUxYWIwZjY5YWU4ZTBhMzRkZDg2YTkxYjg2NGQ3MDY3OTQifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-23T21:23:43.898Z"
+  }
+}
