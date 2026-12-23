@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import importlib
 import json
 import os
 import pkgutil
+import sqlite3
 import sys
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -15,7 +17,7 @@ from typing import Any
 
 import duckdb
 
-from . import __version__, cells, commands, packs
+from . import __version__, cells, commands, ducklake, packs
 from .catalog import QUARANTINE, Catalog, CatalogError
 from .contract import Asset, ContractError, load
 from .delivery import Delivery
@@ -118,7 +120,10 @@ def _list(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalo
 
 
 def _doctor(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalog, wrong: list[str]) -> int:
-    for problem in (found := catalog.problems() + Ledger(options.root).problems()):
+    if ducklake.wanted() and os.access(options.root, os.W_OK):
+        with contextlib.suppress(duckdb.Error, sqlite3.Error):  # what stays wrong is named below
+            ducklake.sync(catalog)
+    for problem in (found := catalog.problems() + Ledger(options.root).problems() + ducklake.problems(catalog)):
         print(problem, file=sys.stderr)
     failed = len(wrong) + len(found)
     for key in catalog.assets():

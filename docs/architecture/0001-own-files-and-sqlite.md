@@ -1,6 +1,6 @@
-# 0001: Own Parquet files and a SQLite catalog, not DuckLake
+# 0001: Own Parquet files and a SQLite catalog, published as DuckLake
 
-Status: accepted, 2026-12-22. The roadmap (METRON-002) named DuckLake or Iceberg.
+Status: accepted, 2026-12-22. Changed 2026-12-23: the published tables are also a DuckLake catalog (#45).
 
 ## Decision
 
@@ -8,7 +8,11 @@ A snapshot is a directory with a Parquet file and a receipt. `<root>/catalog.db`
 which snapshot is current on which branch and since when. After each change of `main` the same facts are exported to
 `<asset>/current_manifest.json`.
 
-## Why
+With `METRON_DUCKLAKE=on` they also go to `<root>/ducklake.db`, a DuckLake catalog over the same Parquet files. It is on
+in the image of `deploy/compose`, and off for the command alone, because DuckDB downloads two extensions the first time.
+`metron ducklake` does it once and shows the SQL that opens it.
+
+## Why the catalog stays our own
 
 - **The files are already an interface.** The copy in S3, the tests of Oikos and other programs read
   `current_manifest.json` and then one Parquet file. DuckLake has its own layout, and a reader needs its catalog.
@@ -24,7 +28,6 @@ which snapshot is current on which branch and since when. After each change of `
 - We maintain about 500 lines that decide what is current. They are tested with killed processes and with readers and
   writers in parallel, but DuckLake and Iceberg have many more users who find the errors.
 - Each snapshot is a full copy. A large table that changes a little each day wastes space.
-- No SQL such as `AT (TIMESTAMP => ...)`: a reader asks `metron path --as-of` for the file first.
 - SQLite in WAL mode and the file locks need a local disk and one host. Do not put the lakehouse on a network share.
   S3 holds a copy, not the catalog.
 
@@ -32,9 +35,25 @@ which snapshot is current on which branch and since when. After each change of `
 
 - Tables that must be changed in part: appends of partitions, deletes of rows, or snapshots too large to copy.
 - Writers on more than one host.
-- Several consumers that already speak DuckLake or Iceberg.
 
 The way there stays open: the files are plain Parquet, and the history in the database is one table.
+
+## DuckLake
+
+- **It is a copy of what main says**, as the manifests are. If it fails, the table is published all the same, a line
+  on stderr says so, and the next publication, `metron doctor` or `metron ducklake` makes up for it. If `ducklake.db` is
+  lost, it is made again, without the older versions.
+- **One publication is one version**, also when a promotion changes many tables. Branches are not in it.
+- **No byte is copied.** A version names the Parquet file of the snapshot. The paths are relative, so the lakehouse can be
+  moved or mounted elsewhere; then the reader gives its own `DATA_PATH` with `OVERRIDE_DATA_PATH true`.
+- **Each publication makes a new table of the same name.** A `DELETE` would read all rows. So `AT` works, and
+  `ducklake_table_changes` does not go across publications.
+- **`AT (TIMESTAMP => ...)` means the time DuckLake got it**, a moment after `recorded_at`. For the exact answer, and for
+  the time before DuckLake was on, ask `metron path --as-of`.
+- **Only `metron expire` deletes files.** It also takes away the versions of DuckLake that need them. A version covers all
+  tables, so `AT` can lose an old version of a table whose file is still there. `metron path --as-of` still finds that one.
+- **Open it `READ_ONLY`.** Who writes to it with DuckDB makes tables that Metron does not know, and the next
+  publication drops them.
 
 ## How it works
 

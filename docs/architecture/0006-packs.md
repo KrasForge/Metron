@@ -54,5 +54,4 @@ and the digests of the files. Snapshots from before keep the manifest they had.
 
 ## Not done
 
-- **DuckLake.** Decision [0001](0001-own-files-and-sqlite.md) stands until somebody changes it (#45).
 - **The areas of `noesis-packs`** are still Python (#44).

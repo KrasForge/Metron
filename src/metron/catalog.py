@@ -19,11 +19,14 @@ import os
 import re
 import shutil
 import sqlite3
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+
+import duckdb
 
 from .contract import breaking_changes
 
@@ -370,6 +373,12 @@ class Catalog:
     def _export(self) -> None:
         with self.database(write=True) as db:
             self._write_manifests(db)
+        from . import ducklake  # it needs this module
+        if ducklake.wanted():
+            try:
+                ducklake.sync(self)
+            except (duckdb.Error, sqlite3.Error, OSError, CatalogError) as error:  # the table is published; the next sync gets it
+                print(f"DuckLake is behind: {error}", file=sys.stderr)
 
     def _write_manifests(self, db: sqlite3.Connection) -> None:
         # Inside a write transaction, so an older state never replaces a newer one.

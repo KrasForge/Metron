@@ -49,9 +49,12 @@ metron registry check                        # may the changed definitions follo
 metron registry convert <id> --version 1 --output old.parquet
 metron expire                                # what could be deleted, by which rule; --apply deletes it
 metron pin <id> <snapshot>                   # never delete this one
+metron ducklake                              # make the tables a DuckLake catalog, and show how to open it
 ```
 
-`lakehouse/catalog.db` (SQLite) is the source of truth; `current_manifest.json` is written from it. Why it is built
+`lakehouse/catalog.db` (SQLite) is the source of truth; `current_manifest.json` is written from it, and with
+`METRON_DUCKLAKE=on` also `ducklake.db`: then DuckDB reads the published tables by name, `FROM lake.prices AT (VERSION =>
+3)`, from the same Parquet files. Why it is built
 this way: [docs/architecture](docs/architecture/0001-own-files-and-sqlite.md). How a crosswalk is written:
 [0002](docs/architecture/0002-schema-registry.md).
 
