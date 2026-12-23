@@ -10,7 +10,7 @@ import pytest
 from metron import refinery, sources
 from metron.catalog import Catalog
 from metron.cli import main
-from metron.contract import load
+from metron.contract import ContractError, load
 from metron.refinery import Refused, build
 
 COLUMNS = '[[columns]]\nname = "id"\ntype = "integer"\n[[columns]]\nname = "day"\ntype = "date"\n' \
@@ -206,3 +206,17 @@ def test_doctor_names_a_table_before_its_build_is_refused(tmp_path, capsys, sql,
     assert published == (not noted or "DISTINCT" not in sql)
     assert main([*arguments, "doctor"]) == 0 or not published  # a note is no problem
     assert ("note: demo: its SQL can leave out rows" in capsys.readouterr().out) == noted
+
+
+def test_title_lines_above_the_header(tmp_path) -> None:
+    data = "\ufeffResults of 2026;;\n\nid,day,note\n1,2026-01-01,a\n2,2026-01-02\n".encode()
+    asset = define(tmp_path / "a", data)
+    toml = (tmp_path / "a/asset.toml").read_text()
+    (tmp_path / "a/asset.toml").write_text(toml.replace('format = "csv"', 'format = "csv"\nheader = "id,day"'))
+    receipt, good, bad = run(load(tmp_path / "a"), Catalog(tmp_path / "l"))
+    assert [row[0] for row in good] == [1] and receipt["source"]["title_lines"] == 2
+    assert [row[:2] for row in bad] == [("row:too_few_fields", "line 5")]
+    (tmp_path / "a/data").write_bytes(b"id;day;note\n1;2026-01-01;a\n")
+    with pytest.raises(ContractError, match="starts with 'id,day'"):
+        build(load(tmp_path / "a"), Catalog(tmp_path / "l"))
+    assert asset.source.get("header") is None

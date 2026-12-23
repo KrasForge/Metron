@@ -5,6 +5,9 @@ line that starts with ``#`` for a comment, and lines before the first one that l
 line in a large file stops it as a whole. Here each line is counted, and one that is no proper row is kept with its
 number and what is wrong with it.
 
+Some publishers write a title or a licence above the header. ``header = "Year,Jan"`` in [source] says how the header
+starts; the lines above it are counted in the receipt as ``title_lines``.
+
 OFX, the file a bank gives for a statement, is read here too: DuckDB has no reader for it. Each ``<STMTTRN>`` is one
 row; the account and the currency of its statement are added to it.
 """
@@ -27,6 +30,7 @@ from .contract import Asset, ContractError
 
 AGENT = "metron/0.1 (data refinery)"
 MAX_BYTES = 500_000_000
+MOST_TITLE_LINES = 50
 READERS = {
     "csv": "",  # see load()
     "ofx": "",  # see _load_ofx()
@@ -84,13 +88,24 @@ class _Lines:
             yield line
 
 
-def rows(stream: IO[str], delimiter: str) -> Iterator[tuple[int, str, list[str] | None]]:
+def _title(asset: Asset, stream: IO[str], header: str) -> int:
+    """Go to the header, and say how many lines stand above it. Somebody wrote down how it starts: no guess."""
+    for above in range(MOST_TITLE_LINES + 1):
+        place, line = stream.tell(), stream.readline()
+        if line.startswith(header):
+            stream.seek(place)
+            return above
+    raise ContractError(f"{asset.id}: none of the first {MOST_TITLE_LINES + 1} lines starts with {header!r} (source.header)")
+
+
+def rows(stream: IO[str], delimiter: str, above: int = 0) -> Iterator[tuple[int, str, list[str] | None]]:
     """(first line, its text, its fields) of each row. No fields: the quotes are wrong.
 
     Nobody can say where a row ends when its quotes are wrong, so each line the reader took for it counts alone.
     A quote that is never closed takes every line after it.
     """
     lines = _Lines(stream)
+    lines.number = above
     reader = csv.reader(lines, delimiter=delimiter, strict=True)
     while True:
         lines.taken.clear()
@@ -141,7 +156,8 @@ def load(db: duckdb.DuckDBPyConnection, asset: Asset, file: Path) -> dict[str, i
           open(clean, "w", encoding="utf-8", newline="") as good_file,
           open(broken, "w", encoding="utf-8", newline="") as bad_file):
         good, wrong = (csv.writer(f, quoting=csv.QUOTE_ALL, lineterminator="\n") for f in (good_file, bad_file))
-        for line, text, fields in rows(stream, delimiter):
+        above = _title(asset, stream, asset.source["header"]) if asset.source.get("header") else 0
+        for line, text, fields in rows(stream, delimiter, above):
             if fields == [] and len(names) != 1:
                 blank += 1  # an empty line holds nothing; in a table of one column it is a row without a value
                 continue
@@ -174,7 +190,7 @@ def load(db: duckdb.DuckDBPyConnection, asset: Asset, file: Path) -> dict[str, i
                    + known % "'line': 'BIGINT', 'rule': 'VARCHAR', 'source_text': 'VARCHAR'", [str(broken)])
     clean.unlink()
     broken.unlink()
-    return {"read": read, "malformed": bad, "blank_lines": blank}
+    return {"read": read, "malformed": bad, "blank_lines": blank, **({"title_lines": above} if above else {})}
 
 
 def _load_ofx(db: duckdb.DuckDBPyConnection, asset: Asset, file: Path) -> dict[str, int]:
