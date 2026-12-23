@@ -146,7 +146,7 @@ def table(db: duckdb.DuckDBPyConnection, asset: Asset, file: Path, before: Previ
         if column.max_null_ratio is None and not column.required:
             found.append(_null_rise(column.name, nulls[column.name], rows, nulls_before[column.name], rows_before))
         if {column.type, types[column.name]} <= NUMBERS and asset.max_drift < 1:
-            found.append(_drift(db, asset, column.name, whole, earlier))
+            found.append(drift(db, asset, column.name, whole, earlier))
     return found
 
 
@@ -174,7 +174,7 @@ def _null_rise(name: str, now: int, rows: int, was: int, rows_before: int) -> Ch
                  if rise > limit else None, rise, limit)
 
 
-def _drift(db: duckdb.DuckDBPyConnection, asset: Asset, name: str, now: str, before: str) -> Check:
+def drift(db: duckdb.DuckDBPyConnection, asset: Asset, name: str, now: str, before: str) -> Check:
     def values(table: str, new: int) -> str:
         return (f"SELECT CAST({quote(name)} AS DOUBLE) AS v, {new} AS new, {1 - new} AS old "
                 f"FROM {table} WHERE {quote(name)} IS NOT NULL")

@@ -5,8 +5,8 @@ every_minutes`` in its ``asset.toml`` (default: the loop's own interval), or ear
 be fresher ([freshness] max_lag_minutes). A table that reads others is built when their rows changed, and only the
 partitions that read them. A new definition is built at once. Attempts are remembered on disk, so a restart does not
 fetch everything again. A refused or failed table does not hold up the others; it is tried again when it is next due.
-Backfills are worked on between two rounds, one wave at a time. After the tables come the matchers of
-the packs.
+Backfills are worked on between two rounds, one wave at a time. After the tables come the matchers and
+monitors of the packs.
 """
 
 from __future__ import annotations
@@ -95,8 +95,9 @@ class Orchestrator:
         return happened
 
     def _packs(self, assets: dict[str, Asset]) -> dict[str, str]:
-        """Match the tables that changed."""
-        from .. import matcher as matching  # it uses the orchestrator itself
+        """Match the tables that changed, then look whether all tables are well."""
+        from .. import matcher as matching  # these two use the orchestrator themselves
+        from .. import monitors as watching
 
         happened: dict[str, str] = {}
         for pack in self.packs:
@@ -113,6 +114,13 @@ class Orchestrator:
                 except ERRORS as error:
                     self.unmatched[name] = self.clock()
                     happened[name] = f"failed: {error}"
+        monitors = [one for pack in self.packs for one in pack.monitors]
+        if monitors or (self.catalog.root / watching.STATE).is_file():
+            try:
+                now = datetime.fromtimestamp(self.clock(), UTC)
+                happened |= watching.watch(monitors, assets, self.catalog, self.ledger, self.delivery.send, now)
+            except ERRORS as error:
+                happened["monitors"] = f"failed: {error}"
         return happened
 
     def _asset(self, assets: dict[str, Asset], key: str, demand: float | None) -> str | None:
