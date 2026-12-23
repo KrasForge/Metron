@@ -26,6 +26,7 @@ import jsonschema
 import uvicorn
 from mcp import types
 from mcp.server.lowlevel import Server as Protocol
+from mcp.server.lowlevel.helper_types import ReadResourceContents
 from mcp.server.stdio import stdio_server
 from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from starlette.applications import Starlette
@@ -42,6 +43,7 @@ from ..refinery import Refused
 from ..wap.hygiene import scrub
 from . import data, orchestration
 from .access import Caller, Denied, Tokens, record
+from .answers import SCHEME, Answers
 from .tools import Lake, Tool
 
 SURFACES = {"metron": data.TOOLS, "orchestrator": orchestration.TOOLS}
@@ -52,6 +54,7 @@ EXPECTED = (CatalogError, ContractError, PartitionError, Refused, duckdb.Error)
 WHO = "metron.caller"
 
 logger = logging.getLogger("metron.mcp")
+answers = Answers()
 
 
 def protocol(lake: Lake, surface: str, stdio: Caller | None = None) -> Protocol[Any, Any]:
@@ -80,11 +83,27 @@ def protocol(lake: Lake, surface: str, stdio: Caller | None = None) -> Protocol[
 
     async def called(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         who = caller()
-        return await anyio.to_thread.run_sync(call, lake, who, tools.get(name), name, arguments)
+        found = await anyio.to_thread.run_sync(call, lake, who, tools.get(name), name, arguments)
+        return answers.fit(who, found, lake.spill_bytes)
+
+    async def read(uri: Any) -> list[ReadResourceContents]:
+        return [ReadResourceContents(content=answers.get(caller(), str(uri)), mime_type="application/json")]
+
+    async def templates() -> list[types.ResourceTemplate]:
+        return [
+            types.ResourceTemplate(
+                uriTemplate=SCHEME + "{id}",
+                name="answer",
+                mimeType="application/json",
+                description="A whole answer that was too large to give at once. For an hour, for its caller.",
+            )
+        ]
 
     server.list_tools()(listed)  # type: ignore[no-untyped-call]
     # call() checks the arguments: the library would use a list of tools that depends on who asked last.
     server.call_tool(validate_input=False)(called)
+    server.read_resource()(read)  # type: ignore[no-untyped-call]
+    server.list_resource_templates()(templates)  # type: ignore[no-untyped-call]
     return server
 
 

@@ -22,6 +22,7 @@ class Lake:
     namespaces: Mapping[str, str]
     consumers: Path
     max_partitions_per_call: int
+    spill_bytes: int = 2048  # a larger answer is a resource; 0: never
 
     def asset(self, key: str) -> Asset:
         usable, wrong = planner.complete(self.assets)

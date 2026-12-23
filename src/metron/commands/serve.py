@@ -40,6 +40,13 @@ def add(sub: Any) -> dict[str, Callable[..., int]]:
         default=environ.get("METRON_MCP_MAX_PARTITIONS_PER_CALL", str(MAX_PARTITIONS)),
         help=f"a backfill with more is refused ($METRON_MCP_MAX_PARTITIONS_PER_CALL, {MAX_PARTITIONS})",
     )
+    one.add_argument(
+        "--spill-bytes",
+        type=int,
+        metavar="N",
+        default=environ.get("METRON_MCP_SPILL_BYTES", "2048"),
+        help="a larger answer is a resource, and the caller gets a digest; 0: never ($METRON_MCP_SPILL_BYTES, 2048)",
+    )
     one.add_argument("--consumers", type=Path, default=Path("consumers"), help="default: ./consumers")
     pipe = one.add_argument_group("stdio")
     pipe.add_argument(
@@ -92,6 +99,8 @@ def _serve(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catal
 
     if options.max_partitions_per_call < 0:
         raise CatalogError("--max-partitions-per-call is 0 or more")
+    if options.spill_bytes and options.spill_bytes < 1024:
+        raise CatalogError("--spill-bytes is 0, or 1024 or more")
     # Read before anything listens, so that a wrong file ends the start.
     http = _http(options, access, server) if options.http else None
     logging.basicConfig(level=logging.INFO, stream=sys.stderr, format="%(asctime)s %(name)s %(message)s")
@@ -109,6 +118,7 @@ def _serve(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catal
         access.namespaces(assets, directories),
         options.consumers,
         options.max_partitions_per_call,
+        options.spill_bytes,
     )
     if http:
         asyncio.run(
