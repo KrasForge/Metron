@@ -244,7 +244,7 @@ class Catalog:
                 raise CatalogError(f"{asset}: {snapshot_id} is not pinned")
 
     def expire(self, *, keep: int = 10, days: float = 90, apply: bool = False,
-               now: datetime | None = None) -> tuple[list[tuple[Path, str]], list[str]]:
+               now: datetime | None = None, cited: frozenset[str] = frozenset()) -> tuple[list[tuple[Path, str]], list[str]]:
         """What can be deleted and why, and what was passed over; with ``apply`` it is deleted.
 
         A snapshot goes when all of this is true: main replaced it more than ``days`` ago, it is not one of the
@@ -252,7 +252,7 @@ class Catalog:
         foreign keys). So ``as_of`` works for each moment of the last ``days``, and a current table can be audited
         again. Rejected rows go when their run is older than ``days``, unless a snapshot that stays names them or it
         is the last run that has some. Files that nothing refers to go when they are older than a day. The history
-        keeps a record of what was deleted.
+        keeps a record of what was deleted. ``cited``: snapshots that something outside names; they stay too.
         """
         if keep < 1 or days < 0:
             raise CatalogError("keep at least one snapshot, and give a number of days of zero or more")
@@ -261,15 +261,17 @@ class Catalog:
         for home in sorted(p.parent for p in self.root.glob("*/snapshots")):
             try:
                 with Catalog(self.root).writing(home.name):  # so no build has files there that nobody refers to yet
-                    found += self._expire(home, keep, days, apply, now)
+                    found += self._expire(home, keep, days, apply, now, cited)
             except CatalogError as error:
                 busy.append(str(error))
         return found, busy
 
-    def _expire(self, home: Path, keep: int, days: float, apply: bool, now: datetime) -> list[tuple[Path, str]]:
+    def _expire(self, home: Path, keep: int, days: float, apply: bool, now: datetime,
+                cited: frozenset[str]) -> list[tuple[Path, str]]:
         asset, snapshots = home.name, home / "snapshots"
         with self.database(write=True) as db, transaction(db):
-            old = self._superseded(db, asset, keep, (now - timedelta(days=days)).isoformat())
+            old = [snapshot for snapshot in self._superseded(db, asset, keep, (now - timedelta(days=days)).isoformat())
+                   if snapshot not in cited]
             known = {snapshot: bool(expired) for snapshot, expired in db.execute(
                 "SELECT snapshot_id, expired_at FROM history WHERE asset = ?", [asset])}
             if apply and old:

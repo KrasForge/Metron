@@ -46,7 +46,8 @@ metron branch create trial                   # then: metron build --branch trial
 metron branch promote trial                  # all its tables at once; refused if main has moved since
 metron registry check                        # may the changed definitions follow what is published?
 metron registry convert <id> --version 1 --output old.parquet
-metron expire                                # what could be deleted, by which rule; --apply deletes it
+metron compact                               # what could be deleted, by which rule; --apply deletes it
+metron compact --evidence bundles/           # the same, but keep what evidence bundles of Noesis name
 metron pin <id> <snapshot>                   # never delete this one
 ```
 
