@@ -8,6 +8,7 @@ The token file is the one of Noesis, with tokens of 32 characters or more:
     metron:materialize:<namespace>   execute_backfill and resume_failed_wave for its tables
     metron:promote                   promote_staged_snapshot
     metron:circuit:reset             reset_circuit_breaker
+    metron:approve                   decide_backfill, for a backfill somebody else asked for
 
 A namespace is the first directory below the assets directory: ``economics`` for
 ``assets/economics/eurostat_unemployment``, ``macro_vintages`` for ``assets/macro_vintages``. ``*`` is
@@ -31,10 +32,11 @@ from typing import Any
 from ..catalog import CatalogError, utc
 from ..contract import Asset
 
-READ, PROMOTE, RESET, MATERIALIZE = (
+READ, PROMOTE, RESET, APPROVE, MATERIALIZE = (
     "metron:read",
     "metron:promote",
     "metron:circuit:reset",
+    "metron:approve",
     "metron:materialize:",
 )
 SHORTEST_TOKEN = 32
@@ -83,7 +85,7 @@ def known_scopes(scopes: Collection[str]) -> frozenset[str]:
     if wrong := sorted(
         s
         for s in ours
-        if s not in (READ, PROMOTE, RESET) and not (s.startswith(MATERIALIZE) and s != MATERIALIZE)
+        if s not in (READ, PROMOTE, RESET, APPROVE) and not (s.startswith(MATERIALIZE) and s != MATERIALIZE)
     ):
         raise ValueError(f"there is no scope {', '.join(wrong)}")
     return frozenset(ours)

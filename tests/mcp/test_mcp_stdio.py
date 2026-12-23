@@ -84,12 +84,12 @@ def test_the_orchestrator_with_a_grant(home):
         "2",
     )
     assert "execute_backfill" in names and "reset_circuit_breaker" not in names
-    assert good["state"] == "QUEUED" and "3 partitions are more than the 2" in above
+    assert good["state"] == "QUEUED" and above["state"] == "HELD" and "more than 2" in above["waits_for"]
     assert [(line["caller"], line["outcome"]) for line in audit(home)] == [
         ("stdio", "started"),
         ("stdio", "done"),
         ("stdio", "started"),
-        ("stdio", "refused"),
+        ("stdio", "done"),
     ]
 
 

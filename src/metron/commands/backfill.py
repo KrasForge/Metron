@@ -12,7 +12,7 @@ from ..catalog import Catalog
 from ..contract import Asset, ContractError
 from ..delivery import Delivery
 from ..orchestrator import Ledger, Orchestrator, backfill
-from ..orchestrator.ledger import FAILED, QUEUED
+from ..orchestrator.ledger import APPROVED, FAILED, QUEUED, REJECTED
 
 
 def add(sub: Any) -> dict[str, Callable[..., int]]:
@@ -22,6 +22,9 @@ def add(sub: Any) -> dict[str, Callable[..., int]]:
     one.add_argument("--chunk-size", type=int, default=12, metavar="N", help="partitions in a wave (default: 12)")
     one.add_argument("--dry-run", action="store_true", help="only say what would be built")
     one.add_argument("--resume", metavar="BACKFILL", help="repeat the waves that failed")
+    one.add_argument("--approve", metavar="BACKFILL", help="build one that waits for an approval")
+    one.add_argument("--reject", metavar="BACKFILL", help="end one that waits for an approval")
+    one.add_argument("--reason", default="", help="for --approve and --reject; it is kept")
     one.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2GB"))
     one.add_argument("--threads", type=int, default=int(os.environ.get("METRON_THREADS", "3")))
     return {"backfill": _backfill}
@@ -33,7 +36,14 @@ def _backfill(options: argparse.Namespace, assets: dict[str, Asset], catalog: Ca
         print(json.dumps(backfill.plan(assets, catalog, ledger, options.ids or "", options.range,
                                        options.chunk_size), indent=2))
         return 0
-    if options.resume:
+    if options.reject:
+        ledger.decide(options.reject, REJECTED, "operator", options.reason)
+        _print(backfill.status(ledger, options.reject))
+        return 0
+    if options.approve:
+        ledger.decide(options.approve, APPROVED, "operator", options.reason)
+        key = options.approve
+    elif options.resume:
         key = backfill.resume(ledger, options.resume)["backfill"]
     elif options.ids:
         key = backfill.start(assets, catalog, ledger, options.ids, options.range, options.chunk_size)["backfill"]

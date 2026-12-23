@@ -24,10 +24,10 @@ from .. import cells
 from ..catalog import CatalogError
 from ..contract import ContractError
 from ..orchestrator import backfill, circuit, explain, matrix, planner
-from ..orchestrator.ledger import DONE, FAILED
+from ..orchestrator.ledger import APPROVED, DONE, FAILED, REJECTED
 from ..registry import Registry
 from ..wap.hygiene import scrub
-from .access import MATERIALIZE, READ, RESET, Caller, Denied
+from .access import APPROVE, MATERIALIZE, READ, RESET, Caller, Denied
 from .tools import Lake, Tool, number, spans, text
 
 VALID_SECONDS = 600
@@ -90,8 +90,6 @@ def plan(lake: Lake, caller: Caller, assets: str, range: str = "..", chunk_size:
         _promises[_key(token := secrets.token_urlsafe(32))] = promise
     needs = sorted({lake.namespaces[key] for key in found["assets"]})
     problems = [f"needs the scope {MATERIALIZE}{name}" for name in needs if not caller.may_build(name)]
-    if found["partitions"] > lake.max_partitions_per_call:
-        problems.append(_too_many(lake, found["partitions"], assets, range, chunk_size))
     if found["blocked_by"]:
         problems.append(f"the circuit of {', '.join(found['blocked_by'])} is open")
     return {
@@ -103,6 +101,7 @@ def plan(lake: Lake, caller: Caller, assets: str, range: str = "..", chunk_size:
         "blocked_by": found["blocked_by"],
         "max_partitions_per_call": lake.max_partitions_per_call,
         "would_be_refused": problems,
+        "needs_approval": found["partitions"] > lake.max_partitions_per_call,
         "plan_token": token,
         "valid_seconds": VALID_SECONDS,
     }
@@ -122,13 +121,17 @@ def execute(lake: Lake, caller: Caller, plan_token: str) -> dict[str, Any]:
         now = _now()
         found, digest = _look(lake, promise.ids, promise.range, promise.chunk_size, now)
         caller.need_build(lake.namespaces[key] for key in found["assets"])
-        if found["partitions"] > lake.max_partitions_per_call:
-            raise Denied(_too_many(lake, found["partitions"], promise.ids, promise.range, promise.chunk_size))
         if digest != promise.digest:
             raise Denied("the lakehouse has changed since this plan was made. Call plan_backfill again")
+        held = caller.id if found["partitions"] > lake.max_partitions_per_call else None
         started = backfill.start(
-            lake.assets, lake.catalog, lake.ledger, promise.ids, promise.range, promise.chunk_size, now
+            lake.assets, lake.catalog, lake.ledger, promise.ids, promise.range, promise.chunk_size, now, held
         )
+    if held:
+        return _short(started) | {
+            "waits_for": f"more than {lake.max_partitions_per_call} partitions: somebody else has to approve it, "
+            f"with decide_backfill or: {shlex.join(['metron', 'backfill', '--approve', started['backfill']])}"
+        }
     return _short(started) | _who_builds(lake)
 
 
@@ -150,6 +153,14 @@ def resume(lake: Lake, caller: Caller, backfill_id: str) -> dict[str, Any]:
                 f"An operator can run: {shlex.join(['metron', 'backfill', '--resume', backfill_id])}"
             )
         return _short(backfill.resume(lake.ledger, backfill_id)) | _who_builds(lake)
+
+
+def decide(lake: Lake, caller: Caller, backfill_id: str, approve: bool, reason: str) -> dict[str, Any]:
+    if not reason.strip():
+        raise CatalogError("say why; it is kept")
+    lake.ledger.decide(backfill_id, APPROVED if approve else REJECTED, caller.id, scrub(reason.strip()))
+    found = _short(backfill.status(lake.ledger, backfill_id))
+    return found | (_who_builds(lake) if approve else {})
 
 
 def reset(lake: Lake, caller: Caller, asset: str, reason: str) -> dict[str, Any]:
@@ -191,16 +202,6 @@ def _look(lake: Lake, ids: str, text: str, chunk_size: int, now: datetime) -> tu
         [run for run in runs if run["state"] != DONE and chosen & set(run["assets"])],
     ]
     return found, hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()
-
-
-def _too_many(lake: Lake, count: int, ids: str, text: str, chunk_size: int) -> str:
-    command = shlex.join(
-        ["metron", "backfill", "--assets", ids, "--range", text, "--chunk-size", str(chunk_size)]
-    )
-    return (
-        f"{count} partitions are more than the {lake.max_partitions_per_call} a call may build. "
-        f"Plan a smaller range, or an operator can run: {command}"
-    )
 
 
 def _who_builds(lake: Lake) -> dict[str, Any]:
@@ -273,11 +274,26 @@ TOOLS = [
     Tool(
         "execute_backfill",
         "Start the backfill of a plan_token. The token works once, for a few minutes, and only "
-        "while nothing has changed. Refused if it has more partitions than a call may build.",
+        "while nothing has changed. With more partitions than a call may build it is HELD until somebody "
+        "else approves it.",
         MATERIALIZE,
         execute,
         {"plan_token": text("from plan_backfill")},
         ("plan_token",),
+        changes=True,
+    ),
+    Tool(
+        "decide_backfill",
+        "Approve or reject a backfill that is HELD. Not for one you asked for yourself. What it would "
+        "build is in inspect_partition_matrix.",
+        APPROVE,
+        decide,
+        {
+            "backfill_id": text("bf-...", 60),
+            "approve": {"type": "boolean", "description": "false: reject it, for good"},
+            "reason": text("why; it is kept", 500),
+        },
+        ("backfill_id", "approve", "reason"),
         changes=True,
     ),
     Tool(

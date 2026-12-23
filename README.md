@@ -101,6 +101,7 @@ metron build <id> --partitions 2026-01..2026-03
 metron backfill --assets bronze,silver --range 2024-01..2024-06 --chunk-size 2 --dry-run
 metron backfill --assets bronze+ --range 2024   # bronze and all that read it; each wave is current at once
 metron backfill                                 # list them; --resume <backfill> repeats the failed waves
+metron backfill --approve <backfill>            # one that was asked for over MCP and is large; or --reject
 metron circuit                                  # tables that stopped because a source changed its shape
 metron circuit reset <id> --reason "..."
 metron compile --target praxis --assets bronze+ # a wave as a plan for Praxis; then: metron adopt

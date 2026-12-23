@@ -18,7 +18,7 @@ from ..compiler.graph import downstream, order, parents
 from ..contract import Asset, ContractError
 from ..partitions import WHOLE, within
 from . import planner
-from .ledger import DONE, FAILED, QUEUED, Ledger
+from .ledger import APPROVED, DONE, FAILED, HELD, QUEUED, Ledger
 
 
 def select(assets: Mapping[str, Asset], text: str) -> list[str]:
@@ -76,15 +76,18 @@ def plan(assets: Mapping[str, Asset], catalog: Catalog, ledger: Ledger, ids: str
 
 
 def start(assets: Mapping[str, Asset], catalog: Catalog, ledger: Ledger, ids: str, text: str = "..",
-          chunk_size: int = 12, now: datetime | None = None) -> dict[str, Any]:
-    """Queue a backfill. The orchestrator works on it: the one that runs, or ``metron backfill`` itself."""
+          chunk_size: int = 12, now: datetime | None = None, held_for: str | None = None) -> dict[str, Any]:
+    """Queue a backfill. The orchestrator works on it: the one that runs, or ``metron backfill`` itself.
+
+    ``held_for``: who asks for it, if somebody else has to approve it first.
+    """
     found = plan(assets, catalog, ledger, ids, text, chunk_size, now)
     if found["blocked_by"]:
         raise CatalogError(f"the circuit of {', '.join(found['blocked_by'])} is open: see metron circuit")
     if not found["waves"]:
         raise ContractError(f"{text} names no partition")
     key = f"bf-{datetime.now(UTC):%Y%m%dT%H%M%S}-{uuid.uuid4().hex[:6]}"
-    ledger.queue(key, found["assets"], text, found["waves"])
+    ledger.queue(key, found["assets"], text, found["waves"], held_for)
     return status(ledger, key)
 
 
@@ -92,7 +95,11 @@ def status(ledger: Ledger, key: str) -> dict[str, Any]:
     run, waves = ledger.backfill(key)
     states = [w["state"] for w in waves]
     state = QUEUED if any(s not in (DONE, FAILED) for s in states) else FAILED if FAILED in states else DONE
-    return {"backfill": key, "assets": json.loads(run["target_assets"]), "range": run["range_expr"], "state": state,
+    if HELD in states:
+        state = HELD
+    asked = ledger.approval(key)
+    return {"backfill": key, **({"approval": asked} if asked else {}),
+            "assets": json.loads(run["target_assets"]), "range": run["range_expr"], "state": state,
             "waves": [{"number": w["number"], "state": w["state"], "attempts": w["attempt"], "problem": w["problem"],
                        "cells": json.loads(w["cells"])} for w in waves]}
 
@@ -100,5 +107,7 @@ def status(ledger: Ledger, key: str) -> dict[str, Any]:
 def resume(ledger: Ledger, key: str) -> dict[str, Any]:
     """Queue the failed waves of a backfill again. Those that are done stay done."""
     ledger.backfill(key)  # raises if there is none
+    if (asked := ledger.approval(key)) and asked["decision"] != APPROVED:
+        raise CatalogError(f"{key} was not approved")
     ledger.requeue(key)
     return status(ledger, key)

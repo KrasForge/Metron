@@ -244,16 +244,13 @@ def test_a_large_request_is_refused(world):
     assert answer.status_code == 413
 
 
-def test_execute_above_the_limit_fails_closed(world):
-    client, before = world.client(ADMIN), lake_at(world.home).ledger.backfills()
+def test_execute_above_the_limit_builds_nothing_until_it_is_approved(world):
+    client = world.client(ADMIN)
     plan = client.call("orchestrator", "plan_backfill", assets="bronze", range="P00..P10")
     assert plan["partitions"] == 11 and plan["max_partitions_per_call"] == 10
     said = client.call("orchestrator", "execute_backfill", plan_token=plan["plan_token"])
-    assert (
-        "11 partitions are more than the 10" in said
-        and "metron backfill --assets bronze --range P00..P10" in said
-    )
-    assert lake_at(world.home).ledger.backfills() == before
+    assert said["state"] == "HELD" and f"metron backfill --approve {said['backfill']}" in said["waits_for"]
+    assert lake_at(world.home).ledger.next_wave() is None
 
 
 def test_a_backfill_from_the_plan_to_the_new_table(world):
