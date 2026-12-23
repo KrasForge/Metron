@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3d55aa378dc69233fafc321e19ff38330ad9d3c1d4e957828638e330a90c3895",
+  "claims": [
+    {
+      "id": "claim_e226098b2d76492db5bf2c3be302b6cf",
+      "statement": "metron build discovers assets by searching the asset directories for asset.toml, and an unreadable definition is reported without stopping the others.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/cli.py#L31-L44",
+          "version": "repo-lines-v1:sha256:d8b3791698c03ac5b56636ad24f2be041ef596ab154468f6b0ae39b4e284dc67:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNzdiZmFjMDg2OTlkYzEzNmYxODk0OWYyYmEyOTRlZmVlMDNjOWUxOTYwYjcyYWFhODFhNGFhMDI1NGJjNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1ZTRlY2RiMDQxNTNhYWYwNGJjNWY4YzJmOWJhYmFiNTA4NjNhMTI4YTc4NGQ1NDUwZmQxY2ZlMmViMDI2NDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzZDI0ZjJjYjA4MDgxNTVlMmY1ZDZiOTgzNTI5OGQ2ZWU3YjNjNzVkMWI3ZGFhYzBiZmJkMWVjODJmOGRiMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5NDlkNWZhYzU1ODc5ODljYmU5OGZkNjhkNjk0Y2NjNWZhNzY3MTE4MGNlOTFhN2JkMzU5MWZiNGRmOTU0OTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d0ce48eb10574e559e4c5f7b4eaafb69",
+      "statement": "macro_vintages is keyed by series, period_start and released_at, and an empty value means that the value was withdrawn at released_at.",
+      "evidence": [
+        {
+          "resource": "repo://assets/macro_vintages/asset.toml#L38-L47",
+          "version": "repo-lines-v1:sha256:b948752d5ecf4aab57303be48338b004240d3806c36b59e3ae853452328dcbc0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlZGFmY2M0ZDkwMzRiYjhiZGM4NTk4MTM4NTMyZmJlY2NjZDA5YzkzYWY0YjgxMDdlOWU5MTMzYzdhODhiMjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NmQxMjYxZTgwYmRlMGM5Y2E1OGVmODQ0ZTJhODExNTdmYzViYTM5Njc1YzhiNTE0NjE3ZmE4ODM0MGIyMzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5OGUxNGUwOTk1M2E1NDJjMmY1ZDQwMmNhZjhlMDYxMzM2MTM1YWZkNTM3MTA1NTY0MzdlNzdiODFlY2Q3M2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3ZGUzOGExMDBkMDIyNTA1MTZhZDliYzRiYzQzMjdmMjc5NzIyMjVlNjgxOGM5MTYzODliYzkwYTI2OWM4ZGMifQ"
+        },
+        {
+          "resource": "repo://assets/macro_vintages/asset.toml#L4-L4",
+          "version": "repo-lines-v1:sha256:1cf81bcd4955ea85344b1edb545c940d6be98b8a33a06a652604171473ae3e6a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWNmODFiY2Q0OTU1ZWE4NTM0NGIxZWRiNTQ1Yzk0MGQ2YmU5OGI4YTMzYTA2YTY1MjYwNDE3MTQ3M2FlM2U2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWNmODFiY2Q0OTU1ZWE4NTM0NGIxZWRiNTQ1Yzk0MGQ2YmU5OGI4YTMzYTA2YTY1MjYwNDE3MTQ3M2FlM2U2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYThlMGY3MjRlZDU2NGMzMTNmOWFjN2ViNzRlOTdmYTQ2NGM4N2ZiMzk4NjIwZTc5MDM4MDg1MDUzZTJjNzQ0OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmFiYTZkZWVhYjg5NjQyZjM1NDk5NzRjOTRlNzFlODFjMWZjMjNkMWVmODNjMDVkMWRhMjA1NGE4YjJkZjdkOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7b05599aa880467b8f766a33935be7b1",
+      "statement": "Periods before 2010 are left out of macro_vintages because the server needs minutes for them and failed once.",
+      "evidence": [
+        {
+          "resource": "repo://assets/macro_vintages/asset.toml#L6-L9",
+          "version": "repo-lines-v1:sha256:02c0d170f5a008feb1e8108244d32b9bd3bb9290af2defd600dae1fd2a0b5572:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjQ1NjlhN2FjZDJlOGZhYmNjY2YxNjI5MmUwOGYzNzVmYjQ1Zjg2ZDU4ZWRmMjhlZDRkNjA2NzQzZDY2YzFmOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYxYTg2MzQ0MjNhZDJiZGY3MGNjYTNkM2VlODQ1NTJmMGM2OWE4OTE2YWQ4NWJiZDNiNWI4M2JjOWJlYTRkNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWEzYmIwYjJlYzNjYzI3MWY3ZWE2NTMyZDc5NGUxZjZmM2IyZGE2MDBlOTA0YjViODMwYTJmMzRkNmZmZDcxZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODhhNWI3MTYyYmVjYTE3YTJhNTAzMzllZDYyMjA3NGJjNDExNzU5YzE4MjdiZWY2YjA2ZDFjZTMzYzEyMTVkMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_da350aed34d44e898e9ef8ea7b99457e",
+      "statement": "GDP levels of two releases can have different reference years, so growth and not levels is comparable across releases.",
+      "evidence": [
+        {
+          "resource": "repo://assets/macro_vintages/README.md#L16-L17",
+          "version": "repo-lines-v1:sha256:1be2b25da085f65434af865ca55778a9d7816ea6463367eac99a91acd88b5f82:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTIxZGNlYjNhOTJkYjA3ZDk4MDgwNzQzNDVjM2ZiNzAzYmU4Y2EwMzYwYmNjMjQxNWRkOThkZmUzM2YyNjJmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2U3ZjIyY2NkMzQxYTE5M2QyZTc4NGMwYmUyNjI5NGMzMjc3ZjgxZTBhYzY5NDE5NjRiNjA5ZTNmOTc1YzU0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmJmYmFjM2JhN2JjNzkyMzliNjk5MDk0NDMyN2ZlM2RhOTI3ODQ5ZDU2NDdkY2I0MWIzMzljY2NmYzYyYzI0NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTkzZWY0ZjgxNjJjNTI4NjQxNzlhYTg5Zjc1NmM2NGViOWYxZGMwODI0MTc3MDcxMzZkOTBkN2E5MjFmODZmNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c7af0392e91640a0b2e59323ef9e0292",
+      "statement": "market_equities holds national indices because no free, keyless and redistributable source for single share prices was found.",
+      "evidence": [
+        {
+          "resource": "repo://assets/market_equities/README.md#L3-L8",
+          "version": "repo-lines-v1:sha256:48b9f964df051946c87658de3448106f7bd274492e48849a7d6164d42283e159:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTJkZDlkYzkwZjQ3MWE3YzEwNGU0NWNjZjVkMjNmNGUwNmRmYmJkM2M3NDRmZTkyNjRjOWI0Mzc4YTM3M2Q1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzY2ODFjOTA0ZjQyOTIxNmI0ZGVmMTRmYWJkOTk1OWQ2NTY1N2Q4MDk3NWE4YmRmNWMwYWZhZjI0MDY4OTBlOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWE1MGMxOTBkNjViNmYxZmY4MjdiZWNiOTVkMThkZmNlYWRjNThkNDBkMjdjNjMxODUyY2FiNzJkMzZiNmI4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzlhZDI0Zjc2YjNlNGRmYWEzNjNhMWNhMzAwMjg4YzU0MjU4MDdlZGRiMWY4MDgyNTdlOTIyNjdmNDRmNzRmNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ac1a2d62496d48de9816b97986f42af9",
+      "statement": "The Vienna buildings query raises an error when the map server returned fewer shapes than matched.",
+      "evidence": [
+        {
+          "resource": "repo://assets/geospatial_tiles/vienna_josefstadt_buildings/transform.sql#L8-L10",
+          "version": "repo-lines-v1:sha256:6d89ab9de4c49993138d62b5c4cd90ee35a8a914a73c36e9f9a7553b107d6548:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2UyYjA1YTRhYjNjOTMxNjI5MjZiNGNjNDRiOTEyNjcxMGQzOWY5NWUwNTY0MTUyOWE2ZWNmYTFhYjNmZDUyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDZhOTczNDVkMDYwMzM1MDVjMzRhMzZjYjNlOTQ4MjNmZThiOWY3ZDczZGUwY2ZmYWY2MWYyNDYwMGM1ZGVlNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDFkYjdhNzkyNDliYjU1YzllNDIyM2QyMzdjZjBmYTA3MGE1ZTg3OGIzN2RlNDJhZDUwMzU0YTEwMTBjMzJiZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://tests/packs/test_public_packs.py#L80-L84",
+          "version": "repo-lines-v1:sha256:04b9239518e2c274d4add73472ec4bffa43a3868fd88172408aed3ee4730164a:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjQ1NTQ3YjA4OTI5OTZkZmFlOTIyNzU5MjFkYTQyMmQxMzI5MTVhMjA3ZThjMjNkMGM0ZjE5MzVhNGNjZWQ4ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTA3MWYzMmIxYWQ3ZDNkM2RmODRjNjI2Y2Y5MDVlMDM4ZTg3MjQxODIxNjI2YTg3MjllOTY1MjhjYWI5OGRkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2UzYTM2OTc5ZWNkZDMwNGY3OWRiYmQwMGY4YzRkMDk4Yjc2YjgwNWU5YWY2ZDkyMDJlY2E2OWE0NTI5OTJjNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjgzZGNjYjllOTAxMmI3NzczMmZlMWNkMTgxMmMwYTYwYTAzMThkMzcwMGI0MDNlMGM5ZGE3Y2IzYmFiOTY5ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_37613d29deea478e874d2a6a0d621bf1",
+      "statement": "vienna_josefstadt_heights leaves out parts that start above the ground and parts without a usable height.",
+      "evidence": [
+        {
+          "resource": "repo://assets/geospatial_tiles/vienna_josefstadt_heights/transform.sql#L1-L4",
+          "version": "repo-lines-v1:sha256:df96297ded3b00e86c9ae0a30a44974b7340ed7d3d407c84327c387d73937ce7:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTliZDU5ZjcwZTY5ZGFmYTI3MzgzY2UyNWVjZjRkN2Y2NmYxZjU2MTliMDdlZWRhMGUwNmQ3OWE5NTcyOTc4YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDE2OTk2OTE3MzMzNzJjNzhkYmFlNGM4ZTFmYThmOTI5MTRiZGEwYTA1YjMwNjlhNGUwNTlhYzhkZTc5M2I1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6a508424d3bf4887b70354e9bd225fc3",
+      "statement": "An unknown unit or base year in the ECB or OECD source leads to a refused run.",
+      "evidence": [
+        {
+          "resource": "repo://tests/packs/test_public_packs.py#L66-L77",
+          "version": "repo-lines-v1:sha256:502f9870c0d988b9d1947b7f37c707f617801ada88560aeb59ce388bbfdd619e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxN2ZmZWU2ZjA3YjUwMzUxZDM3Yjg0ZTdiOTgzYWU5ODZlODVkMGE3NGI1ZTdkY2VkMGFiMTMxZDFmOGQ2YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzNDAwNzkwN2UzMjdhMGMwZDE3ZjE5NDg1NGNmNjM0ZTNkZThhZmVkYWUwMzM4NWRkOGMwNmNiZWE4MzE4M2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1YTA5MjYwMjlmNjU2ZDRhNmM4ODdhZTZkYTBkNjVmZmMyMTlhZDg4MmI4MDk0OGRkZDJkZmNhNDU5ODE2MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiMjU1Yjc2OWMxMThjYzQ1YjZhYTRkNzhlNzJlNjY5M2Y5ZTcxNzc1MmE1M2JiZDI2OTExYzUyZjcyNzYyN2EifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ff1ac4d3bb9147d1b4f8a0b374e1e45e",
+      "statement": "The GeoParquet export requires a geometry column with the unit GeoJSON, OGC:CRS84 and writes WKB with GeoParquet 1.1 metadata and the snapshot id.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/commands/geoparquet.py#L23-L23",
+          "version": "repo-lines-v1:sha256:eec5ad042fc218c34603539b28841ba0281fe23427a4072ffa935e31576dc435:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWVjNWFkMDQyZmMyMThjMzQ2MDM1MzliMjg4NDFiYTAyODFmZTIzNDI3YTQwNzJmZmE5MzVlMzE1NzZkYzQzNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWVjNWFkMDQyZmMyMThjMzQ2MDM1MzliMjg4NDFiYTAyODFmZTIzNDI3YTQwNzJmZmE5MzVlMzE1NzZkYzQzNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGU0MTQyZGU0MzE0ZDJjMmI1Nzc0Yjk3NGY2YjkwYmZjZmUxNzI1ZTg2OTc3YzFlOTFmNzEwYWQxMDZmMzM5NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGU2NGNlODEyMTkzZjYwNjE1MGQ4ZWZkMDdiNjhhYzEzZjY1OTQ5MWQ3M2RkMjMwODE3MWFjNmVmN2YxYjVlMiJ9"
+        },
+        {
+          "resource": "repo://src/metron/commands/geoparquet.py#L64-L66",
+          "version": "repo-lines-v1:sha256:a1d27bc40b3b9818b1c34d1eefa0c3224c52649a79ab62317265e0369675b43a:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA2ZjRhZTRmODVmMDFlN2IyMWY4MjIxNmZmZWE0YjU5MDhmZTU5ZGEzNzljNjk1ZmJjNmUxYzI4Y2U2YWVjYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTlkMzdkOGQyYjIxNDllNDIyOGIwYmQ0NTBmZjRjY2FjZGFiNzM1N2IxY2Y0N2JmNTEzMWRlMjNhYzc5MjBiZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWE1NmI2MjEwYjgxZTNjNDA1MGUyMGMxMjQ3MjVlY2Y0NTY1MWVkMjQ4YTg2NzY2MGRlMTgxMDUwMzgyZTg3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzJlNzgxZGZhMWM4Y2VhODRhYzkwMzAxMTc2MmJlMmNlOTI4OWUxOGI1MmQ3OTljZmJhYmIyYTRjZjc3ZTg2OCJ9"
+        },
+        {
+          "resource": "repo://src/metron/commands/geoparquet.py#L82-L96",
+          "version": "repo-lines-v1:sha256:f1a991b75e3b771c01b3f3f3168de0a42c009b70264a2a61b652301db2bd4247:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlNzRmM2FkNTViNzU3NTNjYzc1MzBlNmIzYTRhMTgwODY1ZWRkYTk3ZjJhN2U5MDlhMzM1Mzk2MDA1YWMzNTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1NzViZDBiMTEzYTQ1ZmRiZjQ3NzZkNDA0ZGYxMzc4Y2I4NzhiMzUzZDNlN2VlMzRmNmRmNmQ4OWYyYzI4NzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhYmNhNWQzMWMxNTUwNWU5ZDZjNTY1YjVjMDFiNzhjODRlOWQ1ZTQzYzA4YjUxYTEyYTY3MzZiYmEwYWQ3NWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhNzhhMTE3OWRjMDY2ODNjYjcyZWU0NGIxZDRmYzllN2ZhY2JhOTkyNzYzNDc5OTU0ZDE0NjQwYWJmMmFkNzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_24dc3210c53b46128156cfef4ce983d8",
+      "statement": "The export avoids DuckDB's spatial extension because it is downloaded at run time.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/commands/geoparquet.py#L3-L6",
+          "version": "repo-lines-v1:sha256:31ff9b6f6e9bf66b933bcd684803af798e55b6068c038fe66b4d7cd2667bf54a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDg0YjI2YmU4YTI5MDI5ZmNmN2MzYjFhMjBmMDBkYjY4ZmRjYzE2MWZkYjZmMmY0MDJkMzRmNzJkMTYwOTM0YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmUyZGVkZjc0N2U3YWYxZDdmMjQ0ODMwNTM0MDA0Yzg2MTYyZjcwOTNiYzBmMDI2ZDdiNTFiY2U1NzM1ODI5NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzQ0MGY1Y2MxYzhjNzFkMjQyOTQyOGU1YmU2NmJhNzNjMmQ2MzBiZTcwOTEwOWU2NjQxZjBjN2E1MDA4Njc2MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWFhZjc2MzdjYjZlN2U1ZGI4NWQ2MzQyNzQ2MDE0ZGYwNDFjY2Q1NThhOTIwYjI5ZWI2YWM3MTlkN2JhZjVjMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e1c192603fae4ffda20b2ae82c2b6958",
+      "statement": "The export refuses shape collections and coordinates outside longitude and latitude.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/commands/geoparquet.py#L74-L78",
+          "version": "repo-lines-v1:sha256:fa19a1aeec53c679dca85182fd7ca48a65e4d75e09e2221212276715f6a98491:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTdmZmQxODM0NzIxNTA1YTJjYTNlODIyZGIyZDMzNmVmMTU5MjUwZDBmYTA2YzZhMTQ0MTdjYTU4NWFjMjIwNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmVmZGU4MWNjYzE4NTM2YWEzY2E1ZmFjZDY0OGZiM2Y5YTVlNGQ2ZDMxODgzMWM3NzlkMWIxYzcyMTg0YjYwOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWM0Mzk4YjRjMzM0NTJhMDc3MjA0MmI4ZDcxZmU5MWNhYjQzYWVlZGJlY2I2OTVmOTRkOWYwYzc0MjNmOTdjNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWFiY2E1ZDMxYzE1NTA1ZTlkNmM1NjViNWMwMWI3OGM4NGU5ZDVlNDNjMDhiNTFhMTJhNjczNmJiYTBhZDc1YyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9ce9eac908be4c6aa77bc4154742d67b",
+      "statement": "Each ledger owner gets a separate directory and lakehouse created with umask 077, and an existing directory is refused.",
+      "evidence": [
+        {
+          "resource": "repo://assets/personal_ledgers/README.md#L12-L16",
+          "version": "repo-lines-v1:sha256:cd343c1a1b42a99e64b4612429172e1403a559a4cfdba4d7d28d65aa84473300:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGJlMDBiYTgwMjU3MjlmMjQ0NGZhYzcxNWE4NGM3M2U2ZGQ3ODkxZGI3ZGZkNGZmNjg5MmM4NzljMjdiMGQ2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODgxOTg1ZTgxMDZjZDY3NzY5NDU1ZGUyZWM2NDM5N2Y2NDlhMjJjNWU0NWVkMTEyZjk5MDAyZTk5MWQzNDA2NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDYxZjJmNmY5M2JjNmNjOWY2MTBhMzU5NTFiMDQ0NGU4NzgzODEyODU1ZWFhZDdlMzM5NzkzMDdmODRkNDkwZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzhiZWVjNjY1Nzg3MDg2OWE3ODUyN2NiN2M3YmQ4NWZhNTZiMGY0NDcyMjg2NTQwOWMwZDU1ZmY1NDE1NjljZSJ9"
+        },
+        {
+          "resource": "repo://assets/personal_ledgers/new_owner.sh#L6-L12",
+          "version": "repo-lines-v1:sha256:3a090854453b8627dfab735e120e468a8ace43c9f8eb8e5ec0776913c1fc1560:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWJhYjBlOTI1NmIwYTQwNTFhN2FjM2M1MDc0OGU4NzE1Yjc0MzhhOWExNmJhZmUxMzAxZDUxZGY3ODA2MTgxYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWRlZWZlM2FlOWU3NDg2ZWYyM2ZiZWQ1N2EwM2U2ZmIxNWRhMGMxNWUzNGJhMDM2OTRjZjA4Y2NjNWIxYTIxYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmFhYjZlNjIyODk3YWI1MjU1ZDU4MDM3YzJlMmZjOWRlZWNjODBlYzJkNmJlYzVhNDIwY2Q1MjVkNmRkYTdlOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://tests/packs/test_personal_ledgers.py#L72-L86",
+          "version": "repo-lines-v1:sha256:117103b6d45b430ff42525aff8da9b67350b8e32d83f5f6b3c3dda4cf5a40d8d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwOTM0Y2FiYTM5Njk3YjRjNGYxMDEwZDgyYWM4MGE2MzI0YTY1NWI3M2JmYTIzY2RjYzU4YjEzYmUyYjY5Y2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3MjY5NTIzOTUzYzcwNDVjZTg2ZmM5YTU1ZjBmNTY0Zjg0ZWEyMTgxODFjY2Y1NjgwOTM5MWZiM2ExMzc4NjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzODIwMDg4MDRmNWRlOThlNWQzN2Q5MDdhZmM1ZmI1NjMwOGVjNmVhYWVjODVkNTNmNDQxMGJiZjEwMjM5NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5OTEyYWE5YmZhZDA3ZjFkMWQ0NWYzZDllOWY4YzhmMDExNWRjNzRlM2FhZmJkMzI0MzU5MTljMDZlZGJhMDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_994ec147519d4327b0bf4daa7d14d7a7",
+      "statement": "Ledger templates are named asset.template.toml so that the shared lakehouse never builds them.",
+      "evidence": [
+        {
+          "resource": "repo://assets/personal_ledgers/README.md#L13-L15",
+          "version": "repo-lines-v1:sha256:130f677ecb4f7dc5d35159459cc06d00016ec6d211ae8acc9ec0ec02099ea950:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2YxMDU0MDc1OWZkYzE1MWQ4NTMwNDAxYWU4MTM3ZTk4MjdiOGRkMWJhYTkyM2M3NzAyOTIwZDViMzg5YTA0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjQ0ZDBiYWI5ZGZjZDUzNGMxMGVlMmI5NmMxODFmZmQ0YWY0MmVjYTM4NjUxZTQ3MTZhNjUyOGRkYzBjYTA5MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWM1YjA2OTQ0Yjg2OGMyMzMzNzRlOTEzMTEyZWI4ZDczYTJiZDYzNjg2MDVmNGYwNjE0NDBhYTg3YTAzNTQ0YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjgxNDI5MWJhOWNmMTllNWFhNTU2N2I4M2FjNjRkNWNhOTBkYWU2MmE4YmZjNWZhNjQ4YTFkOGY0ZjQ5NzgzOCJ9"
+        },
+        {
+          "resource": "repo://tests/packs/test_personal_ledgers.py#L89-L92",
+          "version": "repo-lines-v1:sha256:7dd3ea60dd235e3aa0d52e3dc988369f83a9c036f0e3b65130c03e5f09da606f:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzc4MDU1MTU4ZjI0NzBkMzA1MDcwYjMwZDJmMzEwY2EzZGI5YjQzZmEwZWE3OGEwMWEyNDczNTg1MDRkMDhmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGQzZTk3YmQ4N2RiMDU2OGZmZmNhNjk3YWY2OWM1MGE0MTU5ZmZjNDNhMzIxZWZiOTA0N2U4NDUzYzViNGYxMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2Y0ZTY5YWIzZmY0OGZkMzZlZDU1MmI4ZjcxMTM2M2Y0NmZmMjIxY2Y4YzExY2UwOGIyNmE0Y2UwNmE1Zjg0YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjZmODA1N2M5NTg0YzgwMjhjMzI3ZjdlNDNmODc4NGQ1YjA5M2YwY2ZlZWRlOTE4MzU1OGJhMTgzN2RlNWNkMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2f4cf016621a4c8e873db5fcb243486c",
+      "statement": "In a ledger an IBAN is allowed only in counterparty_account, purpose is scrubbed, and only four characters of the own account are kept.",
+      "evidence": [
+        {
+          "resource": "repo://assets/personal_ledgers/csv_camt/asset.template.toml#L51-L55",
+          "version": "repo-lines-v1:sha256:7f83d48a67f87e0e7e230b21b6805403812f200ab9bd15c8e4f3af5508570e8c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDk3YjBkZGI2M2E5Y2UwYzI4YjUzYmIzY2E0OGNjODk3MzIxOTA0ZmU0Y2M3MGQ4NTZiMzNiM2I1N2ZlY2E5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODQ2MWNhMjRmNmQ5NGExMGEwNDE4N2NiOGQyNjUwZjQ1NDQ2NTFmZDNlZTU5YmM1ZmUyOGM2NTI0NTVjMzIxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjBlNzgxOTllODZhZDFlMjA3NmFjYjVlM2ZmNjNiNWY3YzlmMGZhOGJjNzllMTBmYTE5ZjQ1MjBlYjJhZjgzZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWUwZDE5OGZjMjA2N2YwMjdjZGMyNjQ5YWI2NjI2NWIyMDNjNDQxNDM4Y2Y3M2JiMGNiZWE2Y2I4NjA2YTI1MSJ9"
+        },
+        {
+          "resource": "repo://assets/personal_ledgers/csv_camt/transform.sql#L18-L20",
+          "version": "repo-lines-v1:sha256:427721b96995943676bb152159da82a604ab86e2e731d8ea73a356db3a801d5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmEyYWM1NjViNDY1ZmYzNWVjNjgzYzM2NTU4MTdlYmEzZjQ5MWIwZGVlOTc1YmMwMjczNWE2ZGFmYzIyOGUxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmRkNDkyMTJiOTkzYjU5YWUyYmExZGRmMzU4NzRkZWJkNGNjZjVjNjM2MzQ1OWQ0OGQ2MWY0OGU3ODllNmZjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzcxY2QzMDNkMjNmNDc5YjljZWRlOGIxOGIwNGExZmMwOWU2ZGNhMmNjYzdkNTFhMGIzODBhNWZhNDExMGFjYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWY2YzU5NzRkODE5NjkyMTA0M2I5MWJkMmNhZjFmOWNjNDU5YWMyZTYyYWMzYjQxMjNmMDA2YTYwMWYyMWFlNCJ9"
+        },
+        {
+          "resource": "repo://assets/personal_ledgers/csv_camt/transform.sql#L8-L8",
+          "version": "repo-lines-v1:sha256:2d8470e8de83b6162745a083994828a613ee34b363022a870f64daea6cbf0e2e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQ4NDcwZThkZTgzYjYxNjI3NDVhMDgzOTk0ODI4YTYxM2VlMzRiMzYzMDIyYTg3MGY2NGRhZWE2Y2JmMGUyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQ4NDcwZThkZTgzYjYxNjI3NDVhMDgzOTk0ODI4YTYxM2VlMzRiMzYzMDIyYTg3MGY2NGRhZWE2Y2JmMGUyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWFjMmUwNDlmZGUyNjk5OGI5YTNkZTU5MjQ4MjFiYTRkN2UxZTFhYWI4ZWQ0MGExMTkxYjc2OWYwOTA1NzY5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzY3OGYyODJiZGExNGY3OTJlMDBlMmM0ZmM4MzBhNDk1NjA1Y2MyNzM3MjkyY2U4OWIyYjk1OTk5MDE2MGFkNCJ9"
+        },
+        {
+          "resource": "repo://tests/packs/test_personal_ledgers.py#L95-L117",
+          "version": "repo-lines-v1:sha256:a30da847d567aa334514c5f13ebbff44b080507598dd1d82059cd083c1a285d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5ZDc4OTg1NWZmOGQ5NmU3YzQxZDc3ZWFhODE5NjQ0NDVlNzcxNGE0ZDYyZGVjZjNlZDZkYWJlNzg1MjYwYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiYWY4OTA4NjlkMWE4NDQyNjQzZmY4NjlhYzU5NWM4Y2RhZmUzYTA5MDU0ZTFjYWZhYTBlOWY4YjFmMjE1N2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1ODZiNDQxMzA4YWNmNDc4NzRjZTZmMmI1NTcyYTgxMzFmYjlkNTJhYzVkMzY1YWJkMGNhZDk4MjYzYTA5OTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2MTIzM2FlOTdlYjAwZjUzMGY4YTY3YTcxYWZkNzQ0MGU1MTE3YjFhZjk1NmY0MjQ0OTE5ZDIwYTJkM2IwNDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c425a05cc3da4b8bb8dd48b9d5c9a7b8",
+      "statement": "Ledgers set max_shrink_ratio to 0, so a shorter statement is refused.",
+      "evidence": [
+        {
+          "resource": "repo://assets/personal_ledgers/csv_camt/asset.template.toml#L66-L67",
+          "version": "repo-lines-v1:sha256:66c67ea1b3dbdcf4c5ff609c2e01d6c166b35ccf2a8b9e32cc11c45946c2fa14:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTZkMjgzOGFkODQ2ZWRkN2NhMzhhYTExMmUzMGIzYTFmZDdjYjU4MTA0YTM3MzU3MGY4NzgxMTVkNDk1NTlmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzg5Yzk0Y2VmNTM1NjMwYThlN2VkODlhOWQ5YjRkZmEyMDI2YjNiMTQ4ODcwYjcxNjJjNmNjOWM5YWExZjhmZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGE1YTAwYTdlM2IyNjk4NmU1OWExN2VjZDg2YTkxZTNiYjk3MWI2Yzg1ZjVmN2EwMGVhOWNlMDM4OTI5ODdhZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjM0ZDMyMTRhMDFkM2YwOWU4ZDk1NzVjZWZlZGYwMGJlYWIwNmUxMjY4ZjM2N2Q0YWMxNmJiYjVkY2IxYWFjYiJ9"
+        },
+        {
+          "resource": "repo://tests/packs/test_personal_ledgers.py#L129-L135",
+          "version": "repo-lines-v1:sha256:dd2509fc9097ac6bf58257f1c37033937ca516469db55b4d60bde49e42a1c6ea:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODUzOGM5MmI3YTVhZWQ2ZDMyYTdiMDU0NWI5YWI5MjI5ZDMzNTgwYzg0Y2NlYmEyOGM0MGQwYjJiOGNmMjM4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTc2MTY1YTU1OGFlMDc3OWI1NWUzM2E5M2RiNWRiZjEwMTJlMzA0MjZjYTI0ZWNlMzk2MDg1Y2MyNDg1NjM2NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzAzNGQ3MjMwYmNiMWIxMmY0ZGYxN2E4ZjhlMjI5OWFkMWQwNjhlM2RlNDAwODYzYzQyYjUxM2JkMjM3ZGFhZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjY5YTJmNzNlYjkyY2M2ZDIyNWQyYWJlODFkMTI1ODM2YmFiZGUxYjQ0ZjZiYzA3OWZjOGM5MmVjYjBlZTA2YSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0f6f16056ad341c7a9eec728e1ec5037",
+      "statement": "The CSV ledger makes an id from the whole line plus a row number, and leaves out transactions that are not booked yet.",
+      "evidence": [
+        {
+          "resource": "repo://assets/personal_ledgers/csv_camt/transform.sql#L2-L7",
+          "version": "repo-lines-v1:sha256:65488badc97632e9133bff1d85ba1f9d12cf15d463336797434737ec10a4129a:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTc5Y2Y1Mjk2ZDlkODVjNWE1NTIzZGJmMDhlMjZmZDZlNTQ1NmMzMjE3ZDE4NGNhMDE3YWQ4NmFkMjIxNGEyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQ5MzU2MjA2NTRlMDE5MTAyNzcwYzgyMmY5YWYzN2M2ZTA4MTMzMWIxZDA2N2IwYTMzMGJjY2ZhN2Y5ZDcwMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjEsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmQ3ZDcyMjQzNjRmYWQyMzdhMmYzMGJlOWNkNTdjOWQ1NThjMjUyZGM1NDI1Y2JmOGY2ZjhlNzMzNTVlYmVhYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWNlYTM0YTI5MzRlZDMxYjIzNWEwYjdjMjFjNjQxYjgwNDExNjRlY2ZiNDg2NGJiN2FhMjQyZDc5Y2U1OWIyNyJ9"
+        },
+        {
+          "resource": "repo://assets/personal_ledgers/csv_camt/transform.sql#L22-L23",
+          "version": "repo-lines-v1:sha256:1cb209557ef57123a699bc6b876eeb9e978f7790afff6558eb2873f48ccf1549:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjlkM2FiMDM4MjA2ZjNlNTkzYmE0Mzc2MTUzY2YwZGRkZjIyODNlZWRlNzJhM2ViM2E4MjU1NWRiMDlmMWM4ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWU0YWJhYjQyYWEzYTlmMDc2NDEzYzdiM2ZmNWU3ODI2OTQyZTNkMzZjNDVlZWQzZDIyZTY0NTgxNzEzYmVjZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjdlYWZiZjJmN2Q5MDVkNDkyOWE2ZTA1Y2E1ZWE3MTQ5YWY2MWFhNjU5ZDk1MDRjZWVmNWU5MzIwZmE3ODQzNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_bf57801cdf90412b938400e81c4365ba",
+      "statement": "Noesis is declared as a reader of seven columns of macro_vintages.",
+      "evidence": [
+        {
+          "resource": "repo://consumers/noesis.toml#L1-L34",
+          "version": "repo-lines-v1:sha256:90d7d10e4c2715332b1e763a127ce9aee0fd49b779ca71fd9535fcda9c0485db:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0MDdmNDhiMWMwZjI3ZGIyNTk4NzlhMGM2Y2UxOWZhNWI3Mjk2ZjVhMWIwMThmMmY5YmRjY2MzNTM5YjBhODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NmQxMjYxZTgwYmRlMGM5Y2E1OGVmODQ0ZTJhODExNTdmYzViYTM5Njc1YzhiNTE0NjE3ZmE4ODM0MGIyMzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-23T21:23:43.898Z"
+  }
+}

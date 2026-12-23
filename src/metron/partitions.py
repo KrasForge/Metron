@@ -8,7 +8,7 @@ values = ["DE", "FR"]     # or, in place of by and start: a fixed list of its va
 same = ["prices"]         # names in [inputs]: partition p reads only partition p of them
 lookback = 2              # a source with {from}: read so many partitions before the newest one again
 
-Every snapshot still is one ``data.parquet`` with the whole table (docs/architecture/0003-partitions.md). A run that
+Every snapshot still is one ``data.parquet`` with the whole table (openwiki/architecture/partitions.md). A run that
 builds some partitions copies the others from the snapshot before. A table without ``[partitions]`` has one, ``*``.
 """
 

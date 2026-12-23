@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:2491c72391017f7752474df436e22e8c78bb25b9a2d5918a9f1752d4ad990c3d",
+  "claims": [
+    {
+      "id": "claim_f185225060c34509b6752f72cc694af7",
+      "statement": "A run stages files, audits them, and publishes only an approved receipt; a refusal raises before the catalog is touched.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/refinery.py#L62-L73",
+          "version": "repo-lines-v1:sha256:f8c7774f2e8df0bb99089ff32e6f13fe5ef5b12e44e935133eca8868dc794460:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3MWNiMWY5ZjUxOGI4ZGIwODg4ZDczNTBmYjc3Yzk3NmY5ZjllODk4ZTdkZWQ2NGFiZDdkOTJhOTJiYjE2NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiNjdiNTkzNzVlODM0ZTE2ZjUzYjliMmVmMTU5MDY1M2E5ZDQ1ZmY2YzBhYzQ5MTNiZTgzOTYwZmM5YjdlOTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmYzI0OTZlZDZlYTVkNGNlYjE2ZTFjMjI2OGU3MDg3ZDJhMTc2M2Y4ZDY3MTZkNDdkZTQwYjc3MTZjOTgwMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1OTk0Mzg3YTMzZDk4NTlhZDM0NWFhYzU2NGVhOGMxZWU5MDdlMDZkYjg2YWVkNzQxNmRkNDE3YmZkYzcxNzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_50082679c7a240f7866879b89b76eff2",
+      "statement": "Conservation is checked by counting rows in the written Parquet files: rows in plus carried must equal rows published plus rejected.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/refinery.py#L331-L337",
+          "version": "repo-lines-v1:sha256:863320982ef7f7a0e44cd96449bf0f677ce581a3b810d9ac60e2187adea3c6bf:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWI4ODJlN2I5NzkwMjZlNDRjNmFhZmU2NWVjMTliZTRhMzU1OTM4NWZjNDZlZTBhZDg1ZjNhOTA5NjA3NTA0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTQxMWRiNzhhYjlhYWQzZWNkMjE1NTlhNzlkNmY5OGZiYTEwNTY1Y2UxMmRjY2Q5NDlmOTFkODJiZGZmYmJjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmY1ZTNiYzE3NWVlZWIzODFjNjRjOTYyNDQ4MzBlNjYyMzNhMTk5ZDE1ZGI3Yjg1MDUyMGI0MmJkMTY2MTI2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzY4NzMzNmExMDY5NTcwZjk3MTU2M2IzYWQ2MTA3ODc0YTkxODc2YjE0MDAzMmE5MDIwYzdkM2QwNDIzOTFkMSJ9"
+        },
+        {
+          "resource": "repo://src/metron/wap/audit.py#L59-L74",
+          "version": "repo-lines-v1:sha256:9c170a8702b2c4dc978ad670a917b24d897a7ac822b02a722a2c5b38463ee3b9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhMmM0MTg4MjJmYTU1NmQ0YTRkYThhMzA0YTRiYzg2ZWZiYjI5ZmYxYTE2ZDQzOGYzOWNjMWViYzdlZmJhYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ODhhMjM4ODY4NmZlYTJiNTZkNTQ2YzM3M2Q1NzBlMTA0NjA2ZGJjMjA5ZjE5Y2IxOGUxYzdmNjgyNjEzMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0NzFkZGVlMzhlMzM4NWIzNzg1MDAxZmQxN2QwOTE0NWRiMGVlYzM2YzVmMzBhNjQ2OTY1OWU0ZDkyNTMzMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzZjdhMTVlNWQzZDhjMjkyNGQ2MmRlYjFmOGEwOWI3M2MwY2U3NTQ4ZjBhOTNiYTVhNWU5MGQwOGQ0MjdiN2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_56f2032996dd433fb6c0f02e18af222f",
+      "statement": "Metron traces source row numbers through plain SELECTs, CTEs and subqueries to count rows the SQL leaves out.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/refinery.py#L301-L304",
+          "version": "repo-lines-v1:sha256:63bd979869f4164e6d31a644fec1c45db9498a6639fafa1855865fe28bff1ef0:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWM1Mzk2NGQyZmZmMTRiOTgwZmJlODU4NDU3ODA2M2FkOGVjNjRkMDllMDkxNzQ5MWNhNDlkYzVmY2Q4ZGY4NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDhkMTk4YTIxNmU5YzgxMTlmNDNjMTU1NjZlM2I4OTVlNmUxODA2NzRiODJjMTQ2OWVhNDI5NGQ2YmRlY2E3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWI4NzIxOTU1ZmViMWJmMDAwMDJlMTQ3MDgxZjBmMmY5ZmZkMDdlOGFhYTYwMThkNGI3NzRhZGE3MjkyODdiMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjE2Y2U3NDdhMGJiOTlhZmYzNTA3YzEzN2EwNTk2NjMyNjM0NmY1Yzk2Njc2ZTU2ZWNmMjMwMDc2NzEyNTkxYiJ9"
+        },
+        {
+          "resource": "repo://src/metron/wap/rows.py#L107-L143",
+          "version": "repo-lines-v1:sha256:b37e7c9a2f03285cc28a77c0deb29e14faf02eec1098b8c12ea0b4a1c9e406ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1OGMzMmIwY2RiNzg3NmQ5MGNiMDQ4MWEwYTkzZDBhNGI0MGUzZTJkNDBmYWNmMzMzN2U1NDBhMTY4ZmVmYmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMzRhZjQ2ODkzYzhmZmExZTk4MDI3ZGM1ZDQ5ZTljMjc0ZjUzYzc1YzcwMmE5ZDJlNzI2NjNhYzVlM2EyZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2NThkNzE2OTQ0ZTg4OGFjNjBjZjlhYjkxMzUzMDMzYjIyZjM4NWMzYTkxN2RiNTQ1NmFhZDIyNTdjYTUwZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmZjEyZDAzNjE3NTIyOTdlNzQ4NmQzNGNkYjk4M2EwNjJkZDA3NzY0MWRkZGFjZDI2Y2E0MGIyYTgyMjQzZDcifQ"
+        },
+        {
+          "resource": "repo://src/metron/wap/rows.py#L45-L54",
+          "version": "repo-lines-v1:sha256:1d659d4effb76c6611d0808a119f5f44ab8311933412aaf6838976d04c7f5c06:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2Mjg5YjgyYzZkYzIyM2NiOTcwNDFkMTFmNWMyOGY4OGZkZWFhMThlOTcyM2FmMmYxZjI5OGQ4MzFkOGY4MjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1YzVjZDJjMTNjZmFhZDcxN2ZhNzVlOGE1ZDkzOWUyNjFhOGVjOTJmZmM2ODczMGM0ZWViOTllM2NlYjBlZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzNTBkYzQ1YmJmMDZlM2Y4NDZjZmQ0YTBmZjAzMzFiMzcyY2MzMGYzMThjOWU5MjI2N2ZmMTU4MzhiNzY4ODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2Njk0ZmNhYTkxNzQ3ZDhhZGIzZWJjMDc1ZTgzOTY2NTQ0NzBmMzJhZWVlYjFhMzFhZTkzYzYxMmY3ZWRjN2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_20fdd81cd52546078dad1a9577e69415",
+      "statement": "SQL that leaves out source rows, or may do so uncounted, is refused unless may_leave_out gives a reason; tables with inputs are exempt.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/refinery.py#L340-L342",
+          "version": "repo-lines-v1:sha256:642c95aec33fb63eb7b1fe2f8031dac5b8def9f8ea6d03f619287da1c4691e58:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWFjMjVjOTZhNDU4ZTdjOGIyOTNiNGE4ODU2NjhjZTU1Njg1NzNlNGJhYTAzYjk5YjlhOWU1YzE1MzEyYjExYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjVmMjc2MzVjNzI0NGUzNDA4MjUzM2E0MjM5MDc1YzA1YWMwMThlMzg2ZmQxYjhjZWUwODI0YjQ5NDFhZmYyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzZlMzFhOTgxYzdkMDQxYzM0NGFlZDBmMTUzMzJjN2JhZDEzNDQ4MjQyODEzZmI3OTJmYmNhNjlhN2JkMGIxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTQyY2RiMzg2NDFiMzcyMzkzOTA3M2JjNGI1MTY2MjJjMWMwYjM3OWJiYzkxZTUyM2FlNzQ5NDEyN2ZlM2E1MyJ9"
+        },
+        {
+          "resource": "repo://src/metron/wap/audit.py#L77-L85",
+          "version": "repo-lines-v1:sha256:4e885dd2f46c68fa29129c4bb5a6344fc03447c54d90bde9d6e1bcba67b16cca:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGVlYzYzNDUxNTFlMzA2MzM5NGU5M2I4ZmM1Y2MzMTYxMDAwMGRlNWQ0OGI1Y2IwZjUyNWM2YzQ1NjE3ZDQ5OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDNiYWVmZmU4MzdkYmFkM2ExZjBiMWQ2ODBhMTQ4ZDIyOTQzOTNiNGE2ZDcxZTU2MGZmZjVjMTQ3MzVhYzQ1YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTViMTc4ZTNhMzk0OTc3YTk4MGJjM2E3NzU3YWExZTAzZWU2MWUxMjQ4Y2VkZDlmNzFkNjI5MmFhYjVmMzFjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzIyNzcwNTIzZGRiY2Y5MWIwZjA5OTkxZWQ1YjVkODk0M2U3NzQwMTQ2MzdjM2FhMTg2MDk2YWNlOGY3MzMxZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3b3da212ea33490ab4062d52b39286df",
+      "statement": "CSV is read by Metron because DuckDB's reader guesses and can lose rows; malformed lines are kept with their line number and rule.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/sources.py#L160-L177",
+          "version": "repo-lines-v1:sha256:a1b4cbeb41b3fa36ad66cafae6e0eab703536aa5ea1bff723937f1131e47d02d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMDgwYTBlNWQ0YTJjMzQ3OTRmZTBlNThkNTg5OTNlYTRhMmNmNGRlY2VlZDA5YWE0NGRhM2VkOWQ2YTJmYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzMjNiYjIwNGJmYzhlMTVkMGE1ODgyZmEwY2RiNTA3YjZjYWI2NTUzMDQyODMyNDFmY2MwOGU4MjA0ODMyMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyZGJiODZhYjg1OWYzMTVjZTZiN2RiY2Q1N2ZjNDBmYzFmNDdlMjA5YmY0YWMxNzI1YjY3MDYyNWU5OTRiODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmYzdkOGM5N2M0Zjc4YThlNDNjZGQ1OTU2MmY3YTJkMGFkZjQwM2I3NTg2ZGQyYzFmYWNmMmYzNGRjNjI3ZmMifQ"
+        },
+        {
+          "resource": "repo://src/metron/sources.py#L3-L9",
+          "version": "repo-lines-v1:sha256:cbdb5f1101763b9cb98a4a730c75c8c7b32c82760e271ae17c737a627fceee0a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGQ0MzQwNWI0ZWE1YzNjNDcwZDNmNTM1NTJkODkwYTE0MmMwNDFlNjFmYWE2ZWEyYzUyMDU5NjIxOWIzZWQyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjRmOTkzZmVlOWY1MDNlMjFiZjNiODIyY2U5ODZjMWM1MDczMDFmYmNmNjU5OWFkZjI2MmQzOTZkMTM2MzMwMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmMyMjg0OWJjMzhlNzBiZDBjN2M0YzcxZTc2YjA0NjBjZWJlM2Y5ZGJjYThiMDRiYWNhNTczMmJkYWNkMjMxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGFiNDNkNjQxYzgwNzk3M2MzODI5MjExNWRkNDgyYTdmZDgwZWExOWM5YWJkNDVhMGMxZjc0ZTEwMzY2Mjk3NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_122c6d6b4d6440e5b19017da99b51b47",
+      "statement": "Downloads must be https and are limited to 500 MB.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/sources.py#L32-L32",
+          "version": "repo-lines-v1:sha256:253b51abfb18dec10700711b69c19f4ffc0b13f27da985796565cfa507bd44c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjUzYjUxYWJmYjE4ZGVjMTA3MDA3MTFiNjljMTlmNGZmYzBiMTNmMjdkYTk4NTc5NjU2NWNmYTUwN2JkNDRjNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjUzYjUxYWJmYjE4ZGVjMTA3MDA3MTFiNjljMTlmNGZmYzBiMTNmMjdkYTk4NTc5NjU2NWNmYTUwN2JkNDRjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODAzZDA4YWU4MmFjM2RjMDI3OTg0YWU4NTEwMTc4ZWRjZGFlMzQ3MDNlMTkwNGM1MjAzMGQzM2ZhOTRjZGNiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWMwNDZiNWRhMmQwOTg3NjFkYjQzYmNmYmMzNjk0MzQ0NDFhMDdhZGJmNDJkMzRmNzkxZTcxYTk4MDNhYWZhYyJ9"
+        },
+        {
+          "resource": "repo://src/metron/sources.py#L63-L70",
+          "version": "repo-lines-v1:sha256:9c346595c4177e025affd780ed30dc10f9edd1a842ad2bc63769f0edc3841f70:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjdhZDMyYjIxYjRiOTAzYmRjNTgyYmIyMjAxYTEzNDU5ZDczNjcyYWNlMjRjYjU4NjE2MjVjMGQ0MDQ2MDFmZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWIzMzVmZDAzYTUxMDZmOTkyNWIzZmM5YTE2NzJjYTdkNjVlYWRkMTk2Mjk0NjgyOTBlOWRmYWQ5YmVkMmY0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzJiNGJiNTZkNjAwZDg2NmVjMjc0OWE3ZWIxZjk5YmVjYTNlY2Y2OTUyNDE2YmZlZWYzYTFmNDc1NWZlMTk0MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDY0ZGFjOGEwN2EwNmY4ZWEwYTIwNDExNTk5NzJiODlkNjc0NDAyOTQ5ZGU1NGFmNjJmYTkzNDhjNzRiYjVmNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_dfdaec97085f470984a3d91e66568e9f",
+      "statement": "Each row gets the first rule it breaks, in the order missing column, hygiene, type, required, event time, partition, foreign key, repeated key.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/wap/rows.py#L220-L250",
+          "version": "repo-lines-v1:sha256:25dd015a3e11f053ebc03227ba84019043fa757ce1696b1317c7f7cff8df7f36:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhNTExYzcxNDJjZmE1YWJkN2E3MTBlNWI1Y2EyMmVjNzhiNDZiOTY2NzA4MTZmMjVlNTZjY2RjYjNjZjI1OTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwM2UyMDM5MWMwZjVmODFlNWEyYmIzNzllMTMyZmIzNmRiNTlmZjhmNDliZWZiN2NmMzI1ZGRkMjM0MjZlYTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlOTg3MzdlMDU5YmZlODRlZDJjODI1YTkzY2JjOTlkMjEyOGNlNDFhZWM0MGViZmY1MjE1NDEwNzk4NWI3NjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3MTI4OTZhODBjZGI3ZmU4NDkwYTVkNjNmZmU1YzljY2Q4MTE2MjcxNjdkOWYwYTE4ZDFhZTkwNWQ3OWZkZDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8c8f3b7af1894efeb0fb9b2223aa4763",
+      "statement": "Type conversion refuses fractional integers and non-finite numbers and converts timestamps to UTC.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/wap/rows.py#L157-L167",
+          "version": "repo-lines-v1:sha256:9ecdfa11a930707f84a09d9354a9a27b8f1b3812333d630b7336a461f219c58d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0YjhlN2E4MjFmMjcwMWJkODdlM2ZjMzRiNTU2NzdiYjgwMTZiNTg0YzFlZTFmOTIzMWU4MzY1YmI5ZDJlZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNzgwYTM3ZjM5OGNlZWY2ZDI1MTFiNTFiYjk2NWQwMjE0MzI4ZjdjMDFhYThiNDY4ZWVlNzMwMGQ2OTYzMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4ZmFiOGU1NjE4ZjAwYzkwYjU0OTE0M2ZjMDcwYzQwMDExZmQ4NWM2NTg1ODFjZTFkMDg2NjU1MTcwMzcyMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1MTc2OGI3OTE2MTUwZDFkODA3MWYzYmRhNTEzYzQxMDZkM2Q3YTI0M2QxNmNlNGZhNTU5OWMxM2I3ZjBjNjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_373ddb6b42e648da95b59616c0e88f76",
+      "statement": "A secret refuses the run regardless of the quarantine ratio, and the quarantine file holds [removed] in place of the value.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/wap/audit.py#L102-L108",
+          "version": "repo-lines-v1:sha256:a79aac865af3dc03cea16eec8f34290bd91b222e448d8f7bb7ad7746fd8f91a2:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZThlYmQ1NzA4YjJjMzU0MGU4ODM1OTgxMmM0OTkxNjkwZDg1MjkyZjNjOTJiZTU0NDEzZjg2NDc0ZTk3YmY4NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDJiNzhjNmMyMWY5ZGNmNmVkMDkxNWVhNjY4OTIzZTNlYjhkMTg5ZGI3YWU1ODBiNTVhMzI1YWYxZTViNDE1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTJkNjhkMzAzYWU4ZjA1ZWFlNzNhMDdhYTE4ODhmYTUxNjdkNjZiMmE0ZDA5NGQxOWZiYjM1YzUxMTlmZDU5NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTc4ZGM2Mjg4Zjc3MWVlMzBlNzZiNTM1NDAxMGVlN2FkYTIyMjU3YjNiYTk4ZTNiZWMwNmUyNzYzOTMxN2U1OSJ9"
+        },
+        {
+          "resource": "repo://src/metron/wap/rows.py#L262-L274",
+          "version": "repo-lines-v1:sha256:e289860a8bc7027b3a1da433bc6209cbe2defc5cf78a92f276cd78f1e3e6da1b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1ZDQ5NDMzMTQ2MzNmMzlkZDQwMWJjNjI0NzM5MjRlOGFlZGRiYjNiZjkwNDZjMDQ4YmU0MWQyMGJhYTk4YzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2IwOGI0YmE2ZTJiYzQwN2E3MDBmM2EwYjVlNTNjNDQ5OTc4MjM5NzE5YTRjMDE0NDQ1YzQ2NDA4MDcxNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5OWE3M2I4N2Y0MzY5ODlkMWNhMmM1NWVhMTIyYjYyYTY4NWQ2MDZhNDI5NmE1ODg5ZjFlNmFlNjM3MmViNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5Zjk4ZDQ0M2ZhYWRmNTExNGE5YmRiOWNlMjg1YWZlNGM4MDRjODk4MThhYzNkZGYyNWY3ZDY1NzIyNGUwNzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_40195d207957492d90c6baf10ea4422c",
+      "statement": "Drift uses the Kolmogorov-Smirnov distance with a chance bound that keeps tables below 15 rows from ever raising an alarm.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/wap/audit.py#L177-L191",
+          "version": "repo-lines-v1:sha256:002cf3c761f6ee47b3f8d752be597e59c698d990bd44be01341af10a2cbcfd63:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMTE4NGRmYjAzMzY0OTg2ODY5NWVkZDdiNTZkMWJlN2FmOTllZTBlMDM0YjQxNmZjMWNmMmIyMzM4Y2YzNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkNGZhMTgxYTMyMzQ3ZGNhMzg0NzhkNjExOWRlMTliMDcyNDMyMjYxMjc0MzFjNGQyZTU1OTY0MjM4ODJjNzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhYjMxNDgwNmYyOTEwZWQxMTRjMTJmMjk2ZWM1ZDA3NGE5NGEwYzY2YWFmNmU5NWIzNDVkNWMzMGZmNzZmMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/metron/wap/audit.py#L5-L15",
+          "version": "repo-lines-v1:sha256:342836242393e239d5f649786cb5a5f70c7cc07e8c5e334bb04965ce2579b8e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhNTZkNDdiNWUwZjA3OTMxNzdlMDc4YTgxMjA2YTdjMDY0NDExNTIzMjIzZDU2M2Y1OTQ1NWVhNDZhMDAwM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkYmQxMGU5YTJhYzgzOTE2MDc0NjA1YTgyYjYwN2Y0MDk0ZDEzZjk2YWJlNGQ3N2EyYTkzY2ZjNGFiNzZkMDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1NmU1MjJkNDRiZGY5ZjM4M2YxMzZhNGVlNjE4NzY4OGNjMWNlMzFkZDhlNGJiMDhlYTFiNjNjYWFkZGYzODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhYWY3NjM3Y2I2ZTdlNWRiODVkNjM0Mjc0NjAxNGRmMDQxY2NkNTU4YTkyMGIyOWViNmFjNzE5ZDdiYWY1YzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_557bba5752794cb48785d7bdad5ffb39",
+      "statement": "Default size limits refuse a loss of more than half the rows and growth beyond tenfold from 1,000 rows on.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/contract.py#L66-L73",
+          "version": "repo-lines-v1:sha256:aae1e6c2fa13fd3f78e0f2c69b8781e57dc0cfd7e308d87a630c443f85c61132:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTYwNGMyNWE1MjRkNjk1MTQ0ODU2YTcxZmU2M2VjNTMwMGU3YTllZDgxM2E1ZDA2ZDY3ZTBjOTUyZGFhYmFiZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2MxMTJjZmRiYzc3MWJlNDRmYTZkZTA5ZmJlNjNhNWE4NzY4NjE4ZThkNGM5MTQyOGJlOGZmYTQ4MGVlNTAzYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDRmOTZhNWZkY2Y4OGIyMjM4MTUyYjI1Mjc2NDIyZTFjZmYyZWY0ZDNkOWVlNDllN2JjMzNhODY1NzhhZjYzMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmNlNjI0YzkyMjcyZmNhMDQ5MWQxZmQ3NzVmNWJiODE1MGZjNzk0ZjU2YTg2ZWNmMmFiZjQ5NzJkNWVhMmRkZiJ9"
+        },
+        {
+          "resource": "repo://src/metron/wap/audit.py#L159-L164",
+          "version": "repo-lines-v1:sha256:6672858927ea63a45cb6aacdc767460fa6d9b3211b17536b975ef496a7516678:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGEwMmRiNTU1NzY2ZTc4MDM5ZTFkNDE5OTcyZjkwNWIwMzIwOTJmZTU3MGNjNzA2M2MyYTI0ZWJkYTE1NDEwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA5YmI3YTBjMGZiMDZjNzQ5YTdmNjMyNWFlYWVmZDM0NjQxNzgzYTc4YjYzODAyNDI0NzQxNTVmNDMwZjVjMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWVmM2U3M2I3NzMzMmFlNzI5MDMzM2I4MDhjODkyMGMxMzUxNTA1ZDgwNTA4NDExMTk0NjM3Y2U4YWY4ZTFhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDFhZThkZmU0NzdlNjgzMDBhODFlOGI1ZTE4MmQ4YjkzZGZkZTRhZDc3M2Y3ZGExNGE1NjBjYzE2NGJlZDZjNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_10d1430d6ab14119b2397991662ce87d",
+      "statement": "Rejected rows are moved to the quarantine directory even when the run is refused, and a run that finds the same good and bad rows writes nothing.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/refinery.py#L249-L274",
+          "version": "repo-lines-v1:sha256:7314724654c0e89995d348211a89269ea19de511d4352231e21ffa4b85f9c803:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1OGRlNDMzODI0MTJlODE4YWY3ZTc0YTAyZTVkN2FmZDJiYzBlNWYzZTYzMmM2MTlkZjllNjczNmJjYjk3MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyNTQ2NThiMzIyNThmN2FlMTk1MTJlZjNhMmZlN2QzYzZkZGRkYjJkZWQ0NDFjNmYyNjg3ODM1YjNmZTg4NTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhOWM5NmM1MjhjYjRhZTkzYjNmZjI2MTM5NjA5OGIyYzVlMzIwMTE3Y2RmOWFjN2M0NTY2NzFjN2E3Y2RjMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzN2U5YThkMTQ1ZmJlMGIzOWI1YTE0NjFkY2JkNWQwNTk1MDQwOTIwNTYxYTEyYTgyMmUwOGJmMGI0OTRhODQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b75c3c4cdd5245508b6c514570447fae",
+      "statement": "Receipts are signed with HMAC-SHA256 when a key of at least 32 characters is set, and unsigned receipts are not trusted where a key exists.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/wap/receipts.py#L23-L44",
+          "version": "repo-lines-v1:sha256:29750f8dda4cbb340c8c59ef25a185ad7429082a4430c685215ff6724d18f575:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2ZjM4NGVhMzczM2NiOTU2MWU5OTRmODRlZGE4ZjhhZmZjZTc1NzBmYTkxNzY1NGQzNGU2YWFkNDBhMjkyNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwYTFkNTI4NGI5NjI0YjgyNDg1OWU4ZTQ3ZDI1NzU2Zjg1MzZhOGJlMTI4OTZhMmQ0NzhmZDA2ZTllN2RiZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxNzkyZTdjYmI2YTdhZWIzMGZmY2ZkM2ZhNDg3NWY1YmQ0MzliNzE2NTA5MDA1YzM2YmVkZWFlNWIzNWI2ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0OGE2ZWU4OGU4NjNhMTM5NjM5Yzc2ZGMxMzg1Y2JmNDVhOTNkZjdkODRkOTY5ZTc3YjZmNzAyY2ZlODAxNzMifQ"
+        },
+        {
+          "resource": "repo://src/metron/wap/receipts.py#L59-L66",
+          "version": "repo-lines-v1:sha256:5e5e0fe4972de883a34eea946655ab3f7e6b6d49557683864dae6cd566d14d2b:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2EzNGU5MDI1YjMxYWU4YmU2OTQ1ZWM4NmE4ZTNmYjAwMjdmZGU4ZTg0MmM2Yzk3MTQ1OGRiYjViODVhMDAxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5NjAwYTczZDJlMDJmMzUyYjkwZmVmMWQ4ZDYzODExYmE0YThlZTBjMWJlYWE3YWU0NjU4ZjM2YWEyZTE5OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWRhYTdlNTBkZTMyNDA3NTg0MTAzYTkxN2Q0YTE0MDg1YTEzOWI3ZmEwOTQwMGFjOTBlZmE5OGM1N2FiNDE2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjRmOTE1NmZmMzc1YjFiNzQ3ZjAyMGIwNDZjNDYxMDFjZjgzMjI4MmE2NjE1YmFiMzI3YjI1ZWU5ZWE4YjFiZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4b363c70bca6402d98d6630093789c03",
+      "statement": "A repeated audit judges rows at the recorded time of the run, not at the present time.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/wap/snapshots.py#L115-L116",
+          "version": "repo-lines-v1:sha256:76a79bf8f9120bd2d83187d0fc7fc754e0efbd9a48975fbc1d08a1007e675d3b:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDRiZTY4ZTAyMWU5MTFlZjcxNGE1YzU0YjViNjM3ZDc3MTY3YjY5NGUwZDA1Y2E0Y2NlNTY5Yjk1NThmODhhZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGVlYWNjM2E3MDM5NTZiODRlMzAzNGMwY2M2NWZkMzI0MTNiNThkMGI5ZDhmOGQ5NjJlZDQzMTRjY2M0MGRiOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzUyMWM0MjkxMDRhZjQwMGRiNzI2ZTlmZmU2MjFmMGM1M2VlZDI2MTM4ZTJkNWZhZWMzNzlhOTgxYjI5MmM3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTVlMjc4ZmI4MzI2YjMxMTA1ZmFkYjExMTc1NDZlNDM2Y2ZiY2I5MDg0NDFmZjU4OGMzOTNiOGFmMzU5NjBhMiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-23T21:23:43.898Z"
+  }
+}

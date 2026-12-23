@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:4d174009f05b82369eec84a2e1c79bbf69c156c3d1c1f90a6b9d0cc1b534d63a",
+  "claims": [
+    {
+      "id": "claim_cc833868137b4715bfe52696c0ea8322",
+      "statement": "The CLI reads all definitions and packs, opens the catalog at the root, and exits with 2 on an expected error.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/cli.py#L63-L110",
+          "version": "repo-lines-v1:sha256:6835d75282738e16762ff0b7e56740ae7e80780c66ff6517d37e806be7f3b48f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5ZWZjYTEzMTE4OGUwOGFmNzk4NDllZmExZGI2NDU3NjZkODc1ODFkYzM2MzFhYTAyNzYzODlkYWNjZmVjNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmOGY4ZmQ4Yjg2M2JkOGJhNDJlZTgwNGUxOTE5MDg3Njc4NzIxY2EyNzVkMGVjMTQ2NTkyNGNlMDA1MDIxZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjMjRhNjc0ZjBkZjk3MjJmZDgwODQ4YjliNjE2M2EyNzExMGI0MjllZjMwZDM0NTFiNTVhM2QxMDRiZDNjMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyMTY2ZTI5MzliODZiNTM2OTY3MzY2Nzg4NDdmZDBjM2ZiZmQ0YjcyYzcwZWJjNWQ5M2Q2OTU2ZjFmMWZkMjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_22c631c6c11947759f3c002148eb194e",
+      "statement": "Each module in commands adds its subcommands through add() and is discovered automatically.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/cli.py#L72-L75",
+          "version": "repo-lines-v1:sha256:122e543d5ac895be7702a39f70d3f0a163e498deefb33563c0157efcb07c663f:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q4NTU1ZDg5YTljNzQ5ZWUwMmYxMGIyNjM0NWIwMWUxNjFiYWQ3NWYxNTQwMzM4YTJhYTdkZGEzMGMxYmU1YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRkNDUwYmRlODJlMTcyMTAyOGNmODk2NzAxOTg4NGExODY5NmU3NWEwNDhkNGNlMDdmNmU3OWI3YWIwNDkzOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmUwYWEwYTIzZjUwZDFiNmI5ZmU5ODJkM2I0NzhiZjc3NmE0ODk4MmI5NWUwYmZiODE0MjQ4OGFmMTk5MDgyYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTNjYWNlZGMxMDkyOTY5OTY3MWQ0OGY1YjNkNDQ0N2EwNGE0M2RhOTVlMTYwMGQ1MjI1OWNhYzRlMzI0ODZlNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a6254e15c1814153aea6af0a93393a34",
+      "statement": "An unreadable asset or pack is reported and the others are still used.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/cli.py#L104-L105",
+          "version": "repo-lines-v1:sha256:ef3bfaaa1cca0470360c2435f1d80d360b97fa4dba49ba31e7fa17cb264c9e5d:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGI5YWQ0OTRlY2M2MTRkZTQyZGExNjk5MjI3NWJkMjUzZDcxZmE4OGZhMjI5ZWMyOTRjODRjMTM4NzI1ZjgzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk4NWEwMDg5MjYzOTExM2NkMTk4ZmRhMmExYjgwM2M1ZDk1OThjODFkODM3NGNlMWYwMmFhNmQxNjE5YTNjMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODM3ZWEzMjU1NmU4ZDlmZTFlMzIwZDQ3MWM0NTI3MzYwNTFmM2IyOWJjNTk2OGMzYTcyZDhjYTM1YzY0OGY0ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2JkMjViMDMyMTQ5NDViNzNmZjY2NDMzZDk4YmM5MGE3ZmMwMWU1ZDk0MDA3NzUyY2EzYjBiNjQ1YWI3ZTQwNSJ9"
+        },
+        {
+          "resource": "repo://src/metron/cli.py#L31-L60",
+          "version": "repo-lines-v1:sha256:e2367259598285d8bff600f4171bd7fe867343519300de9338ea4449bfb9ac90:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNzdiZmFjMDg2OTlkYzEzNmYxODk0OWYyYmEyOTRlZmVlMDNjOWUxOTYwYjcyYWFhODFhNGFhMDI1NGJjNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZDU3YzRhMmVmMTQ0NTAzOGE4ZjRkYWJjMDU2NTRhNzQ5OGI1OGY4NDQwYjFjZTFkMDQ4YmQ3ZmUxOTMxNzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzZDI0ZjJjYjA4MDgxNTVlMmY1ZDZiOTgzNTI5OGQ2ZWU3YjNjNzVkMWI3ZGFhYzBiZmJkMWVjODJmOGRiMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5NGMzNWY4NGI4Yjc3NDFiZDA0ZGE3ZjY4YzA3YTY1ZDRkZWNkZWYzYjZhOGUzYmQ2NzY4ZGI0MzFhMGYzMDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e5cf1f8fc1494d8eb774c1499f6b9fb0",
+      "statement": "A partition is stale by content, so rebuilding a table with the same rows makes nothing below it stale.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/planner.py#L1-L7",
+          "version": "repo-lines-v1:sha256:11f548a9384714126450d6845e0f618d99b3a798e213f4ef621c2abcb2bf69e2:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzE1ODMwN2EwYjg3NDBjOGNjOGM5YmVhMTVjN2ZlM2Q1YzQ3ODhmNjVlNjE0YTMwNDE1YTRiMGExYmMxMWFkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViNmU4NzA2YjQzMDQ3ZjJhNmRiNjdmMTMyNjM4NTk1NjA0ZTY3ZjM2OTY2ODc2Y2UwMTU4ZjAwNTNlNmJkMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ea1a538b5d374b3394f140ac2a8b3def",
+      "statement": "metron doctor compares tables and databases with their receipts.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/cli.py#L122-L159",
+          "version": "repo-lines-v1:sha256:fea218d27bfced5757e99f20093fb23827b5b05fe06b127231d134483525451a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExMWUyYWIyN2Q4MDI1OWZlNTg0NDc3MTFkMDA5MGZkMWRjMWZlNDlhNTJkOGJlNmQyMDM2MDE3Nzg2NTc1ZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZmVjMGE3MmZiOGU0M2JmOTc1N2YwZjRiNWVlMDIwY2QwNDA0MDc1ZDVhZDI3YmEzZmQ2Y2FjNjQ2YTg5ZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1NzIyYjhjNGYyODMxYTA4YTZmZjE2OGQxNjUxMTRiNmZkYmFjZjk4NDIxNTM2NjI3NzY5M2JkY2IzYmQwMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhZTE4ZjRhYzcyYjMyZDk3NWYwZDJkZjlkOTZmM2ZjNmYzZmRmZDliM2Y2YjkxMjdhOWUwZGE0OGE1YWQyNTcifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-23T21:23:43.898Z"
+  }
+}

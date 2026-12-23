@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:9c7d9eae196186f38f6c53d570b13efb2007c6cef77ebda7b2e847cb6b929eea",
+  "claims": [
+    {
+      "id": "claim_41d0419cb7d54c9c8565a1103191be6a",
+      "statement": "Schemas are recorded on publication to main as numbered revisions of a version, and database triggers refuse updates and deletes.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/catalog.py#L477-L484",
+          "version": "repo-lines-v1:sha256:d11c93185a5b8ff248b88264fd9e349fc9a998647833289aa210efa14cbffe83:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDFhYmNkMGNjNjkxM2Q0ZjUxZWIyMWU0ZjVhZmMyZTkwZjg2ZDM2YTQ1MGJiNDJjYjA1YzZmM2UwZDcwNmY4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTkzODQ3MmM3YWIyZGU0ZGIxMTdiMjZmOGIwNWU5ZDg1YTMxYWM4OWRhZjIyZDRhMDkzMmUwNTA0YjgzNDM0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjNmNTI5NDA1MWIyM2YxYmM3YTg4OWE2ZmRlYjUyY2IzZGRlMDZiYTQxNGZhNTJiZTFkMTdiZGE1ZTQ2OTcxZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTg2NDYyY2VkY2ZhY2ExMDUzNWY4OTI0NTljZDJkNmI4NzViM2VkMzA2ZmUzYjA0MjQ4NzhiOGZmZDYxMWZjMiJ9"
+        },
+        {
+          "resource": "repo://src/metron/catalog.py#L56-L66",
+          "version": "repo-lines-v1:sha256:031cc772fd089acb6cfc289d061c5c6115caed47c34294d1d906ddc6f318e806:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViMWNmMDhkNjQ4Nzg5MzgwZDJiOWY1NDhmYmIyZDA0M2ZiZDZmZmZlZjEwYTY2YTI4ZjBlZjVjOWI0ZmEyMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxNjlhMDgwOGI2ZTdkYTE5MjVjN2I2MTliODUxZmFiZDljNzdlM2NiNmRiYzU1MmJmODQ3NDQ0ODE0MmFiYjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4Y2I5ZTgyNzRhNjcwMjQ1MzI2OTA4ZDg5OGY3MzU0NmVlOWFmZDQ5MGY3Mjg2MGQ2ZmE5YjhhYTc5YzE0ZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5OGIwNjNkOWI0N2U2NTM3OTYyNTU3MmNjZTE5NzY2OWQ1NzY3ZTEyYzE4YmUwNzU2NTJiOGNkOTgxY2U4ZDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_24aca4b5ac8b42f187e1ce012cd991d4",
+      "statement": "Breaking changes are a removed column, a type change other than integer to number or date to timestamp, a changed unit, a required column that may become empty, and a changed key.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/contract.py#L20-L20",
+          "version": "repo-lines-v1:sha256:a8360a88c40ef1e614dee271ecc6f2a12a222da954f15339131f2a3af7d6e68b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgzNjBhODhjNDBlZjFlNjE0ZGVlMjcxZWNjNmYyYTEyYTIyMmRhOTU0ZjE1MzM5MTMxZjJhM2FmN2Q2ZTY4YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgzNjBhODhjNDBlZjFlNjE0ZGVlMjcxZWNjNmYyYTEyYTIyMmRhOTU0ZjE1MzM5MTMxZjJhM2FmN2Q2ZTY4YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGQ0Y2ZjZTEyNTAwNDA2NjVhNWZiODZlYzM5ZTJmOGQyZmYwN2E5ZTJmZDY1OTc4NTJmNzc4Mjc0NDI4NDc0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTYwZDk1YjQzN2MxNmIyOTRlZjI4YWIyOGIwYzg1ZWE0NmYzMmVlMGJhMmFjYmJmNmNiYmE3YjNiMmRmYTFhZiJ9"
+        },
+        {
+          "resource": "repo://src/metron/contract.py#L240-L254",
+          "version": "repo-lines-v1:sha256:1be110594ac42d2b82557002dba2573ac2fd2f49ab8587c1b6e0722cd5a86020:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhYWI4MThjOWRhZWMzY2I5NTZjZGFjNTU1N2E4NDVmY2FiNjFkYTljZDAyMDgyNTAwMTgwODk1YWZmODQ2NjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2NzRkYzYxYmQ2YWVhN2ViZmM1OTI0NTEzYjBhNDg0NGIyY2E3YzFjMzBkMzBlNTZmYjA4ZmJjZTZmNGM5MWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3MDE0OWUwNjlhZDY3ZWNjZjQ3MzY0NmZmMWM3NTAwNTBkMzI5ZDExMDAxOGRjNTc2Njg3OGVhZmExZDYwN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ce047bb35b7e441192b5e80ea726265f",
+      "statement": "A breaking change inside the same version is refused; with a new version it needs crosswalks/<from>-<to>.toml beside the definition.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/registry/__init__.py#L73-L84",
+          "version": "repo-lines-v1:sha256:5d45e69cdc5144ad497423455679fdcad1d038e7d49d5eb3d59897aac534ce64:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmM2FlYjExMGNkNjhmYzJjZDAwZmI4NjBkMWI5MTQ5NDk0M2UxOTQ2ZjIxZjUzNWM1ZGFjYTIwNDJjNDVlNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwOGIwYzUyMGE2MTc4YzU0MWMzM2I5MDI3YjhhYTdlNzkwZDUyMDZhNmVkM2EyZDE4NmZjNzQyYzdjYjA4ZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjOTY2N2VhZWIyNDg2NWRlYmUyYjg2YTY3Yjg5MjJmOWYxMzRiOTllMGY3OTJmZTUwMjU4NGY4ZWFjN2I5MWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxYzA2NDA0NTgyYTYzYjY2MmUzOWViYzdlMzQ4YTJhZGQzM2ZiNmQ1NjdmNmRhNGZmODM4MThhNjlkMWFjN2EifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7d21fdaefc96402caf5b9ddd6916eded",
+      "statement": "A crosswalk must say how to get changed and newly required columns, and how to bring back changed or removed columns unless they are lossy.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/registry/__init__.py#L134-L162",
+          "version": "repo-lines-v1:sha256:3c69d0137ed3390d2df85d372d98014fbffb07875ab398feb57475e9f9d69c0d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4ZWVhMzdjNGViY2E1NTNkNzVlNzAzZjU1NzExNTY2ODlhZTEwNTk4NTJiOTMyMmY3OWI5NmJlNTA2YzUwM2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NzU3NGNmYzVjZTgxNGExYzM4NjdmMGE2NTNmZmUzMGJiZDU1ODI1YjVkOTc4OGJhY2QxNjViODhmNjUwOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3YTVhMGFhMTFmZTgxMTA3YmFkNDdiMWRlZmM4NTYxNzQ3ZTM5MGRlMjJmZGI5YjFjOThiYTRkYzg5ZTI3NjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmZTlmMjBmZmU3NGExMGNlYjlmZDAyZmUyYmU4MDIwYjhhMDZlY2Q4MjYxY2ZjYjE4YjA4MDM2M2Q1ZDU3MTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4356f82022184592acedd5e88db70a90",
+      "statement": "A crosswalk is rehearsed on the current table there and back, with a relative tolerance of 1e-9 for numbers.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/registry/__init__.py#L165-L195",
+          "version": "repo-lines-v1:sha256:4f43230c8f1c3b769e81d5ddeec0caae2b8ce19d9f6d0ad9747cf4a6a0c883f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhYzlkZjRmYWM2MzYyOTZmMTUyZDVlNGY0NGNjN2RhYzY4ZTFkODRmMDEzMzlhZDE4MDYzMmQyNjExNTZlMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwYjMyNWE2MTI1ZmRhMjMzMGFlODkzOWYzNDJkNGEyMTZjMmNiN2ZmNDk2MmNmNmI0MWIyMDg1MGYyMmU5ZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyZDY4ZDMwM2FlOGYwNWVhZTczYTA3YWExODg4ZmE1MTY3ZDY2YjJhNGQwOTRkMTlmYmIzNWM1MTE5ZmQ1OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhNGRiYzRmZjIwNzNhYWYzYmM4NDJlOWRiZjM0OGU2ZmUxZDllY2E1YzJiMzk1MDZjNzJhNDc1NjIwOWVhNTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f84d106e761d4017841928878cb6e336",
+      "statement": "The catalog refuses a breaking change without a registered crosswalk to exactly this schema inside the publishing transaction, and refuses a version that goes back.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/catalog.py#L461-L475",
+          "version": "repo-lines-v1:sha256:56fae3d3e9773521f68799272021e452e7ebb2c238b395ee69fb45ae7b545d4a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjNzVlNTI0M2Y0MTZjNzUwMjIxMzA1ZWZlMDdmMDI4MTQxOTkwZTdhYWVmNTEyYzI0ZjFmZDJjNTYzNjYwMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3NzkzY2E4ZWJhMDg3MmI0YzNiNDJiMjQwOTBjZTY1NzU4OWM3NzlkY2MwYzkyYjA2ZDU3NWIzYjlmZmYxNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2MDgyNDJhZmFhMjA3MmU4YjFlYmVmZWU3YmI1N2Q5ZDlhYjAwNThhOWNkOGJjOTA5MTE1Mjg0ZDFkMjIxNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3ZjZhYzA4OGNiYjc3ZTNmMWRlMDgwZmI3MWY3MmRhYTZmYmUxZDVmN2JkOTM2ZmYxNGVlYTVkZTBkNzBhY2QifQ"
+        },
+        {
+          "resource": "repo://tests/test_registry.py#L101-L107",
+          "version": "repo-lines-v1:sha256:613b2d6a39eed2c17d59cc4bbc0255d0a166504b8fbc603f7a4cecba18d692ef:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQ1YWNhYTIxYmQxOTQyNWNiMGQwOWMyNTJmZmRmMmZlYjg2YzAxOGU5MGFjYzFhZTc0MDRmNjliZWIxMzhhMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDg3ZTNmMjliYjJjNjI2OWU0YjA2MTc1ZDRjOTAzNjIxZTgyOGE4NTQxY2FmZTE4ZmZiYjRjMTVkNGNkNWVmNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGZhZmM1MmIwZWIxNTk3YmYwNzVjODQxZGRlYTQ5YWQxZDE0Mjk5OTM2NjM1OWMzODMwYmQ1OGM1MWE2NmQ2MCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4b5a074d865e426a99383a7ad143b02a",
+      "statement": "A crosswalk can be replaced until its version is published and is immutable afterwards.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/catalog.py#L63-L66",
+          "version": "repo-lines-v1:sha256:1b6f9c7d78878aa6b9d1c4ffa8eae3689aea099c1a7189859f4689ee67ad7af3:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzk2NTU0ODA0ZDY1MzZlNGU1NDczNjRiYzE2OTk3YjNmODBmZmU1MTA4ZTI4YjNiNGM4NWNiY2Q1ZTQ0ODYxOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDE2OWEwODA4YjZlN2RhMTkyNWM3YjYxOWI4NTFmYWJkOWM3N2UzY2I2ZGJjNTUyYmY4NDc0NDQ4MTQyYWJiOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmNiODcwNzhkYzBlMTY1ZGY5MWQ3OTQ2ZWIwZTY3YmU2ZDAzZDEzM2I5MTdjNjU0MmVlODVlMzQwNzZlZTVkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTk4YjA2M2Q5YjQ3ZTY1Mzc5NjI1NTcyY2NlMTk3NjY5ZDU3NjdlMTJjMThiZTA3NTY1MmI4Y2Q5ODFjZThkNSJ9"
+        },
+        {
+          "resource": "repo://src/metron/registry/__init__.py#L68-L69",
+          "version": "repo-lines-v1:sha256:a263cf585345938cb995d863c08eeb4af217f9941887b43e663184b58c2ffdf6:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjIxYjk0YjdmMTNhZjJkZTM4MDUyNTJmMmY4Y2MzNTJhYjVkYWU1NjRjM2UwZTkzMTY5NjI4N2I4Njc2NzNlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjZhMWQ4NWQ0ODZiMmE4MWFlY2M3N2ExMjc1NDY5YmYwNTY5YjRhYmE3ZWI5NmFiMDM0OTZjMGRlYmQzYmFmYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDk1MDdmNzBlMTI0ZDlkNDMyMGZmNjkyM2FkODM5Mzg1YjM2MjkyOWEzYzBmMTgyOTAwNDdhMThhODY3NDM4NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmM5NjY3ZWFlYjI0ODY1ZGViZTJiODZhNjdiODkyMmY5ZjEzNGI5OWUwZjc5MmZlNTAyNTg0ZjhlYWM3YjkxYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b3db40d4c1524fed83a0c38fc49c264b",
+      "statement": "convert applies crosswalks step by step between versions, checks the result, and writes to a new file that is moved into place when complete.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/registry/__init__.py#L101-L131",
+          "version": "repo-lines-v1:sha256:7e33d967d2ff0261702c5a3be3cc9c7114cebf7b7b816888bff67e26fe8f290c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0YTAxYmU3NjEyOGVlOWFlYTU0ZmMyYmNjZDJiOWI3MWY2OTlmNDVmMTE1MjFkMzkzMDFiNGNlOTdmMWE1MjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4YTk4NDMxNTllM2Q2MTRmNzYwMjA3ZWFiOTFmNTc1ZTY0YWU0ZDVkYWM4NzdmMjU3MThhMjdjMWUzZDBhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlNjAxZTgwN2U3N2U2NWFkMmI3MDAwYTQ2OTZhNzMxYWQzZWIwYzAyZjIwMGNiYTVkOWVhNDMxMTA5MWE1ZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2YmI0Nzc4NjU1ZjIyOGFkMDExZTcyN2U5ZjRlZDgxZjI0YjUyMTUwZWM3ZDYyYjQ0Y2ZjMjQ3MmQyZTgxMWUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-23T21:23:43.898Z"
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:62f9f33a623c03c1650c671bb4c453759c11356c644cf8bd5fb40ba25192e0cd",
+  "claims": [
+    {
+      "id": "claim_db4df3e9f2cc428196599f48300df1b3",
+      "statement": "The image is based on a digest-pinned Python image, installs the s3, nats and server extras with a fixed DuckDB, and adds Bubblewrap.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L3-L10",
+          "version": "repo-lines-v1:sha256:56bef08c548cedb435fb759adf56994f8e2a96244a2291d4d60714b308ab4c18:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdkZDc0OWUzOTA5ZDVkNTgyNGZjZjE1N2VhN2EyY2NiYjUwZTU2NzI1MTBhMmQ2M2RkODFiMGQ1OTllM2E0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzhkN2NjYjgwZDVjMzRhNmQ3MTk3NjI0YmJjOTZjYTUzNzU5YTYyZDdkMjU0ZGMxZWZlMTA0ODcxZjIyZjQxZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjFiMmVmYjQzMjcwYWE3ZWI3NjY1NTZhMTZhYjg2Y2Q3YjFiZWIxMmQzOGNkYTY4ZmFlZjQxMWY4M2YzMjNiMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTI3Y2I2YzY0YjFlNjZjN2E0ZTAyMzRlMWQ3YjhlMTA1YmUzMGU1ZGUwNDAyYTVhNzZkNGYwYTJhN2RkY2JmNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_faba33e67ff9488ab8ee5e4293aa7577",
+      "statement": "DuckLake extensions are loaded at image build time because DuckDB would download them at first use.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L11-L13",
+          "version": "repo-lines-v1:sha256:e27cb6c64b1e66c7a4e0234e1d7b8e105be30e5de0402a5a76d4f0a2a7ddcbf4:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjJiZGU4YmYzZGRiNWEyYmMxMGJmYzI3MjZhM2YyNWE4ZTI5MjExOTM2NTQyZmEyMjU2ODBiODUxNjc0NjBhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTdiYWZlMzAzMjExZWY1MWY1ZmFmYmMxYTYyOTNlNDgwOGZlODllOWM1Yjk5YmI1ZGQ0N2Y4YTgwZTM0ZTU0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTU5MzNjZTlkNzk2MjZmNzc2NWY3NjhhMjU3OTcwMWZiYTkwMmRiNjViYmM4YTU2NzllMmRmZDYzMDM2YWYzZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTZiNzM3ZTY5YzVlMjFjOTRjNDVhYWYzOTc0Nzk0MDU0M2Y0YzdiYzExMGRiMTkxNGI4MWY5NDE4ZDFiZDc5ZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_bcd75b6b918b42e39a3a60de33df83a2",
+      "statement": "The image runs as user 1000 and writes only to METRON_ROOT and /tmp.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L1-L2",
+          "version": "repo-lines-v1:sha256:61b2efb43270aa7eb766556a16ab86cd7b1beb12d38cda68faef411f83f323b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjRlMzdlNGVhZTkyYWIxOTVmNWJjY2MyMmY4ODRmMzRhM2EyYTM5NWRiM2Y2OWJhYjllZTI0OGZmOTM2YmM1NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODk2MTg1NjFhMmE2YzMyNmMxY2QwMTgyMGYwODI5NzIyMWY5NmZkYzM0ZDY0YjJkZDQwYzA4MzRhNGViMmEzOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzVhNjQ2NjFkMWVmYTdlNjc0NTFlOGY1ZjBjYTMwMzhlZmIzOWYzMDM1NTNlNjBiNTY2MTdkZTU5NDgwZGMxOCJ9"
+        },
+        {
+          "resource": "repo://Dockerfile#L16-L19",
+          "version": "repo-lines-v1:sha256:d8db10e4cbc6b1df2bf58818934b2a1c0ad4ced7fd2c8ded3d132f5b7b0b8dc8:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDNiYzQzYzIzYjcyOTFlN2RkYWFkNDM5NDA0OTE4NmU1MWRmMTMxMGY5YjM0NjFmM2RkMmM3NWExMTFlNTI5OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI4NzVmZThlYzIyZDkyOTE3YWNjYjBlZTA3ZTFjNzdiY2M4ZjFhYWU2ZTljNTEwYjIwNjJiNTYxNzExOGFmMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGQ5ODg5NDM4ZjEwY2M1YjZhNDIwMTlkZWE3MjNkMmM4MjRjM2ZiOWVkOThlZGVlYTA1MWZiOTFlZDI2Zjg1ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGZjYTU0NDgxMTY3ODFlZjQ5NGNhNTA2YzQzOThhNjY3MmVkMzIxYzA5ZDY1NGIyMDgyNDZkY2U1MTAxMzM0ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_215690bf15324c37aebe7551ad1ad6ce",
+      "statement": "The Compose service runs metron orchestrate with packs mounted read-only, DuckLake on, and METRON_PACK_SANDBOX set to no-proc.",
+      "evidence": [
+        {
+          "resource": "repo://deploy/compose/compose.yaml#L6-L22",
+          "version": "repo-lines-v1:sha256:47788b82c3b5e2fd0857cd6eaaf690484cad6d2cf307b9242747064f99061fea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMWFiM2IxY2IyMjk3Yjg4ZjU0NmRhNzEwMmMwMGQ1ZGU2YmZhM2MwYjdkNzE5M2U1YTJlMjZmY2M3ZTE3MDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3YjMzOGVlOWM3ODQ5NDkxZjJmZTMwZmUyNDk5NTg5MTVjOTg2YWMxNzBmZTc1YzQxNmM1NjUxODQyNzBmYzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3OGY4YTdjMDgxNjIwZTkxM2Q2YjlhMWE5OTY5YjljYzUzNTYyNmQ4NWI1ZTY2YzJiOTRhNDlmZDg5NmFlYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmNzE1MWI2ZTFjZGE0ZWM3ZjlkNjQxNTllNTQwOGQ4NDAwNzFhNmU3YzFiZDQ3NjZmMDA5OWUzZDAxMmYwNGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f3e89f9a799468fbdd2cf8d1d5a72db",
+      "statement": "The container has no swap, a read-only file system, no capabilities, no new privileges and a limit of 256 processes.",
+      "evidence": [
+        {
+          "resource": "repo://deploy/compose/compose.yaml#L23-L38",
+          "version": "repo-lines-v1:sha256:6ff2f920755f02c12e55d5af503b3678a9582eabab95ba6bb079843787ce92d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzNWQxMDFhZGYwY2Q2MTI4NGM2ZGU2ZWRhNzg3YTRhZDdhMDlkY2ZjOGM0ODdmNGI3OTBhNzZhMTEwOTk2ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkYTJjZWE0ZGEwMzhlNGFiNzE5YjkwYTE4NjcxOGNmNjk0MzA1ODQ4NWM0NzE4OThlMGE4MjlmNWYyNzRlNzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2NTdiMmQyNjY0M2M1Y2Q3NDk5ZDYxMTI2MWE5ZTk4MTE2NGE0Mjk4NDk5Y2QyNjBjMzliNjk1MGU4NmVkN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyZWZiM2ZmNDczMDYwMDFjZTIxNDUwOGM2Y2UyYWEwNTUyMmVmMmU0NDFlZGI3OGUzNTViZjg2OWZiMzA4NGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bb52319b16644ce081143e8079c993d5",
+      "statement": "The compact profile allows 3500 MB with one worker and the expanded one 16 GB with three workers of 4 GB each.",
+      "evidence": [
+        {
+          "resource": "repo://deploy/compose/.env.compact#L1-L6",
+          "version": "repo-lines-v1:sha256:135c6410e2e87d6d60b6762dc851a2b9cfac020cc60258528c9e410565b1a577:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDQ5YTliMmI1ZjdmMDQ1ZTI4ODZiN2UyM2ZlYmExNDhlZjgxMGU3MTU2OTRjYWUyZmQ4NWMyNDY2MGU4MTU5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmRjY2I3ODc1YmNiMmIzZWJmNjBjOTYxZmJhMWIxYWRmNzY4YzZjZTI2NjhiYmU5ZTBkNjJkZGZiZDk5NjYwOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://deploy/compose/.env.expanded#L1-L6",
+          "version": "repo-lines-v1:sha256:0fd2901c4151d2581d0b6b4c446a58937948ef65604d22ba6fc1167f2186e912:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjRlNTZmZjc1NGU1YjljYmJiYjA3Y2Q2ZjdiOTZlZDhhNzY4M2EwMzQ5Njk1NmYzNDY1OGViYjAwNjQ4YTdiNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBiMGI5M2Y1ZTI5NDhhNTUzZjY2MDRlNTE0N2VmNDQ5MThlNDc0MmViMGYzZWEwMTIzM2Q3ODRkZGFhMjZjZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_effd60a560da4a23acfaac668108703c",
+      "statement": "Custom seccomp and AppArmor profiles allow the calls Bubblewrap needs, which work only in a new user namespace because the container has no capabilities.",
+      "evidence": [
+        {
+          "resource": "repo://deploy/compose/apparmor-metron#L32-L36",
+          "version": "repo-lines-v1:sha256:805695b34d0debea16d8743dc13fd464b3f6c0794b49d7b60c98b91110163a5a:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDM2NzNkYzc2MDEwNWRjYTlmZGE0ZmViOWYwZTk2NDk3MmRhNGY1OTdlMTM1MmU3OTk2ZjljMjZhZTgxZjJhOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGFiNTg5YTlkMzU3OWQ1MzZhNzNlOWViNTc2MzBmYzgwNjNmZTc2Y2NhOTI0YjAzZTU0ZjVmZDkyZGVhZmY4NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDJkYTM3NGZkYTZkMDZhN2Q3ZDA0ZjUxMjI2OTY1OWEwZDBhN2ZmZGFiNDJjMzIyNzFkOTNhMzkwODZmY2U2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTk0ODc4Y2JlYjg2ZGJmZTllNzkxYzI1N2Y1NGZlOTZkM2RhMGIzOTcxMjU2NmVmMDMwYWJhMzk4N2Q1ODcyZSJ9"
+        },
+        {
+          "resource": "repo://deploy/compose/apparmor-metron#L6-L8",
+          "version": "repo-lines-v1:sha256:4cc01cc264a0b0fba253b4c14288af57c1c87b2885a0be0c5f0eb1608d93688b:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDVjOTM1ZjE5N2Q3OTUwZWJhNTFjN2E5NWI1NzNjZmRhOWY0MTViMjdiZDBjZDI0OGM5YjdhOTQxYjhiOGNhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmNmM2JiZDJiNWRjYWM3ZDc4MTI1M2RjYWYyNWY0NGU4MGYxOTNmMGE0MGIxYWIyNmRhN2EyY2EwYWU1ZGFjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjRiYWZjNjNlMjQzNTRhYzJjNzQ5NjYwM2EyMjY1NDFmYjE0MDMxMTE1OThmZTQ4ODM3OTcyODdjOGU4YmJlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjFhY2Y1ZDlkN2U4OTAyMTc4NGM5ODM4MzhkZTQ2YWQ0MWMzZDAzNzExZTFmZDgxMzNmYTBlMmFlMDcyYmQ4ZiJ9"
+        },
+        {
+          "resource": "repo://deploy/compose/compose.yaml#L30-L38",
+          "version": "repo-lines-v1:sha256:f55fb5255e0dd7830deb65fd6b34df86ce2eb17b80e2b6d777904120a79476b4:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc4YWU0YmE2ZjI3NzE5YWMxMjM1MzYyNjE5MWFhZmQxMmM5ZTcwY2VmYTFjNGM5NWMwMGQyY2JhYzE1NjNkOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmRhMmNlYTRkYTAzOGU0YWI3MTliOTBhMTg2NzE4Y2Y2OTQzMDU4NDg1YzQ3MTg5OGUwYTgyOWY1ZjI3NGU3MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGQzOGJiOGVmNjZjMDNlOTA0ZmY3NjJkOTIxMDZkMTk4NDFmNjJlZjgyODZkMTE5ZDM4MDNkMTU4MzQ0Y2JjYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDJlZmIzZmY0NzMwNjAwMWNlMjE0NTA4YzZjZTJhYTA1NTIyZWYyZTQ0MWVkYjc4ZTM1NWJmODY5ZmIzMDg0ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8c7a29239f0740fa9ffbf931de2dadf6",
+      "statement": "On a host with AppArmor the container does not start until the profile is loaded; other hosts ignore the setting.",
+      "evidence": [
+        {
+          "resource": "repo://deploy/compose/apparmor-metron#L1-L4",
+          "version": "repo-lines-v1:sha256:339a5d9672fb15fa4beee4e1a4f36e1575564c565fb5530d6f24350dce61ce63:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2NhYjJlMjFhMzU3YjdkMzBjMTEyNWJkNGMyMGMxM2YzZmEzNGE4MzQzN2YzNGQ4ODQwOGNjYTM2Nzk2ODYyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY5ZWEzMjYwMmIzNmVjYWMxMDdiMzcxOTc4ZjExYWY0NTg3MTMwZDkwM2M3NjljODQ2YTgyYTRiZGMzYzA2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzdkYjRlZjc1MDEyNTk1YTU1YmJjOGM2YmZmYjViYTZhMWJhZWRmZWMyZjc0ZjBiZmI0M2IyY2FlMDM2YzQxNiJ9"
+        },
+        {
+          "resource": "repo://deploy/compose/compose.yaml#L32-L34",
+          "version": "repo-lines-v1:sha256:800db582c69f940e88c8e67260065f6895621c7e3dff9020085625deaeefba16:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWRjMzY4Yzk5MjhhZmE5MDNiOTNkMjg5OTlkMTNmYTg3MDJjZGVjM2VmOTViNGFjMGNkMjdhZTQzMGVkOWQxMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWU0YzI5OTk2YjRmYTk0MDNmZTRlNmRmY2Q5YTI4NGQ4ZGJkMTI0MTIxY2I1YTE3ZTUyNzE2MzgyMDY0MWVjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDkwZjU3ODM2YTY3ZDdjZTU5NzcxYmFiZjg2NzRjODE5MzUyNDRkZDYwMzBjNGFmMDE3M2JlNjMxYzhjZDcyZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2RiNzlhYjFjZmY4YjBmNTk3ZDhlOTQ2YTljMDNiZTIzZmJhZjAzMmQzZDcyN2VmYmQwNDIyY2MzYmRhNGJhMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0ebb5b1ce06a48b59fa97a59a317c70d",
+      "statement": "The health check asks each minute whether the loop came round within 1800 seconds.",
+      "evidence": [
+        {
+          "resource": "repo://deploy/compose/compose.yaml#L39-L42",
+          "version": "repo-lines-v1:sha256:72ee3c538db93f305b8bcb19d59e61f28e7c34b587b1b010caa5ec5a27a079c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTcxZGI0ZTg3NWViOWE2YWYxNDU1NjMwNTg2MTk2Zjc0MjIyMzEyOGIzNjI1ODAwOTg0OWE2OGY4MDJjY2Y5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZmMjc4NzMzZTUzM2MxZGUxYjFjMzhhZDI3OWNkYTIyNmU0ZWY5M2M1ZGRhZmZhMzFhNDQwNDQwYmY5MzYyMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzRiMjg0MDUwYWY3ZTNkM2VmOTEwZWYzZTEzNDczNmI4OTAxNzkxMzU4M2E2YjgxNzU4MjM0ODdjMWI4YjkzMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTUzMWUyNjAzOThhZDYxMDkxNGRmYzI4ZjA0OGQzOTI2NGJhN2Q1MDMyNzhkZDJmOGJiMWM0YzE0YjQ5OWQ5OCJ9"
+        },
+        {
+          "resource": "repo://src/metron/orchestrator/loop.py#L313-L320",
+          "version": "repo-lines-v1:sha256:90c0b60e0d63c7b3a91e61370f12c9989afc34f5e091e8d7a0cdb1fd6f7125c9:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGZkMWRlZGJmZjU4NGYzNTNlZTUxOGJmZTRhMWY5OWMwNmU5NTQyZDQ2ZDA5Nzk2N2VkZGNjNmEzYzA3YjVkOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTYyMzNiM2ZmZWEzMmEyM2RmNTMwNjUzNDM0OGYyZGVlNzc2YTVhNmY3NGZiNTMzMTc1ZGRjNTM5YThmZTQ2NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDg3Y2Y0NjBkNWQxMDljYTNjY2IwOGZkNzc4YWE1NDViZTk2Yzc4NTgwMDUwOWY5MDE1NjZjMGJhMDkxNmYyZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9f1e345526654866a52b3d6b49b13f72",
+      "statement": "metron doctor checks definitions, databases, row counts and file digests against receipts and exits with 1 on a problem.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/cli.py#L122-L159",
+          "version": "repo-lines-v1:sha256:fea218d27bfced5757e99f20093fb23827b5b05fe06b127231d134483525451a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExMWUyYWIyN2Q4MDI1OWZlNTg0NDc3MTFkMDA5MGZkMWRjMWZlNDlhNTJkOGJlNmQyMDM2MDE3Nzg2NTc1ZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZmVjMGE3MmZiOGU0M2JmOTc1N2YwZjRiNWVlMDIwY2QwNDA0MDc1ZDVhZDI3YmEzZmQ2Y2FjNjQ2YTg5ZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1NzIyYjhjNGYyODMxYTA4YTZmZjE2OGQxNjUxMTRiNmZkYmFjZjk4NDIxNTM2NjI3NzY5M2JkY2IzYmQwMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhZTE4ZjRhYzcyYjMyZDk3NWYwZDJkZjlkOTZmM2ZjNmYzZmRmZDliM2Y2YjkxMjdhOWUwZGE0OGE1YWQyNTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ca63a720b2a044b79dc9a1e85d67bea7",
+      "statement": "SIGTERM lets the running build finish, and its result is delivered after the restart.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/loop.py#L281-L299",
+          "version": "repo-lines-v1:sha256:554f4a6393465397bfb4df111976ed743b878378361decfd08853921e13ee32c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiZWUzYTVkOGI3ZWNjMTMwNTIxZDE2ZTYyZjI4YzNmZWI3ZGJlN2MxZjdmZDcyODY3NWFmYjQxOWNlYTUyOTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYmVhZjEzZGY2MWI0NWMxODA1NDIzODQ0YTAzZmY1MDU1YTc4NmQzZTU0Yjc3YmJhZTEzYTVhMmM1MjhkOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyNDk2YTQ4YTQ2MzEwNzM1NDlhZTNjOWUwNDNmNGI3NDk5YjRlYmU4MGRlOWIxMWExYjA4ZWVkZmIxOTQ1NzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4NDM2MzRiNDRkYjI2YmYzZjM5YjczNjgzMmIwMzRhMDcxMmFmMWY4N2QzZjZhZDA3MTZjZTYxYjdiMGMyNTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f6b24161467544d39fe15f007a09315a",
+      "statement": "Delivery copies snapshots before the manifest and is repeated until it worked.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/delivery.py#L1-L8",
+          "version": "repo-lines-v1:sha256:98cb2da66f6a1bc79e35d5c9237abacb7a6613d4358d28c5d36b7c5a4be77790:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzk5Zjc2Y2UzNmQ3MTdlNDY0MDg5MzBlODlkOTNiM2ZlMjkyYWI5ZDRiYzJiYzQxNWVhNGJlNWNlMWU5MTA3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViNmU4NzA2YjQzMDQ3ZjJhNmRiNjdmMTMyNjM4NTk1NjA0ZTY3ZjM2OTY2ODc2Y2UwMTU4ZjAwNTNlNmJkMSJ9"
+        },
+        {
+          "resource": "repo://src/metron/delivery.py#L106-L125",
+          "version": "repo-lines-v1:sha256:7b7760cd5ac2dcaad553e3858365544938f591eb87b2f08e42be7d20c7d1a581:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2YjM0ZjVmMDhjNDg5MzZmZjRjZDk4MzI2N2QwMTU5ZTM2NzE2YjYxODc5OTA4YWE4YmI2MmZhOGVlYzAxMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlMGM3Y2VmZTFhZTZmNWE0YTE5YzVkN2VhZjZjNDg0MTA1ZTEwODM5MDgzMWIwYTNmM2UzYzljNDI4YmFmMjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjODI4YTkyOWZjNmNmODY2ZWRlNWJmNmY1YmFjYmU0N2JjOWUyNjRkMTNhMjVkNGJkZDAxYWMxOGI2ZjE0ZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d6cdf6c1428c4b968bfc72dd473d8747",
+      "statement": "Events carry a message id, and circuit and alert events go to subjects of their own that a stream must have.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/delivery.py#L52-L81",
+          "version": "repo-lines-v1:sha256:70ef1b8dbc915302988e8ab1e1388116ab7eef9ac65b42753d707fe3a5a1b8f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5OGM4OWFmZTQ4MTMwOTlkNTEwNTg2YmU2MzVmMzRiNDRmYjA4MDRhOGEyY2VmZDA2NjU1YzJiNTliN2Y0ZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlOWNmZjM3MDRjODMwZmJlMzAxZWM5ZTFkNTMzMWM2NGEyYTViOGRjOTJmNDI4NzIyOWU3ZDNmOTVmNTU3NWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4OTMxNjQ3OTk2NmQ1ZTAyOTQ5MmNmYzc4OGU2OTZkNGQwNmU0ZGZkMGM1OTVlNDQwNmIxNjkwZDdhY2RmYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkNWJkYzM4ODdiNjFiNDlhYjkyMjJmNWRhMzBiZDE3YjA2YWYzMTQxNDg0NDdlYjA5OTQ0NGE3ZTllMDBlYmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5611da2e522041fab245d46585b2af3e",
+      "statement": "Definitions are read once by the orchestrator, so a change needs a restart.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/cli.py#L182-L186",
+          "version": "repo-lines-v1:sha256:100d40031ddc56114a3bbd628960b752a6801c5704690df7e9bebd0059880f02:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDZkZWY0M2YxMDQxMmNmZGJiMGE1YTYwMWM4MWFjODIwYThlNGUzMDc2ZGU2YWY4MzA5ZGRiMjBhODI1NTMzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGE1ZTg2YTQ4ZTU4YzkxZWQzNGI2MGM2YTRkMDdkNWI0M2IwY2ZhYWQ1YTliYzZlMGJhMjkxMDMyYjU5NmM2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2RiOGE0OTg1Yzg4MTM1ZmE0YmRiM2I0ZDYzOTA4ODAxYjUzOTIwZWFhMWYzZjNiMDIxNDIzODYyMDdiNmYxZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmY4MmViYmVmNDMzOWQ5OTY1MjQyNDY3YTBkOTUyODExNDBkYjc1ZmY4OTBlMDg5MzA3ZjUxNmQwOWEyNjQ5NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_529402cbec0146099f8135ed343baeba",
+      "statement": "A lost orchestrator.db costs only one more look at the sources.",
+      "evidence": [
+        {
+          "resource": "repo://src/metron/orchestrator/ledger.py#L1-L6",
+          "version": "repo-lines-v1:sha256:633cb94aa9cfe04a678e74217b65529d04c573af6f6d4271c131fdf9ed618828:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ4ODQ3Mjc1MDYzZGJmYTZkYzcyNmY1ZjEwOTVkYjNmOWQ0MWI1ZmJmMGI3ZWEyYTM0ODEyNzA4ZWFkMDQyNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViNmU4NzA2YjQzMDQ3ZjJhNmRiNjdmMTMyNjM4NTk1NjA0ZTY3ZjM2OTY2ODc2Y2UwMTU4ZjAwNTNlNmJkMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f74e6aba962b449e99152d342ef32b08",
+      "statement": "CI tests Python 3.11 and 3.14 and runs the demo pack in the Compose stack under its AppArmor profile.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L9-L51",
+          "version": "repo-lines-v1:sha256:87daa43520ce90145a27175ce34214028b463fe44a44ef6cea581e5aa17f5514:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMDA1Nzc3NzZjNjY4YjcwMWQ3MTY1YTk3MmNiYWJiNmVkZWQxMjhiYjg1ZmE3MGMzMjYwYjU4ZTBlOWIwNDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxODFmMDE2ZmU0ZTVhODE3Y2FiNTQ0OTg4OWEyMjEzMmM2YjBmNGEyNmM3MDNjNTJkMDAwMTM4MGJiM2E4ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0NWE2YTU0MGZkMWQzMTU4Y2IxZDIyNzg4NmRkNzFmNzQxMjRjMWI5NzY4MDFlMzJjMWM3YWVlM2I3MmU4ZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1eca930d3d9d437ba633c4091d2d98cc",
+      "statement": "The image workflow only builds on pull requests, and on main the Oikos workflow also pushes and signs it.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/image.yml#L1-L14",
+          "version": "repo-lines-v1:sha256:95cae5147d656056cffe7509c2e9d5ce585cdfb5aa23f5ca4a8b7a2da751d27f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MzBiOGQ4ODM2MzZlZDczNGM2MmY4MDBjNzY5MjA0MzY2NTc4N2FmZmE3MDRlYzIzZjJhMmJkZmVhOWEzODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NDFiMzc5YjVjMjI3MzVlOWE4Y2YwOWE4YTgzNWE5YTNjZTRiOTFiZDU2ZDI0OTI5Mjc4MTAxODlkMzgwNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjOWRlZTFkMjZlY2U3ZDM5ZTcyYTU1NGM1M2Y1NmIyYzU1YjY5YTRiNGQ2MmQ0ZmQ2NjBjMDBhZGVkMTBhY2MifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-23T21:23:43.898Z"
+  }
+}
