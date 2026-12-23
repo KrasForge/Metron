@@ -84,7 +84,8 @@ metron --packs ../my-packs match              # find rows that mean the same; pu
 metron --packs ../my-packs monitor            # are the published tables fresh, and like the ones before?
 ```
 
-`metron orchestrate` does all of it. How a pack is written: [0006](docs/architecture/0006-packs.md).
+`metron orchestrate` does all of it. How a pack is written: [0006](docs/architecture/0006-packs.md). To run it on one host with
+Docker: [deploy/compose](deploy/compose/compose.yaml).
 
 ## Partitions
 

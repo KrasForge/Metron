@@ -37,7 +37,8 @@ tables: those rows are published already. An `unnest` of an empty list is not no
 
 It runs in a process of its own in Bubblewrap: the system and the pack read-only, an empty environment, limits for time,
 memory and file size, and a network only for a connector. Without Bubblewrap it does not run. `METRON_PACK_SANDBOX=none`
-turns the walls off, for a container where Bubblewrap cannot work; code of a pack can then change the lakehouse.
+turns the walls off. The Compose file does that, because Bubblewrap cannot work in its container; code of a pack can then
+change the lakehouse.
 
 ## Matching and monitoring
 

@@ -1,0 +1,36 @@
+# Metron on one host: docker compose --env-file .env.compact up -d
+# Packs come from PACKS_DIR, a directory with areas/<area>/sources.toml, for example a clone. DATA_DIR gets the tables;
+# create it first, and give it to the user 1000. Another container reads them with DATA_DIR mounted read-only.
+name: metron
+services:
+  metron-worker:
+    build: ../..
+    image: ${METRON_IMAGE:-metron:local}
+    command: [metron, orchestrate, --every, "${METRON_EVERY_MINUTES:-60}"]
+    environment:
+      METRON_ROOT: /srv/data/metron
+      METRON_PACKS: /srv/packs
+      METRON_ASSETS: ${METRON_ASSETS:-}   # /opt/metron/assets: also the tables of this repository
+      METRON_PACK_COMMIT: ${METRON_PACK_COMMIT:-}   # git -C PACKS_DIR rev-parse HEAD; there is no git in the image
+      METRON_DUCKDB_MEM: ${METRON_DUCKDB_MEM:?use --env-file .env.compact or .env.expanded}
+      METRON_THREADS: ${METRON_THREADS:?}
+      METRON_MAX_WORKERS: ${METRON_MAX_WORKERS:?}
+      # Bubblewrap does not work in this container. So connector.py and hooks.py can read and write what the worker
+      # can, DATA_DIR included: mount only packs you trust.
+      METRON_PACK_SANDBOX: none
+    volumes:
+      - ${PACKS_DIR:-../../tests/fixtures/demo_pack}:/srv/packs:ro
+      - ${DATA_DIR:-./data}:/srv/data/metron
+    mem_limit: ${METRON_MEM_LIMIT:?}
+    memswap_limit: ${METRON_MEM_LIMIT:?}   # no swap: a build that needs more fails, and the host stays usable
+    cpus: ${METRON_CPUS:?}
+    pids_limit: 256
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, metron, alive, --within, "1800"]
+      interval: 60s
+      start_period: 300s
+    restart: unless-stopped
