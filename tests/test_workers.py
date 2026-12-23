@@ -1,13 +1,14 @@
 """Tables that do not read each other are built at the same time."""
 
 import threading
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
 from metron.catalog import Catalog, CatalogError
 from metron.cli import find
 from metron.delivery import Delivery
-from metron.orchestrator import Orchestrator, loop
+from metron.orchestrator import Ledger, Orchestrator, loop
 
 TOML = 'id = "{0}"\ntitle = "x"\nversion = 1\nkey = ["id"]\n{1}\n[[columns]]\nname = "id"\ntype = "integer"\n'
 
@@ -58,3 +59,18 @@ def test_a_failure_stays_with_its_table(work, monkeypatch):
 def test_at_least_one(work):
     with pytest.raises(CatalogError):
         work(0)
+
+
+def test_a_ledger_made_by_many_at_once(tmp_path):
+    for number in range(20):
+        ledger, start = Ledger(tmp_path / str(number)), threading.Barrier(6, timeout=20)
+
+        def use(name, ledger=ledger, start=start):
+            start.wait()
+            ledger.facts(name)
+            ledger.begin(name, {name: []})
+            return ledger.running()
+
+        with ThreadPoolExecutor(6) as pool:
+            assert all(pool.map(use, "abcdef"))
+        assert len(ledger.running()) == 6

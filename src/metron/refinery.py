@@ -224,6 +224,9 @@ def produce(asset: Asset, catalog: Catalog, plan: Plan, work: Path, memory: str,
     problems = [check.problem for check in checks if check.problem]
     # The definition is part of the name: the same rows under a new schema are another snapshot.
     content = hashlib.sha256((result["data_sha256"] + asset.digest()).encode()).hexdigest()
+    named = now  # rows that go and come back within one second would get the name of the first snapshot again
+    while catalog.knows(asset.id, f"{named:%Y%m%dT%H%M%S}-{content[:12]}"):
+        named += timedelta(seconds=1)
     receipt: dict[str, Any] = {
         "contract": receipts.CONTRACT, "asset": asset.id, "run_id": plan.run_id, "branch": catalog.branch,
         "recorded_at": now.isoformat(timespec="seconds"), "asset_sha256": asset.digest(), "schema": asset.schema(),
@@ -234,7 +237,7 @@ def produce(asset: Asset, catalog: Catalog, plan: Plan, work: Path, memory: str,
         "previous": last["snapshot_id"] if last else None, **result,
         "checks": {check.id: check.record() for check in checks}, "problems": problems, "approved": not problems,
         "status": "refused" if problems else "published",
-        "snapshot_id": None if problems else f"{now:%Y%m%dT%H%M%S}-{content[:12]}",
+        "snapshot_id": None if problems else f"{named:%Y%m%dT%H%M%S}-{content[:12]}",
     }
     if not problems and last and (last["data_sha256"], last["schema"]) == (receipt["data_sha256"], receipt["schema"]) \
             and last.get("partitioned_by") == receipt["partitioned_by"] \
