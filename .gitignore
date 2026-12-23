@@ -5,3 +5,4 @@ __pycache__/
 lakehouse/
 *.egg-info/
 dist/
+deploy/compose/data/

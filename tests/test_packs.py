@@ -166,7 +166,9 @@ def connector(home, body, more=""):
     return table(home, "demo_rates")
 
 
-def test_a_connector_sees_nothing_it_does_not_need(home, monkeypatch):
+@pytest.mark.parametrize("sandbox", ["full", "no-proc"])
+def test_a_connector_sees_nothing_it_does_not_need(home, monkeypatch, sandbox):
+    monkeypatch.setenv("METRON_PACK_SANDBOX", sandbox)
     secret = home / "secret"
     secret.write_text("x")
     monkeypatch.setenv("METRON_RECEIPT_KEY", "k" * 40)
@@ -206,6 +208,9 @@ def test_without_bubblewrap_no_code_of_a_pack_runs(home, monkeypatch):
     asset = table(home, "demo_rates")
     monkeypatch.setattr(shutil, "which", lambda name: None)
     with pytest.raises(ContractError, match="needs Bubblewrap"):
+        build(asset, Catalog(home / "lake"))
+    monkeypatch.setenv("METRON_PACK_SANDBOX", "off")
+    with pytest.raises(ContractError, match="is full, no-proc or none"):
         build(asset, Catalog(home / "lake"))
     monkeypatch.setenv("METRON_PACK_SANDBOX", "none")
     assert build(asset, Catalog(home / "lake"))["rows"] == 2

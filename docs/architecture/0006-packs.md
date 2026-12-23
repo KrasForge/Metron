@@ -36,8 +36,10 @@ tables: those rows are published already. An `unnest` of an empty list is not no
 ## Python in packs
 
 It runs in a process of its own in Bubblewrap: the system and the pack read-only, an empty environment, limits for time,
-memory and file size, and a network only for a connector. Without Bubblewrap it does not run. `METRON_PACK_SANDBOX=none`
-turns the walls off, for a container where Bubblewrap cannot work; code of a pack can then change the lakehouse.
+memory and file size, and a network only for a connector. Without Bubblewrap it does not run. In a
+container Bubblewrap needs a seccomp profile that lets it make namespaces, and cannot mount `/proc`: `deploy/compose` has the
+profile and sets `METRON_PACK_SANDBOX=no-proc`. `METRON_PACK_SANDBOX=none` turns the walls off; code of a pack can then change
+the lakehouse.
 
 ## Matching and monitoring
 
