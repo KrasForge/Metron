@@ -19,5 +19,5 @@ SELECT sha256(concat_ws('|', Auftragskonto, Buchungstag, coalesce(Valutadatum, '
        regexp_replace(regexp_replace(Verwendungszweck, '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+', '[e-mail]', 'g'),
                       'DE[0-9]{2}( ?[0-9]{4}){4} ?[0-9]{2}', '[iban]', 'g') AS purpose
 FROM raw
--- Not booked yet: it can change or go away. The receipt counts these lines (left_out_by_transform).
+-- Not booked yet: it can change or go away. may_leave_out in asset.toml allows it, and the receipt counts the lines.
 WHERE Info IS DISTINCT FROM 'Umsatz vorgemerkt'

@@ -23,7 +23,7 @@ HYGIENE = ("secrets", "random_text", "personal_data")
 #: Columns the quarantine file adds to those of the table.
 RESERVED = {"violated_rule_id", "source_locator", "source_text"}
 CHECKS = {"event_time", "on_row_violation", "max_quarantine_ratio", "min_rows", "max_shrink_ratio",
-          "max_growth_ratio", "max_drift", "may_contain"}
+          "max_growth_ratio", "max_drift", "may_contain", "may_leave_out"}
 
 
 class ContractError(ValueError):
@@ -75,6 +75,7 @@ class Asset:
     partitions: Partitions | None = None
     max_lag_minutes: float | None = None  # [freshness]: how old the sources below this table may be
     sensor: dict[str, Any] = field(default_factory=dict)  # see orchestrator/sensors.py
+    may_leave_out: str | None = None  # why the SQL may drop rows of the source; None: it may not
 
     @property
     def windowed(self) -> bool:
@@ -112,6 +113,7 @@ def load(directory: Path) -> Asset:
             max_quarantine_ratio=float(checks.get("max_quarantine_ratio", 0.0)),
             min_rows=int(checks.get("min_rows", 1)), max_shrink_ratio=float(checks.get("max_shrink_ratio", 0.5)),
             transform=sql.read_text(encoding="utf-8") if sql.is_file() else "SELECT * FROM raw",
+            may_leave_out=checks.get("may_leave_out"),
             meta=dict(raw.get("meta", {})), schedule=dict(raw.get("schedule", {})),
             inputs=dict(raw.get("inputs", {})),
             on_row_violation=checks.get("on_row_violation", "quarantine"),
@@ -200,6 +202,8 @@ def _wrong_checks(asset: Asset, checks: dict[str, Any]) -> str | None:
         return "event_time is a date or a timestamp"
     if not all(0 <= share <= 1 for share in shares) or (asset.max_growth_ratio or 0) < 0:
         return "a ratio lies between 0 and 1, max_growth_ratio is 0 or more"
+    if "may_leave_out" in checks and not (isinstance(asset.may_leave_out, str) and asset.may_leave_out.strip()):
+        return "may_leave_out says in words why the SQL may drop rows of the source"
     if asset.on_row_violation not in ("quarantine", "fail_closed"):
         return "on_row_violation is quarantine or fail_closed"
     if asset.on_row_violation == "fail_closed" and asset.max_quarantine_ratio:

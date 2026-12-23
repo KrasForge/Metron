@@ -74,6 +74,17 @@ def rows_kept(asset: Asset, rows_in: int, rows: int, rejected: int, rules: dict[
     return [*found, Check("rejected_rows", problem, share, asset.max_quarantine_ratio)]
 
 
+def left_out(asset: Asset, count: int, unseen: bool) -> Check:
+    """Rows of the source the SQL does not pass on. ``unseen``: it may do so, and nobody can count them."""
+    problem = None
+    if not asset.may_leave_out and count:
+        problem = f"the SQL leaves out {count} rows of the source"
+    elif not asset.may_leave_out and unseen:
+        problem = "the SQL can leave out rows of the source, and they cannot be counted"
+    return Check("left_out", f"{problem}. If that is right, say why in [checks] may_leave_out" if problem else None,
+                 None if unseen else count, None if asset.may_leave_out else 0)
+
+
 def hygiene(rules: dict[str, int], first: dict[str, str]) -> list[Check]:
     """A secret in the source is a leak somebody has to look at, so no quarantine ratio allows it."""
     bad = {rule: count for rule, count in rules.items() if ":secret_" in rule}

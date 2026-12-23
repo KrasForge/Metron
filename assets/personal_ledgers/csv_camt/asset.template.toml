@@ -61,6 +61,7 @@ type = "text"
 may_contain = ["random_text"]
 
 [checks]
+may_leave_out = "transactions that are not booked yet can change or go away"
 event_time = "booked_on"
 # The file is the whole ledger, from its first day. One that lost rows is refused.
 max_shrink_ratio = 0

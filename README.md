@@ -135,7 +135,8 @@ on any address but loopback not without mutual TLS. Settings, scopes and limits:
 
 ## What a run guarantees
 
-- **No row vanishes.** Rows in = rows published + rows in quarantine, each with the rule it broke.
+- **No row vanishes.** Rows in = rows published + rows in quarantine, each with the rule it broke. SQL that leaves out rows
+  of a source is refused, unless the definition says why.
 - **All or nothing.** A run that fails its checks changes nothing. Readers never see a half-written table.
 - **History stays.** Snapshots never change, so a table can be read as it was at any earlier time.
 - **Breaking changes need a new version and a crosswalk.** A dropped column, a narrower type or another unit is
@@ -158,6 +159,7 @@ the snapshot before: size, share of missing values, distribution of numbers. The
 | `on_row_violation`: `quarantine`, or `fail_closed` | `quarantine`, with `max_quarantine_ratio = 0` |
 | `max_shrink_ratio`, `max_growth_ratio` | 0.5, and tenfold from 1,000 rows on |
 | `max_drift`: 0 to 1, 1 is off. How it is measured: `src/metron/wap/audit.py` | 0.3 |
+| `may_leave_out`: why the SQL may leave out rows of the source | it may not |
 | `may_contain`: `secrets`, `random_text`, `personal_data`; also for one column | nothing |
 
 A column may have `max_null_ratio`. `[[foreign_keys]]` has `columns`, `asset` and `references`. A secret is never

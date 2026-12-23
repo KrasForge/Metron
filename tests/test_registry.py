@@ -41,6 +41,7 @@ def lab(tmp_path):
             (self.home / "transform.sql").write_text(sql)
             text = f'id = "demo"\ntitle = "Demo"\nversion = {version}\nkey = {json.dumps(list(key))}\n' \
                    '[source]\npath = "rows.csv"\nformat = "csv"\n'
+            text += '[checks]\nmay_leave_out = "these tests are about versions"\n'
             for name, kind in columns.items():
                 kind, unit = kind if isinstance(kind, tuple) else (kind, None)
                 text += f'[[columns]]\nname = "{name}"\ntype = "{kind}"\n' + (f'unit = "{unit}"\n' if unit else "")

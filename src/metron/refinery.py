@@ -87,6 +87,14 @@ def stage(asset: Asset, catalog: Catalog, branch: str, *, partitions: Sequence[s
         return refused.receipt
 
 
+def may_be_refused(asset: Asset) -> bool:
+    """Whether the SQL has a part that can leave out rows of the source, and the definition gives no reason."""
+    if asset.inputs or asset.may_leave_out:
+        return False
+    with duckdb.connect() as db:
+        return judging.may_drop(db, asset.transform)
+
+
 def promote(catalog: Catalog, branch: str) -> dict[str, str]:
     """Make what ``branch`` holds current on main, if each receipt approves it and each file is the audited one."""
     key = receipts.signing_key()
@@ -285,11 +293,13 @@ def _write(db: duckdb.DuckDBPyConnection, asset: Asset, catalog: Catalog, plan: 
             theirs = cells.fits(asset, name, plan.pins[other])
             read += f" WHERE {among(replace(spec, column=theirs).sql(), plan.partitions)}"
         db.execute(f"CREATE TEMP VIEW {judging.quote(name)} AS {read}")
-    source = {} if inputs else sources.load(db, asset, work / "raw")
+    source: dict[str, Any] = {} if inputs else dict(sources.load(db, asset, work / "raw"))
     traced = judging.shape(db, asset.transform, trace=not inputs)
     if traced:
         kept = db.execute(f"SELECT count(DISTINCT {judging.ROW}) FROM shaped").fetchall()[0][0]
         source["left_out_by_transform"] = source["read"] - source["malformed"] - kept
+    if asset.may_leave_out:
+        source["may_leave_out"] = asset.may_leave_out
     rows_in = db.execute("SELECT count(*) FROM shaped").fetchall()[0][0] + source.get("malformed", 0)
     missing = judging.type_rows(db, asset)
     if spec and set(others := spec.keys(plan.now)) != set(plan.partitions):
@@ -323,6 +333,9 @@ def _write(db: duckdb.DuckDBPyConnection, asset: Asset, catalog: Catalog, plan: 
     checks = audit.rows_kept(asset, rows_in, rows, aside, rules, carried)
     if not inputs and source["read"] != source["malformed"] + db.execute("SELECT count(*) FROM raw").fetchall()[0][0]:
         checks.append(audit.Check("source_rows", "rows were lost between the file and the transform"))
+    if not inputs:
+        unseen = not traced and judging.may_drop(db, asset.transform)
+        checks.append(audit.left_out(asset, source.get("left_out_by_transform", 0), unseen))
     if missing:
         checks.append(audit.Check("columns", "; ".join(f"the source has no column {name}" for name in missing)))
     if spec and carried and spec.column not in asset.key:

@@ -8,7 +8,7 @@ keeps the two apart, since a column name has none.
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -45,8 +45,8 @@ def session(memory: str, threads: int, spill: Path) -> duckdb.DuckDBPyConnection
 def shape(db: duckdb.DuckDBPyConnection, transform: str, *, trace: bool) -> bool:
     """Run ``transform`` into the table ``shaped``. True if each row of it knows the row of ``raw`` it came from.
 
-    That is so for a plain ``SELECT ... FROM raw``: the row number is added to its columns. A query that groups,
-    joins or removes duplicates runs as it is.
+    That is so for a plain ``SELECT ... FROM raw``, also through CTEs and subqueries that are plain themselves: the
+    row number is added to their columns. A query that groups, joins or removes duplicates runs as it is.
     """
     traced = _with_row(db, transform) if trace else None
     query = traced or f"SELECT *, row_number() OVER () - 1 AS {ROW} FROM ({transform.strip().rstrip(';')}\n)"
@@ -54,29 +54,93 @@ def shape(db: duckdb.DuckDBPyConnection, transform: str, *, trace: bool) -> bool
     return traced is not None
 
 
-def _with_row(db: duckdb.DuckDBPyConnection, transform: str) -> str | None:
-    def parse(sql: str) -> Any:
-        return json.loads(db.execute("SELECT json_serialize_sql(?::VARCHAR)", [sql]).fetchall()[0][0])
+def _parse(db: duckdb.DuckDBPyConnection, sql: str) -> Any:
+    return json.loads(db.execute("SELECT json_serialize_sql(?::VARCHAR)", [sql]).fetchall()[0][0])
 
-    tree = parse(transform)
+
+def _nodes(tree: Any) -> Iterator[dict[str, Any]]:
+    """Every object of a parsed query."""
+    if isinstance(tree, dict):
+        yield tree
+    for item in tree.values() if isinstance(tree, dict) else tree if isinstance(tree, list) else ():
+        yield from _nodes(item)
+
+
+def may_drop(db: duckdb.DuckDBPyConnection, transform: str) -> bool:
+    """Whether a query that cannot be traced has a part that can lose rows. In doubt it has.
+
+    Not seen: ``unnest`` of an empty list, which leaves no row.
+    """
+    tree = _parse(db, transform)
+    if tree["error"]:
+        return True
+    aggregates = {name for (name,) in db.execute(
+        "SELECT DISTINCT function_name FROM duckdb_functions() WHERE function_type = 'aggregate'").fetchall()}
+    for node in _nodes(tree):
+        if any(node.get(part) for part in ("where_clause", "having", "qualify", "sample", "group_expressions")):
+            return True
+        if node.get("type") in ("DISTINCT_MODIFIER", "LIMIT_MODIFIER", "LIMIT_PERCENT_MODIFIER", "JOIN"):
+            return True
+        if node.get("type") == "SET_OPERATION_NODE" and not (node["setop_type"] == "UNION" and node["setop_all"]):
+            return True
+        if node.get("class") == "FUNCTION" and node.get("function_name") in aggregates:
+            return True
+    return False
+
+
+def _with_row(db: duckdb.DuckDBPyConnection, transform: str) -> str | None:
+    tree = _parse(db, transform)
     if tree.get("error") or len(tree["statements"]) != 1:
         return None
-    node = tree["statements"][0]["node"]
-    source = node.get("from_table") or {}
-    plain = (node["type"] == "SELECT_NODE" and source.get("type") == "BASE_TABLE"
-             and source.get("table_name", "").lower() == "raw" and not node["cte_map"]["map"]
-             and not node["group_expressions"] and node["aggregate_handling"] == "STANDARD_HANDLING"
-             and not any(m["type"] == "DISTINCT_MODIFIER" for m in node["modifiers"]))
-    if not plain:
+    number, carried = (_parse(db, f"SELECT {what}")["statements"][0]["node"]["select_list"]
+                       for what in (f"rowid AS {ROW}", ROW))
+    if not _follow(tree["statements"][0]["node"], {}, number, carried):
         return None
-    number = parse(f"SELECT rowid AS {ROW}")
-    node["select_list"] += number["statements"][0]["node"]["select_list"]
     query: str = db.execute("SELECT json_deserialize_sql(?::JSON)", [json.dumps(tree)]).fetchall()[0][0]
     try:
         db.execute(f"EXPLAIN {query}")
     except duckdb.Error:  # an aggregate without GROUP BY has no single row either
         return None
     return query
+
+
+def _follow(node: dict[str, Any], above: Mapping[str, Any], number: list[Any], carried: list[Any]) -> bool:
+    """Add the row number to a plain SELECT and to those it reads from. False: it is not plain."""
+    if (node["type"] != "SELECT_NODE" or node["group_expressions"] or node["aggregate_handling"] != "STANDARD_HANDLING"
+            or any(m["type"] == "DISTINCT_MODIFIER" for m in node["modifiers"])):
+        return False
+    source, known = node.get("from_table") or {}, dict(above)
+    for one in node["cte_map"]["map"]:  # a CTE sees those before it
+        known[one["key"].lower()] = (one["value"], dict(known))
+    name = source.get("table_name", "").lower()
+    if source.get("type") == "BASE_TABLE" and name == "raw" and name not in known:
+        node["select_list"] += number
+        return True
+    if source.get("type") == "BASE_TABLE" and name in known:
+        cte, seen = known[name]
+        below = cte.get("query_node") or (cte.get("query") or {}).get("node")  # the second: before DuckDB 2
+        aliases = cte["aliases"]
+    elif source.get("type") == "SUBQUERY":
+        below, seen, aliases = source["subquery"]["node"], known, source["column_name_alias"]
+    else:
+        return False
+    if below is None or aliases or source.get("column_name_alias"):
+        return False
+    # The query must not notice the column that is added below it.
+    stars = [item for item in node["select_list"] if item["class"] == "STAR"]
+    names = {name, source.get("alias", "").lower()}
+    for found in _nodes([node["select_list"], node["modifiers"], node["where_clause"], node["qualify"]]):
+        if found.get("class") == "STAR" and (found["columns"] or not any(found is star for star in stars)):
+            return False
+        if found.get("class") == "COLUMN_REF" and [n.lower() for n in found["column_names"]][-1] in names:
+            return False  # the whole row as one value
+        if "subquery_type" in found or found.get("function_name") == "unnest":
+            return False
+    if any(f.get("function_name") == "unnest" for f in _nodes(below.get("select_list"))):
+        return False  # one row of the source becomes many: its number would name none of them
+    if not stars:
+        node["select_list"] += carried
+    return len(stars) < 2 and _follow(below, seen, number, carried)
 
 
 def type_rows(db: duckdb.DuckDBPyConnection, asset: Asset) -> list[str]:

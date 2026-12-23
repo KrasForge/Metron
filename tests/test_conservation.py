@@ -9,6 +9,7 @@ import pytest
 
 from metron import refinery, sources
 from metron.catalog import Catalog
+from metron.cli import main
 from metron.contract import load
 from metron.refinery import Refused, build
 
@@ -18,10 +19,10 @@ ASSET = 'id = "demo"\ntitle = "Demo"\nversion = 1\nkey = ["id"]\n[source]\npath 
         + COLUMNS + '[checks]\nmin_rows = 0\nmax_quarantine_ratio = {ratio}\n'
 
 
-def define(home, data: bytes, sql=None, ratio=1.0, form="csv"):
+def define(home, data: bytes, sql=None, ratio=1.0, form="csv", more=""):
     home.mkdir(exist_ok=True)
     (home / "data").write_bytes(data)
-    (home / "asset.toml").write_text(ASSET.format(ratio=ratio, form=form))
+    (home / "asset.toml").write_text(ASSET.format(ratio=ratio, form=form) + more)
     (home / "transform.sql").write_text(sql or "SELECT * FROM raw")
     return load(home)
 
@@ -121,21 +122,56 @@ def test_the_check_notices_a_lost_row(tmp_path, monkeypatch) -> None:
         monkeypatch.setattr(module, place, original)
 
 
-@pytest.mark.parametrize(("sql", "where", "left_out"), [
-    ("SELECT id, day, note FROM raw r WHERE note <> 'b' ORDER BY id DESC", ["line 5"], 1),
-    ("SELECT id, day, note FROM raw UNION ALL SELECT id || '0', day, note FROM raw WHERE false", None, None),
-    ("SELECT DISTINCT * FROM raw", None, None), ("SELECT id, day, any_value(note) AS note FROM raw GROUP BY ALL", None, None),
-    ("WITH x AS (FROM raw) SELECT * FROM x -- the end", None, None),
-    ("SELECT max(id) AS id, max(day) AS day, 'n' AS note FROM raw", None, None),
-])
-def test_the_locator_follows_the_transform_or_says_it_does_not(tmp_path, sql, where, left_out) -> None:
-    data = b"id,day,note\n1,2026-01-01,a\n2,2026-01-02,b\n3,2026-01-03,c\n4,bad,d\n"
-    receipt, _, bad = run(define(tmp_path / "a", data, sql), Catalog(tmp_path / "l"))
-    assert receipt["source"].get("left_out_by_transform") == left_out
-    if where:
-        assert [row[1] for row in bad] == where
-    else:
-        assert len(bad) == 1 and "of the result of transform.sql" in bad[0][1]
+TRACED = [
+    ("SELECT id, day, note FROM raw r WHERE note <> 'b' ORDER BY id DESC", 1),
+    ("WITH x AS (FROM raw) SELECT * FROM x -- the end", 0),
+    (("WITH x AS (SELECT * FROM raw WHERE id <> '1'), y AS (SELECT z.*, 1 AS more FROM x z) "
+     "SELECT id, day, note FROM y WHERE note <> 'b'"), 2),
+    ("SELECT id, day, upper(note) AS note FROM (SELECT * FROM raw WHERE note <> 'b')", 1),
+    ("SELECT * FROM raw ORDER BY day LIMIT 4", 0),
+]
+UNSEEN = [
+    "SELECT DISTINCT * FROM raw", "SELECT id, day, any_value(note) AS note FROM raw GROUP BY ALL",
+    "SELECT max(id) AS id, max(day) AS day, 'n' AS note FROM raw",
+    "SELECT a.* FROM raw a JOIN raw b USING (id)", "SELECT * FROM raw WHERE id IN (SELECT id FROM raw) UNION ALL FROM raw",
+    "WITH x AS (SELECT * FROM raw WHERE note <> 'b') SELECT x.id, x.day, x.note FROM x, (SELECT 1)",
+    "FROM raw EXCEPT SELECT * FROM raw WHERE id = '2'",
+]
+FOUR = b"id,day,note\n1,2026-01-01,a\n2,2026-01-02,b\n3,2026-01-03,c\n4,bad,d\n"
+WHY = 'may_leave_out = "a remark"\n'
+
+
+@pytest.mark.parametrize(("sql", "left_out"), TRACED)
+def test_rows_the_sql_leaves_out_are_counted_and_need_a_reason(tmp_path, sql, left_out) -> None:
+    asset = define(tmp_path / "a", FOUR, sql)
+    receipt, good, bad = run(asset, Catalog(tmp_path / "l"))
+    assert receipt["source"]["left_out_by_transform"] == left_out
+    assert [row[1] for row in bad] == ["line 5"]
+    assert receipt["checks"]["left_out"]["passed"] == (left_out == 0) == (good is not None)
+    receipt, good, _ = run(define(tmp_path / "a", FOUR, sql, more=WHY), Catalog(tmp_path / "m"))
+    assert good is not None and receipt["source"]["left_out_by_transform"] == left_out
+    assert receipt["source"]["may_leave_out"] == "a remark"
+
+
+@pytest.mark.parametrize("sql", UNSEEN)
+def test_sql_that_may_lose_rows_nobody_can_count_needs_a_reason(tmp_path, sql) -> None:
+    receipt, good, _ = run(define(tmp_path / "a", FOUR, sql), Catalog(tmp_path / "l"))
+    assert good is None and "cannot be counted" in " ".join(receipt["problems"])
+    assert "left_out_by_transform" not in receipt["source"]
+    receipt, _, _ = run(define(tmp_path / "a", FOUR, sql, more=WHY), Catalog(tmp_path / "m"))
+    assert receipt["checks"]["left_out"]["passed"]
+
+
+def test_untraced_sql_without_a_way_to_lose_rows_needs_no_reason(tmp_path) -> None:
+    sql = "SELECT id, day, note FROM raw UNION ALL SELECT id || '0', day, note FROM raw"
+    _receipt, good, bad = run(define(tmp_path / "a", FOUR, sql), Catalog(tmp_path / "l"))
+    assert good is not None and "of the result of transform.sql" in bad[0][1]
+
+
+def test_a_query_that_would_see_the_row_number_is_not_traced(tmp_path) -> None:
+    sql = "WITH x AS (FROM raw) SELECT id, day, CAST(x AS VARCHAR) AS note FROM x"
+    receipt, good, _ = run(define(tmp_path / "a", FOUR, sql), Catalog(tmp_path / "l"))
+    assert all("row no" not in row[2] for row in good) and "left_out_by_transform" not in receipt["source"]
 
 
 def test_the_locator_holds_in_a_large_file(tmp_path) -> None:
@@ -155,3 +191,18 @@ def test_json_rows_are_found_by_number(tmp_path) -> None:
 def test_a_missing_column_sets_every_row_aside(tmp_path) -> None:
     receipt, good, bad = run(define(tmp_path / "a", b"id,day\n1,2026-01-01\n2,2026-01-02\n"), Catalog(tmp_path / "l"))
     assert good is None and receipt["rules"] == {"note:no_such_column": 2} and len(bad) == 2
+
+
+@pytest.mark.parametrize(("sql", "more", "noted"), [
+    ("SELECT * FROM raw", "", False),
+    ("SELECT * FROM raw WHERE id <> '0'", "", True),  # it leaves out nothing yet
+    ("SELECT DISTINCT * FROM raw", "", True),
+    ("SELECT DISTINCT * FROM raw", 'may_leave_out = "the source repeats lines"\n', False),
+])
+def test_doctor_names_a_table_before_its_build_is_refused(tmp_path, capsys, sql, more, noted):
+    define(tmp_path / "a", b"id,day,note\n1,2026-01-01,x\n", sql, more=more)
+    arguments = ["--assets", str(tmp_path), "--root", str(tmp_path / "lake")]
+    published = main([*arguments, "build"]) == 0
+    assert published == (not noted or "DISTINCT" not in sql)
+    assert main([*arguments, "doctor"]) == 0 or not published  # a note is no problem
+    assert ("note: demo: its SQL can leave out rows" in capsys.readouterr().out) == noted
