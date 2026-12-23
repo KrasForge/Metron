@@ -87,6 +87,14 @@ def stage(asset: Asset, catalog: Catalog, branch: str, *, partitions: Sequence[s
         return refused.receipt
 
 
+def may_be_refused(asset: Asset) -> bool:
+    """Whether the SQL has a part that can leave out rows of the source, and the definition gives no reason."""
+    if asset.inputs or asset.may_leave_out:
+        return False
+    with duckdb.connect() as db:
+        return judging.may_drop(db, asset.transform)
+
+
 def promote(catalog: Catalog, branch: str) -> dict[str, str]:
     """Make what ``branch`` holds current on main, if each receipt approves it and each file is the audited one."""
     key = receipts.signing_key()
