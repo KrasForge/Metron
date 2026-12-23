@@ -82,6 +82,11 @@
                 "type": "string",
                 "minLength": 1
               },
+              "header": {
+                "type": "string",
+                "minLength": 1,
+                "description": "how the header line of a CSV file starts, if a title stands above it"
+              },
               "timeout_s": {
                 "type": "number",
                 "exclusiveMinimum": 0
