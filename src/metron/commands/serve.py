@@ -38,7 +38,7 @@ def add(sub: Any) -> dict[str, Callable[..., int]]:
         type=int,
         metavar="N",
         default=environ.get("METRON_MCP_MAX_PARTITIONS_PER_CALL", str(MAX_PARTITIONS)),
-        help=f"a backfill with more is refused ($METRON_MCP_MAX_PARTITIONS_PER_CALL, {MAX_PARTITIONS})",
+        help=f"a backfill with more waits for an approval ($METRON_MCP_MAX_PARTITIONS_PER_CALL, {MAX_PARTITIONS})",
     )
     one.add_argument("--consumers", type=Path, default=Path("consumers"), help="default: ./consumers")
     pipe = one.add_argument_group("stdio")

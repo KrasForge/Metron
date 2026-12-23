@@ -45,5 +45,5 @@ change of a table trips the circuits of the tables that read it with an unchange
 published tables stay. `metron circuit reset <asset> --reason "..."` closes it. The event `metron.circuit.tripped` is
 sent until a stream has taken it.
 
-The approval is local. Modulo's review inbox shows only approvals that its own workflows ask for; there is no way in
+The approval of a circuit is local. Modulo's review inbox shows only approvals that its own workflows ask for; there is no way in
 for another program.

@@ -44,11 +44,12 @@ def refused(home, tool, caller=ALL, limit=24, **arguments):
     return str(error.value)
 
 
-def test_there_are_seven_and_six_tools_and_only_four_change_something():
-    assert [len(tools) for tools in server.SURFACES.values()] == [7, 6]
+def test_there_are_seven_tools_each_and_only_five_change_something():
+    assert [len(tools) for tools in server.SURFACES.values()] == [7, 7]
     assert [t for t in TOOLS if TOOLS[t].changes] == [
         "promote_staged_snapshot",
         "execute_backfill",
+        "decide_backfill",
         "resume_failed_wave",
         "reset_circuit_breaker",
     ]
@@ -317,15 +318,47 @@ def test_a_plan_says_what_it_would_do_and_does_nothing(home):
     assert found["would_be_refused"] == [] and queued(home) == []
 
 
-def test_a_backfill_above_the_limit_fails_closed(home):
+def held(home):
+    return use(home, "execute_backfill", limit=9, plan_token=plan(home, limit=9)["plan_token"])
+
+
+def test_a_backfill_above_the_limit_waits_for_somebody_else(home):
     found = plan(home, limit=9)
-    assert "10 partitions are more than the 9" in found["would_be_refused"][0]
-    said = refused(home, "execute_backfill", limit=9, plan_token=found["plan_token"])
-    assert "metron backfill --assets bronze --range P00..P09 --chunk-size 12" in said
-    assert queued(home) == [] and audit(home)[-1]["outcome"] == "refused"
-    # At the limit it works, and the token of the refused call is gone.
-    assert "not known" in refused(home, "execute_backfill", limit=10, plan_token=found["plan_token"])
-    assert use(home, "execute_backfill", limit=10, plan_token=plan(home)["plan_token"])["state"] == "QUEUED"
+    assert found["needs_approval"] and found["would_be_refused"] == []
+    assert not plan(home, limit=10)["needs_approval"]
+    asked = held(home)
+    key = asked["backfill"]
+    assert asked["state"] == "HELD" and f"metron backfill --approve {key}" in asked["waits_for"]
+    ledger = Ledger(home / "lake")
+    assert ledger.next_wave() is None
+    boss = Caller("boss", frozenset({"metron:approve"}))
+    both = Caller("agent", frozenset({"metron:read", "metron:approve"}))
+    decision = {"backfill_id": key, "approve": True, "reason": "looked at it"}
+    assert "it needs the scope metron:approve" in refused(home, "decide_backfill", **decision)
+    assert "somebody else has to decide" in refused(home, "decide_backfill", both, **decision)
+    assert "say why" in refused(home, "decide_backfill", boss, **decision | {"reason": " "})
+    assert ledger.next_wave() is None
+    done = use(home, "decide_backfill", boss, **decision)
+    assert done["state"] == "QUEUED" and done["approval"]["decided_by"] == "boss"
+    assert "does not wait" in refused(home, "decide_backfill", boss, **decision)
+    assert run(home, "orchestrate", "--once") == 0
+    assert backfill.status(ledger, key)["state"] == "DONE"
+
+
+def test_a_rejected_backfill_stays_rejected(home, capsys):
+    key = held(home)["backfill"]
+    assert run(home, "backfill", "--reject", key, "--reason", "too much") == 0
+    found = backfill.status(Ledger(home / "lake"), key)
+    assert found["state"] == "FAILED" and "rejected by operator: too much" in found["waves"][0]["problem"]
+    assert "was not approved" in refused(home, "resume_failed_wave", backfill_id=key)
+    assert run(home, "backfill", "--resume", key) == 2 and run(home, "backfill", "--approve", key) == 2
+    assert Ledger(home / "lake").next_wave() is None
+
+
+def test_an_operator_approves_and_builds(home):
+    key = held(home)["backfill"]
+    assert run(home, "backfill", "--approve", key) == 0
+    assert backfill.status(Ledger(home / "lake"), key)["state"] == "DONE"
 
 
 def test_a_token_is_for_one_use_one_caller_and_a_short_time(home, monkeypatch):

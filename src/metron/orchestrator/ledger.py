@@ -21,6 +21,8 @@ from ..catalog import CatalogError, transaction, utc
 DATABASE = "orchestrator.db"
 VERIFIED, QUARANTINED = "VERIFIED", "QUARANTINED"
 QUEUED, RUNNING, DONE, FAILED = "QUEUED", "RUNNING", "DONE", "FAILED"
+HELD = "HELD"  # a wave of a backfill nobody has approved yet
+APPROVED, REJECTED = "APPROVED", "REJECTED"
 OPEN, CLOSED = "OPEN", "CLOSED"
 
 TABLES = (
@@ -45,6 +47,8 @@ TABLES = (
     """CREATE TABLE IF NOT EXISTS asset_circuits (asset_id TEXT PRIMARY KEY, state TEXT NOT NULL,
        tripped_by TEXT NOT NULL, reason TEXT NOT NULL, diff TEXT NOT NULL, tripped_at TEXT NOT NULL,
        reset_reason TEXT, reset_at TEXT, announced INTEGER NOT NULL DEFAULT 0)""",
+    """CREATE TABLE IF NOT EXISTS approvals (backfill_id TEXT PRIMARY KEY, requested_by TEXT NOT NULL,
+       requested_at TEXT NOT NULL, decision TEXT, decided_by TEXT, decided_at TEXT, reason TEXT)""",
 )
 
 
@@ -171,12 +175,39 @@ class Ledger:
 
     # Backfills
 
-    def queue(self, key: str, assets: list[str], text: str, waves: list[dict[str, list[str]]]) -> None:
+    def queue(self, key: str, assets: list[str], text: str, waves: list[dict[str, list[str]]],
+              held_for: str | None = None) -> None:
+        """``held_for``: who asks for it. Then it waits until somebody else has approved it."""
         with self.database(write=True) as db:
             db.execute("INSERT INTO backfill_runs VALUES (?, ?, ?, ?)", [key, json.dumps(assets), text, utc()])
             db.executemany("INSERT INTO waves VALUES (?, ?, ?, ?, ?, 1, NULL)", [
-                (f"metron:{key}:{number}", key, number, json.dumps(cells), QUEUED)
+                (f"metron:{key}:{number}", key, number, json.dumps(cells), HELD if held_for else QUEUED)
                 for number, cells in enumerate(waves, 1)])
+            if held_for:
+                db.execute("INSERT INTO approvals (backfill_id, requested_by, requested_at) VALUES (?, ?, ?)",
+                           [key, held_for, utc()])
+
+    def approval(self, key: str) -> dict[str, Any] | None:
+        """Who asked for a backfill that had to be approved, and what was decided."""
+        with self.database() as db:
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE name = 'approvals'").fetchone():
+                return None  # a ledger from before there were any
+            row = db.execute("SELECT * FROM approvals WHERE backfill_id = ?", [key]).fetchone()
+            return dict(row) if row else None
+
+    def decide(self, key: str, decision: str, by: str, reason: str) -> None:
+        """Release a held backfill, or end it. Whoever asked for it cannot decide, and nobody can decide twice."""
+        with self.database(write=True) as db:
+            row = db.execute("SELECT * FROM approvals WHERE backfill_id = ?", [key]).fetchone()
+            if row is None or row["decision"]:
+                raise CatalogError(f"{key} does not wait for an approval")
+            if row["requested_by"] == by:
+                raise CatalogError(f"{by} asked for {key}, so somebody else has to decide")
+            db.execute("UPDATE approvals SET decision = ?, decided_by = ?, decided_at = ?, reason = ? "
+                       "WHERE backfill_id = ?", [decision, by, utc(), reason, key])
+            state, problem = (QUEUED, None) if decision == APPROVED else (FAILED, f"rejected by {by}: {reason}")
+            db.execute("UPDATE waves SET state = ?, problem = ? WHERE backfill_id = ? AND state = ?",
+                       [state, problem, key, HELD])
 
     def backfills(self) -> list[str]:
         with self.database() as db:

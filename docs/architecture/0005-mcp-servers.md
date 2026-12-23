@@ -3,7 +3,7 @@
 Status: accepted, 2026-12-22 (METRON-008).
 
 **One process, two servers.** `metron serve --http` answers at `/metron/mcp` (data, 7 tools) and `/orchestrator/mcp`
-(partitions, backfills and circuits, 6 tools). `--surface` leaves one out. What keeps permissions apart is the scope of
+(partitions, backfills and circuits, 7 tools). `--surface` leaves one out. What keeps permissions apart is the scope of
 the token, checked at every call, not the address. A caller sees only the tools they may use.
 
 **The server builds nothing.** `execute_backfill` writes a backfill to `orchestrator.db`, and `metron orchestrate` works
@@ -53,6 +53,7 @@ change is broken, nobody gets in until it is mended.
 | `metron:materialize:<namespace>` | `execute_backfill`, `resume_failed_wave`, and `preview_transform_branch` of a table with a source |
 | `metron:promote` | `promote_staged_snapshot` |
 | `metron:circuit:reset` | `reset_circuit_breaker` |
+| `metron:approve` | `decide_backfill`, for a backfill of another caller |
 
 A namespace is the first directory below the assets directory, for example `economics`. `*` is all of them. A backfill
 needs the scope for each of its tables. Another scope that begins with `metron:` is an error; others are ignored.
@@ -61,8 +62,9 @@ needs the scope for each of its tables. Another scope that begins with `metron:`
 
 - **Backfills.** `plan_backfill` gives a `plan_token`. It works once, for ten minutes, for the same caller, and only while
   definitions, snapshots, states of partitions, circuits and backfills of these tables are as they were. A restart voids it.
-  More partitions than `--max-partitions-per-call` are refused, also in `resume_failed_wave`; the answer
-  names the `metron backfill` command for an operator. The limit is for a call: a caller may make several.
+  With more partitions than `--max-partitions-per-call` it is `HELD`: nothing is built until another caller approves it with
+  `decide_backfill`, or an operator with `metron backfill --approve`. `resume_failed_wave` refuses more than the limit. The
+  limit is for a call: a caller may make several.
 - **SQL.** Each query runs in a process of its own, with an empty environment: 10 seconds, 512 MB, 2 at a time, answers up
   to 1000 rows and 256 KiB. `cut_off` says what ended the answer. Only one SELECT over the named tables is taken, and
   DuckDB itself may open only their files, with its settings locked. The process runs as the same user as the server.
