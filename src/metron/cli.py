@@ -14,7 +14,7 @@ from typing import Any
 
 import duckdb
 
-from . import __version__, cells, commands
+from . import __version__, cells, commands, packs
 from .catalog import QUARANTINE, Catalog, CatalogError
 from .contract import Asset, ContractError, load
 from .delivery import Delivery
@@ -41,11 +41,25 @@ def find(directories: list[Path]) -> tuple[dict[str, Asset], list[str]]:
     return assets, wrong
 
 
+def _all(options: argparse.Namespace) -> tuple[dict[str, Asset], list[str]]:
+    """The tables of the asset directories and of the packs. Also sets ``packs_found`` and ``directories``."""
+    named = [Path(p) for p in os.environ.get("METRON_ASSETS", "").split(os.pathsep) if p]
+    directories = options.assets or [Path("assets"), *named]
+    assets, wrong = find(directories)
+    named = [Path(p) for p in os.environ.get("METRON_PACKS", "").split(os.pathsep) if p]
+    roots = options.packs or named or ([packs.HOME] if packs.HOME.is_dir() else [])
+    options.packs_found, bad = packs.find(roots, assets)
+    options.directories = [*directories, *((root / "areas").resolve() for root in roots)]
+    return assets | {a.id: a for pack in options.packs_found for a in pack.assets}, wrong + bad
+
+
 def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="metron", description=__doc__)
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("--assets", type=Path, action="append",
                         help="a directory of assets (default: ./assets and $METRON_ASSETS)")
+    parser.add_argument("--packs", type=Path, action="append",
+                        help=f"a directory with areas/<area>/sources.toml (default: $METRON_PACKS, or {packs.HOME})")
     parser.add_argument("--root", type=Path, default=Path(os.environ.get("METRON_ROOT", "lakehouse")))
     sub = parser.add_subparsers(dest="command", required=True)
     runs = {"list": _list, "doctor": _doctor, "build": _build, "orchestrate": _orchestrate, "path": _path,
@@ -76,11 +90,10 @@ def main(arguments: list[str] | None = None) -> int:
     bad.add_argument("id", help="asset id, or: inspect")
     bad.add_argument("run_id", nargs="?", help="after inspect: the run whose rows to show")
     options = parser.parse_args(arguments)
-    extra = [Path(p) for p in os.environ.get("METRON_ASSETS", "").split(os.pathsep) if p]
-    assets, wrong = find(options.assets or [Path("assets"), *extra])
+    assets, wrong = _all(options)
     catalog = Catalog(options.root)
     for problem in wrong:
-        print("unreadable asset:", problem, file=sys.stderr)
+        print(problem if problem.startswith("pack ") else f"unreadable asset: {problem}", file=sys.stderr)
     try:
         return runs[options.command](options, assets, catalog, wrong)
     except (CatalogError, ContractError, PartitionError) as error:

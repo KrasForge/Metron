@@ -85,6 +85,20 @@ def left_out(asset: Asset, count: int, unseen: bool) -> Check:
                  None if unseen else count, None if asset.may_leave_out else 0)
 
 
+def own(db: duckdb.DuckDBPyConnection, asset: Asset, file: Path) -> list[Check]:
+    """The queries of ``40_audits.sql``. Each reads ``gold``, the written table, and finds the rows that are wrong."""
+    if not asset.audits:
+        return []
+    db.execute(f"CREATE OR REPLACE TEMP VIEW gold AS SELECT * FROM read_parquet({literal(file)})")
+    found = []
+    for number, one in enumerate(db.extract_statements(asset.audits), 1):
+        sql = one.query.strip().rstrip(";")
+        rows = db.execute(f"SELECT count(*) FROM ({sql}\n)").fetchall()[0][0]
+        found.append(Check(f"audit:{number}", f"audit {number} finds {rows} wrong rows: {' '.join(sql.split())[:120]}"
+                           if rows else None, rows, 0))
+    return found
+
+
 def hygiene(rules: dict[str, int], first: dict[str, str]) -> list[Check]:
     """A secret in the source is a leak somebody has to look at, so no quarantine ratio allows it."""
     bad = {rule: count for rule, count in rules.items() if ":secret_" in rule}
@@ -113,6 +127,7 @@ def table(db: duckdb.DuckDBPyConnection, asset: Asset, file: Path, before: Previ
             found.append(Check(f"nulls:{column.name}", f"{share:.1%} of {column.name} is missing, "
                                f"{column.max_null_ratio:.1%} are allowed" if share > column.max_null_ratio else None,
                                share, column.max_null_ratio))
+    found += own(db, asset, file)
     if before is None:
         return found
     if added and asset.partitions:

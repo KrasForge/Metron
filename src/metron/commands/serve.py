@@ -96,17 +96,13 @@ def _serve(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catal
     http = _http(options, access, server) if options.http else None
     logging.basicConfig(level=logging.INFO, stream=sys.stderr, format="%(asctime)s %(name)s %(message)s")
     logging.getLogger("mcp").setLevel(logging.WARNING)
-    directories = options.assets or [
-        Path("assets"),
-        *map(Path, filter(None, os.environ.get("METRON_ASSETS", "").split(os.pathsep))),
-    ]
     # As with metron orchestrate the definitions are read once: whoever changes them restarts the process.
     lake = Lake(
         assets,
         wrong,
         catalog,
         Ledger(catalog.root),
-        access.namespaces(assets, directories),
+        access.namespaces(assets, options.directories),
         options.consumers,
         options.max_partitions_per_call,
     )

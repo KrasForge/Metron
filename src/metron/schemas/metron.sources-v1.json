@@ -1,0 +1,308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/KrasForge/Metron/schemas/metron.sources-v1.json",
+  "title": "sources.toml of a Metron pack",
+  "type": "object",
+  "properties": {
+    "pack_api": {
+      "const": "v1"
+    },
+    "area": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "key": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "minItems": 1
+          },
+          "sql": {
+            "type": "string",
+            "minLength": 1,
+            "description": "directory of the stages; default: sql, or sql/<id> if the pack has several tables"
+          },
+          "source": {
+            "type": "object",
+            "minProperties": 1,
+            "properties": {
+              "format": {
+                "enum": [
+                  "csv",
+                  "ofx",
+                  "json",
+                  "parquet"
+                ]
+              },
+              "url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "connector": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a Python file of the pack with fetch(settings, target)"
+              },
+              "env": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]*$"
+                }
+              },
+              "delimiter": {
+                "type": "string",
+                "minLength": 1
+              },
+              "timeout_s": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "format"
+            ]
+          },
+          "inputs": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            }
+          },
+          "columns": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "type": {
+                  "enum": [
+                    "text",
+                    "integer",
+                    "number",
+                    "boolean",
+                    "date",
+                    "timestamp"
+                  ]
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "max_null_ratio": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "may_contain": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "secrets",
+                      "random_text",
+                      "personal_data"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "type"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "checks": {
+            "type": "object",
+            "properties": {
+              "event_time": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "on_row_violation": {
+                "enum": [
+                  "quarantine",
+                  "fail_closed"
+                ]
+              },
+              "max_quarantine_ratio": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "min_rows": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "max_shrink_ratio": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "max_growth_ratio": {
+                "type": "number",
+                "minimum": 0
+              },
+              "max_drift": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "may_contain": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "secrets",
+                    "random_text",
+                    "personal_data"
+                  ]
+                }
+              },
+              "may_leave_out": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "foreign_keys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "minItems": 1
+                },
+                "asset": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "references": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "columns",
+                "asset"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "partitions": {
+            "type": "object"
+          },
+          "schedule": {
+            "type": "object",
+            "properties": {
+              "every_minutes": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "every_minutes"
+            ],
+            "additionalProperties": false
+          },
+          "freshness": {
+            "type": "object",
+            "properties": {
+              "max_lag_minutes": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "max_lag_minutes"
+            ],
+            "additionalProperties": false
+          },
+          "sensor": {
+            "type": "object"
+          },
+          "meta": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "version",
+          "key",
+          "columns"
+        ],
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "source"
+            ]
+          },
+          {
+            "required": [
+              "inputs"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "pack_api",
+    "area",
+    "tables"
+  ],
+  "additionalProperties": false
+}

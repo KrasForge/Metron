@@ -24,7 +24,7 @@ from typing import Any
 from .. import cells, refinery
 from ..catalog import Catalog, CatalogError, write_json
 from ..compiler.graph import order, parents
-from ..contract import Asset, load
+from ..contract import Asset, load, save
 from ..wap import receipts
 
 HOME = "_praxis"
@@ -84,6 +84,8 @@ def prepare(assets: Mapping[str, Asset], catalog: Catalog, key: str, chosen: Cel
         for file in ("asset.toml", "transform.sql"):
             if (asset.directory / file).is_file():
                 shutil.copyfile(asset.directory / file, there / file)
+        if not (there / "asset.toml").is_file():
+            save(asset, there)
         if (asset.directory / "crosswalks").is_dir():
             shutil.copytree(asset.directory / "crosswalks", there / "crosswalks")
         partitions = _given(asset, chosen[name])

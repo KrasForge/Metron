@@ -1,0 +1,61 @@
+# A pack with invented data: a register of firms with doubles in it, and a table a connector makes.
+pack_api = "v1"
+area = "demo"
+title = "Demo"
+
+[[tables]]
+id = "demo_firms"
+title = "Register of firms (invented)"
+version = 1
+key = ["firm_id"]
+
+[tables.source]
+path = "data/firms.csv"
+format = "csv"
+
+[[tables.columns]]
+name = "firm_id"
+type = "text"
+required = true
+[[tables.columns]]
+name = "name"
+type = "text"
+required = true
+[[tables.columns]]
+name = "country"
+type = "text"
+required = true
+[[tables.columns]]
+name = "vat_id"
+type = "text"
+[[tables.columns]]
+name = "revenue"
+type = "number"
+unit = "EUR"
+[[tables.columns]]
+name = "listed_on"
+type = "date"
+
+[tables.checks]
+event_time = "listed_on"
+max_quarantine_ratio = 0.2
+may_leave_out = "firms that were struck off the register"
+
+[[tables]]
+id = "demo_rates"
+title = "Fees by country (invented)"
+version = 1
+key = ["country"]
+
+[tables.source]
+connector = "connector.py"
+format = "json"
+countries = ["AT", "DE"]
+
+[[tables.columns]]
+name = "country"
+type = "text"
+[[tables.columns]]
+name = "fee"
+type = "number"
+unit = "EUR"
