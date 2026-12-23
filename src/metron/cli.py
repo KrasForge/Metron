@@ -86,6 +86,8 @@ def main(arguments: list[str] | None = None) -> int:
     how.add_argument("--once", action="store_true", help="one round, then exit")
     loop.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2GB"))
     loop.add_argument("--threads", type=int, default=int(os.environ.get("METRON_THREADS", "3")))
+    loop.add_argument("--workers", type=int, default=int(os.environ.get("METRON_MAX_WORKERS", "1")),
+                      help="tables built at the same time, each with --memory and --threads (default: 1)")
     healthy = sub.add_parser("alive", help="exit 0 if the orchestrator came round recently")
     healthy.add_argument("--within", type=float, default=900, metavar="SECONDS")
     path = sub.add_parser("path", help="the Parquet file of a table, now or at a time")
@@ -162,7 +164,7 @@ def _partitions(asset: Asset, text: str | None) -> list[str] | None:
 def _orchestrate(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalog, wrong: list[str]) -> int:
     # The definitions are read once: a deployment that changes them restarts the process.
     return Orchestrator(catalog, lambda: assets, Delivery.from_environment(catalog), every_minutes=options.every,
-                        memory=options.memory, threads=options.threads,
+                        memory=options.memory, threads=options.threads, workers=options.workers,
                         packs=options.packs_found).run(once=options.once)
 
 

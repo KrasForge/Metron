@@ -28,6 +28,7 @@ SELECT * FROM read_parquet('lakehouse/eurostat_unemployment/snapshots/<id>/data.
 ```bash
 metron orchestrate              # builds what is due or stale, until stopped (--daemon); one process per lakehouse
 metron orchestrate --once       # one round
+metron orchestrate --workers 3  # three tables at a time, each with --memory and --threads of its own
 ```
 
 An asset sets its own rhythm in `asset.toml` (`[schedule]`, `every_minutes = 1440`). After a table is published, two

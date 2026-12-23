@@ -5,8 +5,9 @@ every_minutes`` in its ``asset.toml`` (default: the loop's own interval), or ear
 be fresher ([freshness] max_lag_minutes). A table that reads others is built when their rows changed, and only the
 partitions that read them. A new definition is built at once. Attempts are remembered on disk, so a restart does not
 fetch everything again. A refused or failed table does not hold up the others; it is tried again when it is next due.
-Backfills are worked on between two rounds, one wave at a time. After the tables come the matchers and
-monitors of the packs.
+Backfills are worked on between two rounds, one wave at a time. ``workers`` tables are built at the same time, each
+with its own memory limit; a table still waits for those it reads. After the tables come the matchers and monitors of
+the packs.
 """
 
 from __future__ import annotations
@@ -20,8 +21,10 @@ import threading
 import time
 import uuid
 from collections.abc import Callable, Iterator, Sequence
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextlib import contextmanager, suppress
 from datetime import UTC, datetime
+from graphlib import TopologicalSorter
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -29,7 +32,7 @@ import duckdb
 
 from .. import cells
 from ..catalog import Catalog, CatalogError
-from ..compiler.graph import order
+from ..compiler.graph import order, parents
 from ..contract import Asset, ContractError
 from ..delivery import Delivery
 from ..refinery import Refused, build
@@ -51,9 +54,11 @@ class Busy(CatalogError):
 class Orchestrator:
     def __init__(self, catalog: Catalog, find: Callable[[], dict[str, Asset]], delivery: Delivery, *,
                  every_minutes: float = 60, memory: str = "2GB", threads: int = 3,
-                 clock: Callable[[], float] = time.time, praxis: Praxis | None = None,
+                 clock: Callable[[], float] = time.time, praxis: Praxis | None = None, workers: int = 1,
                  packs: Sequence[Pack] = ()) -> None:
-        self.packs = packs
+        if workers < 1:
+            raise CatalogError("there is at least one worker")
+        self.workers, self.packs = workers, packs
         self.unmatched: dict[str, float] = {}  # matchers that failed, and when
         self.catalog, self.find, self.delivery = catalog, find, delivery
         self.every_minutes, self.memory, self.threads, self.clock = every_minutes, memory, threads, clock
@@ -67,15 +72,20 @@ class Orchestrator:
         assets, wrong = planner.complete(self.find())
         happened |= {key: f"failed: {problem}" for key, problem in wrong.items()}
         demands = planner.demands(assets)
-        for key in order(assets):
+
+        def one(key: str) -> str | None:
             if key in planner.circuits(assets, self.ledger):
-                continue
+                return None
+            failed = None
             try:
                 if assets[key].sensor:
                     sensors.look(assets[key], self.ledger, self.clock())
             except Exception as error:  # noqa: BLE001 - as with a delivery, the next look tries again
-                happened[key] = f"its sensor failed: {error}"
-            if what := self._asset(assets, key, demands.get(key)):
+                failed = f"its sensor failed: {error}"
+            return self._asset(assets, key, demands.get(key)) or failed
+
+        for key, what in self._each(assets, one):
+            if what:
                 happened[key] = what
         for key, what in self._packs(assets).items():
             happened[key] = "; ".join(filter(None, [happened.get(key), what]))
@@ -93,6 +103,23 @@ class Orchestrator:
             except Exception as error:  # noqa: BLE001
                 happened[key] = "; ".join(filter(None, [happened.get(key), f"circuit not announced: {error}"]))
         return happened
+
+    def _each(self, assets: dict[str, Asset], one: Callable[[str], str | None]) -> Iterator[tuple[str, str | None]]:
+        """``one`` for every asset, after it was done for all that the asset reads."""
+        if self.workers == 1 or self.praxis:  # Praxis has workers of its own
+            for key in order(assets):
+                yield key, one(key)
+            return
+        sorter = TopologicalSorter({key: parents(asset) for key, asset in assets.items()})
+        sorter.prepare()
+        with ThreadPoolExecutor(self.workers) as pool:
+            running: dict[Future[str | None], str] = {}
+            while sorter.is_active():
+                running |= {pool.submit(one, key): key for key in sorted(sorter.get_ready())}
+                for done in wait(running, return_when=FIRST_COMPLETED).done:
+                    key = running.pop(done)
+                    sorter.done(key)
+                    yield key, done.result()
 
     def _packs(self, assets: dict[str, Asset]) -> dict[str, str]:
         """Match the tables that changed, then look whether all tables are well."""
