@@ -8,6 +8,9 @@ RUN pip install --no-cache-dir '/src[s3,nats,server]' duckdb==2.0.1 && rm -rf /s
 # For the Python code of packs. The lists of apt stay out of the image.
 RUN --mount=type=tmpfs,target=/var/lib/apt/lists --mount=type=tmpfs,target=/var/cache/apt \
     apt-get update -qq && apt-get install -y -qq --no-install-recommends bubblewrap
+# For METRON_DUCKLAKE=on: DuckDB would download them at the first use.
+ENV METRON_DUCKDB_EXTENSIONS=/opt/metron/extensions
+RUN python -c "from metron import ducklake; ducklake.connect()"
 COPY assets /opt/metron/assets
 COPY consumers /opt/metron/consumers
 RUN groupadd --gid 1000 metron && useradd --uid 1000 --gid 1000 --home-dir /tmp --no-create-home metron \

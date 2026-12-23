@@ -15,6 +15,7 @@ services:
       METRON_DUCKDB_MEM: ${METRON_DUCKDB_MEM:?use --env-file .env.compact or .env.expanded}
       METRON_THREADS: ${METRON_THREADS:?}
       METRON_MAX_WORKERS: ${METRON_MAX_WORKERS:?}
+      METRON_DUCKLAKE: "on"   # ducklake.db in DATA_DIR: the tables by name, for DuckDB
       METRON_PACK_SANDBOX: no-proc   # a container may not mount /proc
     volumes:
       - ${PACKS_DIR:-../../tests/fixtures/demo_pack}:/srv/packs:ro
