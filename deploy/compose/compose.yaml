@@ -15,9 +15,7 @@ services:
       METRON_DUCKDB_MEM: ${METRON_DUCKDB_MEM:?use --env-file .env.compact or .env.expanded}
       METRON_THREADS: ${METRON_THREADS:?}
       METRON_MAX_WORKERS: ${METRON_MAX_WORKERS:?}
-      # Bubblewrap does not work in this container. So connector.py and hooks.py can read and write what the worker
-      # can, DATA_DIR included: mount only packs you trust.
-      METRON_PACK_SANDBOX: none
+      METRON_PACK_SANDBOX: no-proc   # a container may not mount /proc
     volumes:
       - ${PACKS_DIR:-../../tests/fixtures/demo_pack}:/srv/packs:ro
       - ${DATA_DIR:-./data}:/srv/data/metron
@@ -28,7 +26,13 @@ services:
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
-    security_opt: [no-new-privileges:true]
+    # So that Bubblewrap can put connector.py and hooks.py into a sandbox of their own: seccomp.json is the default
+    # profile of Docker plus clone, unshare, mount, umount2 and pivot_root, and the default profile of AppArmor
+    # refuses mounts. There are still no capabilities, so these calls work only in a new user namespace.
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./seccomp.json
+      - apparmor=unconfined
     healthcheck:
       test: [CMD, metron, alive, --within, "1800"]
       interval: 60s

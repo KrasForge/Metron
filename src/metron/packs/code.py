@@ -7,8 +7,8 @@ The sandbox is Bubblewrap. The process sees the system's programs, Python and it
 for its result. It has an empty environment, except for the variables a source names in ``env``. Only a connector has
 a network. Time, memory and the size of files are limited.
 
-Without Bubblewrap the code is not run. In a container that is a sandbox itself, and where Bubblewrap cannot work,
-``METRON_PACK_SANDBOX=none`` runs it with the limits only.
+Without Bubblewrap the code is not run. A container does not let it mount /proc: ``METRON_PACK_SANDBOX=no-proc`` leaves
+that out, and the code has no /proc (deploy/compose). ``METRON_PACK_SANDBOX=none`` runs it with the limits only.
 """
 
 from __future__ import annotations
@@ -60,8 +60,11 @@ def run(code: Path, function: str, work: Path, seconds: float, *, network: bool,
     given = {"PATH": "/usr/bin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8", **(environment or {})}
     command = [sys.executable, "-I", "-B", str(RUNNER), str(code), function, str(work), str(MEMORY), str(LARGEST),
                str(int(seconds) + 1)]
-    if os.environ.get("METRON_PACK_SANDBOX") != "none":
-        command = [*_walls(code.parent, work, network), *command]
+    how = os.environ.get("METRON_PACK_SANDBOX") or "full"
+    if how not in ("full", "no-proc", "none"):
+        raise ContractError("METRON_PACK_SANDBOX is full, no-proc or none")
+    if how != "none":
+        command = [*_walls(code.parent, work, network, proc=how == "full"), *command]
     try:
         done = subprocess.run(command, env=given, cwd=work, capture_output=True, timeout=seconds, check=False,
                               stdin=subprocess.DEVNULL)
@@ -72,15 +75,16 @@ def run(code: Path, function: str, work: Path, seconds: float, *, network: bool,
         raise ContractError(f"{code}: {function}() failed: {scrub(last[0])[:500]}")
 
 
-def _walls(pack: Path, work: Path, network: bool) -> list[str]:
+def _walls(pack: Path, work: Path, network: bool, proc: bool) -> list[str]:
     program = shutil.which("bwrap")
     if program is None:
         raise ContractError("the Python code of a pack needs Bubblewrap (bwrap); see metron/packs/code.py")
     found = [program, "--die-with-parent", "--new-session", "--unshare-all", *(["--share-net"] if network else []),
-             "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp"]
+             *(["--proc", "/proc"] if proc else []), "--dev", "/dev", "--tmpfs", "/tmp"]
     for name in ("/usr", "/bin", "/sbin", "/lib", "/lib64"):
         path = Path(name)
         found += ["--symlink", os.readlink(path), name] if path.is_symlink() else ["--ro-bind-try", name, name]
+    found += ["--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache"]  # where the libraries of /usr/local are
     # Names and certificates, for the network.
     for name in ("/etc/ssl", "/etc/pki", "/etc/ca-certificates", "/etc/crypto-policies", "/etc/resolv.conf", "/etc/hosts",
                  "/etc/nsswitch.conf", "/run/systemd/resolve") if network else ():
