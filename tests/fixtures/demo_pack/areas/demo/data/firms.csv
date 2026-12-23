@@ -1,0 +1,9 @@
+ID,Name,Country,VAT,Revenue,Listed,Status
+F1,Alpenblick Handels GmbH,at,ATU00000001,100000,2020-01-01,active
+F2,Alpenblick Handel GmbH,AT,ATU00000001,100500,2020-01-02,active
+F3,Nordlicht Reederei AG,de,,5000000,2019-05-05,active
+F4,AG Nordlicht Reederei,DE,,5010000,2019-05-06,active
+F5,Nordwind Reederei AG,DE,,900000,2018-03-03,active
+F6,Waldkauz Verlag KG,DE,,70000,2021-07-07,active
+F7,Waldkauz Verlag KG,DE,,70000,soon,active
+F8,Altstadt Bank AG,AT,,1,2001-01-01,struck off

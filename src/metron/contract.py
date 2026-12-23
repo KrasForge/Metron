@@ -24,6 +24,8 @@ HYGIENE = ("secrets", "random_text", "personal_data")
 RESERVED = {"violated_rule_id", "source_locator", "source_text"}
 CHECKS = {"event_time", "on_row_violation", "max_quarantine_ratio", "min_rows", "max_shrink_ratio",
           "max_growth_ratio", "max_drift", "may_contain", "may_leave_out"}
+#: The definition of a table that has no ``asset.toml`` of its own, written by ``save``.
+SAVED = "definition.json"
 
 
 class ContractError(ValueError):
@@ -76,6 +78,8 @@ class Asset:
     max_lag_minutes: float | None = None  # [freshness]: how old the sources below this table may be
     sensor: dict[str, Any] = field(default_factory=dict)  # see orchestrator/sensors.py
     may_leave_out: str | None = None  # why the SQL may drop rows of the source; None: it may not
+    audits: str = ""  # queries over the table ``gold``; a row that one returns is an error
+    raw: dict[str, Any] = field(default_factory=dict, repr=False)  # what the definition was read from
 
     @property
     def windowed(self) -> bool:
@@ -98,21 +102,35 @@ class Asset:
 
 def load(directory: Path) -> Asset:
     """Read ``asset.toml`` and, where there is one, ``transform.sql`` beside it."""
-    path = directory / "asset.toml"
+    path, sql = directory / "asset.toml", directory / "transform.sql"
+    if (directory / SAVED).is_file():
+        saved = json.loads((directory / SAVED).read_text(encoding="utf-8"))
+        return define(saved["raw"], saved["transform"], directory, directory / SAVED, saved["audits"])
     try:
         raw = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError) as error:
         raise ContractError(f"{path}: {error}") from error
+    return define(raw, sql.read_text(encoding="utf-8") if sql.is_file() else None, directory, path)
+
+
+def save(asset: Asset, directory: Path) -> None:
+    """Write a definition so that ``load`` reads the same one."""
+    text = json.dumps({"raw": asset.raw, "transform": asset.transform, "audits": asset.audits}, sort_keys=True)
+    (directory / SAVED).write_text(text, encoding="utf-8")
+
+
+def define(raw: dict[str, Any], sql: str | None, directory: Path, path: Path, audits: str = "") -> Asset:
+    """Make an asset of the content of its definition. ``path`` is named in errors."""
     try:
         columns = tuple(Column(**{**item, "may_contain": tuple(item.get("may_contain", ()))})
                         for item in raw["columns"])
-        checks, sql = raw.get("checks", {}), directory / "transform.sql"
+        checks = raw.get("checks", {})
         asset = Asset(
             id=raw["id"], title=raw["title"], directory=directory, version=int(raw["version"]), columns=columns,
             key=tuple(raw["key"]), source=dict(raw.get("source", {})), event_time=checks.get("event_time"),
             max_quarantine_ratio=float(checks.get("max_quarantine_ratio", 0.0)),
             min_rows=int(checks.get("min_rows", 1)), max_shrink_ratio=float(checks.get("max_shrink_ratio", 0.5)),
-            transform=sql.read_text(encoding="utf-8") if sql.is_file() else "SELECT * FROM raw",
+            transform="SELECT * FROM raw" if sql is None else sql, audits=audits, raw=raw,
             may_leave_out=checks.get("may_leave_out"),
             meta=dict(raw.get("meta", {})), schedule=dict(raw.get("schedule", {})),
             inputs=dict(raw.get("inputs", {})),
@@ -140,7 +158,7 @@ def load(directory: Path) -> Asset:
         raise ContractError(f"{path}: inputs are name = \"asset id\"")
     if asset.id in asset.inputs.values():
         raise ContractError(f"{path}: an asset does not read itself")
-    if asset.inputs and not sql.is_file():
+    if asset.inputs and sql is None:
         raise ContractError(f"{path}: an asset with inputs needs a transform.sql")
     if not asset.key or set(asset.key) - set(names):
         raise ContractError(f"{path}: the key names columns of the table")

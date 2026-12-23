@@ -72,6 +72,17 @@ shapes becomes GeoParquet with `metron geoparquet <asset> --output tile.parquet`
 Make a directory below `assets/` with two files: `asset.toml` (source, columns, key, checks) and, if the source
 needs reshaping, `transform.sql`, a query over `raw`. `metron build <id>` does the rest.
 
+## Packs
+
+Tables can also come from another repository, with SQL in stages and a connector:
+
+```bash
+metron --packs ../my-packs validate-packs     # or $METRON_PACKS; the default is /srv/packs
+metron --packs ../my-packs build
+```
+
+`metron orchestrate` builds them too. How a pack is written: [0006](docs/architecture/0006-packs.md).
+
 ## Partitions
 
 A table can be built in parts. It stays one file ([why](docs/architecture/0003-partitions.md)).

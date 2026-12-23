@@ -49,6 +49,13 @@ def fetch(asset: Asset, target: Path) -> dict[str, Any]:
         path = (asset.directory / source["path"]).resolve()
         shutil.copyfile(path, target)
         return {"path": source["path"]}
+    if "connector" in source:
+        from .packs import code
+
+        code.fetch((asset.directory / source["connector"]).resolve(),
+                   {k: v for k, v in source.items() if k not in ("connector", "connector_sha256", "env")}, target,
+                   float(source.get("timeout_s", 120)), source.get("env", ()))
+        return {"connector": source["connector"], "connector_sha256": source["connector_sha256"]}
     url = source.get("url", "")
     if not url.startswith("https://"):
         raise ContractError(f"{asset.id}: a source is a path beside the asset or an https address")
