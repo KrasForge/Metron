@@ -230,7 +230,7 @@ def test_a_wave_for_praxis_takes_tables_of_packs(home):
 
 
 def test_the_loop_builds_matches_and_watches(home, capsys):
-    assert run(home, "orchestrate", "--once") == 0
+    assert run(home, "orchestrate", "--once", "--workers", "2") == 0
     said = capsys.readouterr().out
     assert "demo_same_firms: 6 rows" in said and "alert" not in said
     assert {"demo_same_firms_clusters", "demo_same_firms_review"} <= set(Catalog(home / "lake").assets())
