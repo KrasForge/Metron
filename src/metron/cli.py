@@ -21,7 +21,7 @@ from .delivery import Delivery
 from .orchestrator import Ledger, Orchestrator, alive
 from .orchestrator.planner import partitions
 from .partitions import PartitionError, within
-from .refinery import RUN_ID, Refused, build
+from .refinery import RUN_ID, Refused, build, may_be_refused
 from .wap.receipts import file_sha256
 
 
@@ -130,6 +130,10 @@ def _doctor(options: argparse.Namespace, assets: dict[str, Asset], catalog: Cata
         except (CatalogError, duckdb.Error) as error:
             failed += 1
             print(f"{key}: {error}", file=sys.stderr)
+    for asset in assets.values():
+        if may_be_refused(asset):
+            print(f"note: {asset.id}: its SQL can leave out rows of the source. A build that does is refused, unless "
+                  "[checks] may_leave_out says why")
     print(f"{len(assets)} assets, {len(catalog.assets())} published, {failed} problems")
     return 1 if failed else 0
 
