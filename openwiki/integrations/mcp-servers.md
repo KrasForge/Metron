@@ -5,7 +5,7 @@ description: The two MCP servers of metron serve, with their tools, settings, to
 tags: [mcp, security, scopes, sandbox, audit, http]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-23T21:23:43.898Z
+    at: 2026-12-23T21:35:28.119Z
 sources:
   - id: openwiki-source-61e9c3d18a15b8040a881a2a
     resource: repo://src/metron/commands/serve.py
@@ -27,7 +27,7 @@ sources:
     resource: repo://src/metron/orchestrator/ledger.py
   - id: openwiki-source-21aeb1097f9f8646da3eaf65
     resource: repo://tests/mcp/test_mcp_start.py
-generated: { by: "claude-code", at: "2026-12-23T21:23:43.898Z" }
+generated: { by: "claude-code", at: "2026-12-23T21:35:28.119Z" }
 ---
 
 # MCP servers
@@ -189,7 +189,8 @@ switches on the audit log and the hint for clients. The arguments are checked ag
 
 ## Tests
 
-- `tests/mcp/test_mcp_sandbox.py` tries attacks on the check, and then the same attacks with the check left out.
+- `tests/mcp/test_mcp_sandbox.py` tries attacks on the whole sandbox, and then most of them on DuckDB alone,
+  with the check left out.
 - `tests/mcp/test_mcp_http.py` starts real servers with mutual TLS: tokens, scopes, renewed certificates, hostile SQL.
 - `tests/mcp/test_mcp_start.py` has each configuration that must not start.
 - `tests/mcp/test_mcp_tools.py` covers plan tokens, approvals, namespaces and the audit log.

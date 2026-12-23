@@ -5,7 +5,7 @@ description: How Metron orders its tables, follows each column through the SQL, 
 tags: [compiler, lineage, plan, consumers]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-23T21:23:43.898Z
+    at: 2026-12-23T21:35:28.119Z
 sources:
   - id: openwiki-source-6e4723b074682304224e2be9
     resource: repo://src/metron/compiler/consumers.py
@@ -17,7 +17,7 @@ sources:
     resource: repo://src/metron/compiler/plan.py
   - id: openwiki-source-0714c113a4e86ea31e45bf56
     resource: repo://tests/compiler/test_foreign_key_order.py
-generated: { by: "claude-code", at: "2026-12-23T21:23:43.898Z" }
+generated: { by: "claude-code", at: "2026-12-23T21:35:28.119Z" }
 ---
 
 # Compiler, lineage and plan
@@ -78,7 +78,7 @@ whole row aside.
 
 ## The plan
 
-`metron plan` compares the definitions in the working tree with what is published on the branch. The other side of the
+`metron plan` compares the definitions in the working tree with what is published on `main`. The other side of the
 comparison is the schema in the catalog and the definition in the receipt of the current snapshot. A receipt from before
 receipts held a definition has only a digest; then the plan can say that the SQL or the source changed, but not which.
 

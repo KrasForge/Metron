@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2957f3c2c8dea04eba4cd3aeb5498dd7fbb3e71c04559699c1329f9ddeef48b0",
+  "pageVersion": "sha256:9d917a265ddbd28bba6a4350eec98518515f1072e31c2a7c27ded99af6ea8f38",
   "claims": [
     {
       "id": "claim_45858bfcd53b41b4bd7084254ef64638",
@@ -54,11 +54,11 @@
     },
     {
       "id": "claim_7a71b87fca934b998e75b092c434b4c9",
-      "statement": "Sandbox attacks are tested against the check and again with the check passed by.",
+      "statement": "Sandbox attacks are tested against the whole sandbox, and most of them again on DuckDB with the check left out.",
       "evidence": [
         {
-          "resource": "repo://tests/mcp/test_mcp_sandbox.py#L113-L137",
-          "version": "repo-lines-v1:sha256:dab056142c46a311d4008b596481611d67862b80a65ccc499b7063b003ef2aac:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkMzM2ZTU2M2QzODc2MmFjYTZmNWMyMmNiMmQ2ZjhmYTU3ZDM5YTVjYmJmZmI0ODY3Y2Q1OTQyOGU1ZjJiM2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NzBlMTM1MmU3ZTE2NjI2MzIyMjUxNTY4NDMxMDk3Y2YwYzkxYmIzNmYzNTAyOTE1YjY2MzliN2UxNzNmMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkNGEyZDEyYjg5ZmQ1MjEwYzNmNzBkNjFiOTMwYjM2ZGU5ODEwNWNkNmQ4ZTJmMzNlNTgxYjUxNzZmMzE3NjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0ZGQyOGM2OWVlYTJjMzFiODI2MWY4MDk0NmI0ZWI0NTJlZjAzMTMwOTg1YzY0Yjg1NDNmMjEwMWMyYzhkYWYifQ"
+          "resource": "repo://tests/mcp/test_mcp_sandbox.py#L112-L132",
+          "version": "repo-lines-v1:sha256:7272eee952859322d5d4083aa6b8de3e8e90f64bc29cc3bcfb929a4a090b2295:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1OTJiNWRjMDA3MWQzMTY5M2NjMWJjMjAyNWM3Y2M5NDJmYTUyYWVjZTM4YjMzYzg5N2JhY2IyZWI5YTY0ZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzZDE3MWRlNzU0MzFhMDIxYTBkOTRmYTc2ZmFiZjBkNzEzOWM4OThjMWEwYjQ0YjQzY2E2MDkwM2ZhMWI4NDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhYjkyZWVmZmM3MjFjZTQzYjQ2ODYxYTkyY2M5ZTcwM2QxMTI2MjhmYzI2ZjY1NmVhN2Y3N2QyYTJlODgxYzYifQ"
         }
       ]
     },
@@ -105,6 +105,6 @@
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-23T21:23:43.898Z"
+    "at": "2026-12-23T21:35:28.119Z"
   }
 }

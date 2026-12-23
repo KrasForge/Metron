@@ -5,7 +5,7 @@ description: How to run the checks, what each group of tests proves, which ones 
 tags: [testing, ci, pytest, mypy, ruff]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-23T21:23:43.898Z
+    at: 2026-12-23T21:35:28.119Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -23,7 +23,7 @@ sources:
     resource: repo://tests/packs/test_public_packs.py
   - id: openwiki-source-50e69e8f9da97544b092890d
     resource: repo://tests/wap_sabotage/test_sabotage.py
-generated: { by: "claude-code", at: "2026-12-23T21:23:43.898Z" }
+generated: { by: "claude-code", at: "2026-12-23T21:35:28.119Z" }
 ---
 
 # Tests and checks
@@ -46,23 +46,15 @@ Praxis and of pack code need Bubblewrap. On Ubuntu, unprivileged user namespaces
 
 | Tests | What they prove |
 |---|---|
-<!-- openwiki: broken internal link [../architecture/publish-gate.md] file "../architecture/publish-gate.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-| `tests/test_wap.py`, `test_refinery.py`, `test_conservation.py` | [the gate](../architecture/publish-gate.md): checks, receipts, and that no row vanishes |
+| `tests/test_wap.py`, `test_refinery.py`, `test_conservation.py` | [the gate](architecture/publish-gate.md): checks, receipts, and that no row vanishes |
 | `tests/wap_sabotage/` | spoiled tables are never published, and clean ones always are |
-<!-- openwiki: broken internal link [../architecture/storage-and-catalog.md] file "../architecture/storage-and-catalog.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-| `tests/test_catalog.py`, `test_compact.py`, `test_ducklake.py` | [storage](../architecture/storage-and-catalog.md): publication, branches, expiry, the DuckLake copy |
-<!-- openwiki: broken internal link [../architecture/schema-registry.md] file "../architecture/schema-registry.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-| `tests/test_registry.py` | [schema versions and crosswalks](../architecture/schema-registry.md) |
-<!-- openwiki: broken internal link [../architecture/compiler.md] file "../architecture/compiler.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-| `tests/compiler/` | [lineage and plan](../architecture/compiler.md) |
-<!-- openwiki: broken internal link [../workflows/orchestration.md] file "../workflows/orchestration.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-| `tests/orchestrator/`, `tests/test_orchestrator.py`, `test_workers.py` | [orchestration](../workflows/orchestration.md): staleness, waves, sensors, circuits, crashes, delivery |
-<!-- openwiki: broken internal link [../workflows/packs.md] file "../workflows/packs.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-| `tests/test_packs.py`, `test_matcher.py`, `test_monitors.py` | [packs](../workflows/packs.md) |
-<!-- openwiki: broken internal link [../integrations/assets-and-consumers.md] file "../integrations/assets-and-consumers.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-| `tests/packs/` | [the shipped tables](../integrations/assets-and-consumers.md), on small samples |
-<!-- openwiki: broken internal link [../integrations/mcp-servers.md] file "../integrations/mcp-servers.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-| `tests/mcp/` | [the MCP servers](../integrations/mcp-servers.md), with attacks on the sandbox |
+| `tests/test_catalog.py`, `test_compact.py`, `test_ducklake.py` | [storage](architecture/storage-and-catalog.md): publication, branches, expiry, the DuckLake copy |
+| `tests/test_registry.py` | [schema versions and crosswalks](architecture/schema-registry.md) |
+| `tests/compiler/` | [lineage and plan](architecture/compiler.md) |
+| `tests/orchestrator/`, `tests/test_orchestrator.py`, `test_workers.py` | [orchestration](workflows/orchestration.md): staleness, waves, sensors, circuits, crashes, delivery |
+| `tests/test_packs.py`, `test_matcher.py`, `test_monitors.py` | [packs](workflows/packs.md) |
+| `tests/packs/` | [the shipped tables](integrations/assets-and-consumers.md), on small samples |
+| `tests/mcp/` | [the MCP servers](integrations/mcp-servers.md), with attacks on the sandbox |
 
 ## How they are built
 
@@ -73,8 +65,8 @@ Praxis and of pack code need Bubblewrap. On Ubuntu, unprivileged user namespaces
   what the lineage says.
 - **Real processes where it counts.** The Praxis tests start a host and kill the orchestrator with `kill -9`. The HTTP tests start
   a server with mutual TLS. The Compose job in CI runs the demo pack in the container.
-- **Attacks twice.** The tests of the SQL sandbox run each attack against the check, and then with the check left out, so that
-  each wall is proven by itself.
+- **Attacks twice.** The tests of the SQL sandbox run each attack against the whole sandbox, and then most of them with the
+  check left out. So the settings of DuckDB are proven by themselves.
 - **No public source is asked.** The shipped tables are built from files in `tests/packs/samples`.
 
 `tests/orchestrator/conftest.py` has the small lakehouse that most of these tests share: `bronze` reads a file, `silver` and
