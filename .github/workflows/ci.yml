@@ -26,3 +26,26 @@ jobs:
       - run: ruff check .
       - run: mypy
       - run: pytest -q
+  # The Compose file with its AppArmor profile, on a host that has AppArmor: the Python code of a pack runs in its sandbox.
+  compose:
+    runs-on: ubuntu-latest
+    env:
+      DATA_DIR: /tmp/metron-data
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load the profile
+        run: |
+          sudo cp deploy/compose/apparmor-metron /etc/apparmor.d/metron-container
+          sudo apparmor_parser -r /etc/apparmor.d/metron-container
+          sudo install -d -o 1000 -g 1000 "$DATA_DIR"
+      - name: Build the image
+        run: docker compose -f deploy/compose/compose.yaml --env-file deploy/compose/.env.compact build -q
+      - name: The container has the profile, and cannot write to the settings of the kernel
+        run: |
+          docker compose -f deploy/compose/compose.yaml --env-file deploy/compose/.env.compact run --rm -T metron-worker sh -ec '
+            cat /proc/self/attr/current; grep -q "^metron-container (enforce)" /proc/self/attr/current
+            ! (echo 1 > /proc/sys/kernel/core_uses_pid) 2>/dev/null'
+      - name: Build the tables of the demo pack, with its connector in the sandbox
+        run: |
+          docker compose -f deploy/compose/compose.yaml --env-file deploy/compose/.env.compact run --rm -T metron-worker metron build
+          docker compose -f deploy/compose/compose.yaml --env-file deploy/compose/.env.compact run --rm -T metron-worker metron doctor

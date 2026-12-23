@@ -28,12 +28,14 @@ services:
     tmpfs: [/tmp]
     cap_drop: [ALL]
     # So that Bubblewrap can put connector.py and hooks.py into a sandbox of their own: seccomp.json is the default
-    # profile of Docker plus clone, unshare, mount, umount2 and pivot_root, and the default profile of AppArmor
-    # refuses mounts. There are still no capabilities, so these calls work only in a new user namespace.
+    # profile of Docker plus clone, unshare, mount, umount2 and pivot_root, and apparmor-metron does the same for
+    # AppArmor. There are still no capabilities, so these calls work only in a new user namespace. On a host with
+    # AppArmor, load that profile first (the commands are in the file), or the container does not start. Docker
+    # ignores the line on other hosts.
     security_opt:
       - no-new-privileges:true
       - seccomp=./seccomp.json
-      - apparmor=unconfined
+      - apparmor=metron-container
     healthcheck:
       test: [CMD, metron, alive, --within, "1800"]
       interval: 60s

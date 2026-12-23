@@ -37,8 +37,9 @@ tables: those rows are published already. An `unnest` of an empty list is not no
 
 It runs in a process of its own in Bubblewrap: the system and the pack read-only, an empty environment, limits for time,
 memory and file size, and a network only for a connector. Without Bubblewrap it does not run. In a
-container Bubblewrap needs a seccomp profile that lets it make namespaces, and cannot mount `/proc`: `deploy/compose` has the
-profile and sets `METRON_PACK_SANDBOX=no-proc`. `METRON_PACK_SANDBOX=none` turns the walls off; code of a pack can then change
+container Bubblewrap needs profiles for seccomp and AppArmor that let it make namespaces and mounts, and cannot mount `/proc`:
+`deploy/compose` has both profiles and sets `METRON_PACK_SANDBOX=no-proc`. The one for AppArmor must be loaded on the host
+once, as root; the commands are in `apparmor-metron`. `METRON_PACK_SANDBOX=none` turns the walls off; code of a pack can then change
 the lakehouse.
 
 ## Matching and monitoring
