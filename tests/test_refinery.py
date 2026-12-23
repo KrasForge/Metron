@@ -176,3 +176,10 @@ def test_a_wrong_definition_is_refused(lab, tmp_path, old, new) -> None:
     path.write_text(path.read_text().replace(old, new))
     with pytest.raises(ContractError):
         load(path.parent)
+
+
+def test_back_to_the_rows_of_before_within_one_second(lab) -> None:
+    fewer = GOOD.rsplit("\n", 2)[0] + "\n"
+    made = [lab.run(rows)["snapshot_id"] for rows in (GOOD, fewer, GOOD)]
+    assert len(set(made)) == 3 and lab.catalog.snapshot("demo")["snapshot_id"] == made[-1]
+    assert len(lab.rows()) == 3 and not lab.catalog.problems()
