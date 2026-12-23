@@ -421,8 +421,7 @@ class Catalog:
                          "WHERE asset = ? AND branch = ? ORDER BY sequence DESC LIMIT 1", [asset, branch]).fetchone()
         return {"sequence": row[0], "base": row[1], **_entry(row[2:])} if row else None
 
-    @staticmethod
-    def _manifest(db: sqlite3.Connection, asset: str, branch: str) -> dict[str, Any] | None:
+    def _manifest(self, db: sqlite3.Connection, asset: str, branch: str) -> dict[str, Any] | None:
         """One query, so one state. A branch has the history of main up to where it left it, then its own."""
         rows = db.execute(
             "SELECT snapshot_id, recorded_at, rows, data_sha256, schema, expired_at FROM history WHERE asset = :asset "
@@ -433,8 +432,13 @@ class Catalog:
             return None
         history = [_entry(row) | ({"expired_at": row[5]} if row[5] else {}) for row in rows]
         current = history[-1]["snapshot_id"]
-        return {"contract": CONTRACT, "asset": asset, "current": current,
-                "data": f"snapshots/{current}/data.parquet", "history": history}
+        found = {"contract": CONTRACT, "asset": asset, "current": current,
+                 "data": f"snapshots/{current}/data.parquet", "history": history}
+        receipt = self._receipt(asset, current)
+        if "valid_as_of" in receipt:  # snapshots made before there was one keep the manifest they had
+            found |= {"valid_as_of": receipt["valid_as_of"], "published_at": history[-1]["recorded_at"],
+                      "pack_commit_sha": receipt.get("pack_commit_sha"), "files": receipt["files"]}
+        return found
 
     @staticmethod
     def _insert(db: sqlite3.Connection, branch: str, asset: str, entry: dict[str, Any], at: str, base: int = 0) -> None:

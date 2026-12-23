@@ -36,6 +36,11 @@ It runs in a process of its own in Bubblewrap: the system and the pack read-only
 memory and file size, and a network only for a connector. Without Bubblewrap it does not run. `METRON_PACK_SANDBOX=none`
 turns the walls off, for a container where Bubblewrap cannot work; code of a pack can then change the lakehouse.
 
+## Dates and origin
+
+`current_manifest.json` has `valid_as_of` (the newest event time, or the time of the run), `published_at`, `pack_commit_sha`
+and the digests of the files. Snapshots from before keep the manifest they had.
+
 ## Not done
 
 - **DuckLake.** Decision [0001](0001-own-files-and-sqlite.md) stands until somebody changes it (#45).

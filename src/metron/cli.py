@@ -8,6 +8,7 @@ import json
 import os
 import pkgutil
 import sys
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -46,6 +47,10 @@ def _all(options: argparse.Namespace) -> tuple[dict[str, Asset], list[str]]:
     named = [Path(p) for p in os.environ.get("METRON_ASSETS", "").split(os.pathsep) if p]
     directories = options.assets or [Path("assets"), *named]
     assets, wrong = find(directories)
+    for directory in directories:  # one commit for all of them, so git is asked once
+        if ours := {k: a for k, a in assets.items() if a.commit is None and a.directory.is_relative_to(directory)}:
+            commit = packs.commit_of(directory)
+            assets |= {key: replace(asset, commit=commit) for key, asset in ours.items()}
     named = [Path(p) for p in os.environ.get("METRON_PACKS", "").split(os.pathsep) if p]
     roots = options.packs or named or ([packs.HOME] if packs.HOME.is_dir() else [])
     options.packs_found, bad = packs.find(roots, assets)

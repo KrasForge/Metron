@@ -16,9 +16,10 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import tomllib
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 from importlib.resources import files
 from pathlib import Path
@@ -76,8 +77,9 @@ def read(directory: Path) -> Pack:
     raw = document(directory / "sources.toml", "metron.sources-v1")
     if raw["area"] != directory.name:
         raise ContractError(f"{directory}: the area is called {raw['area']} in sources.toml")
+    commit = commit_of(directory)
     several = len(raw["tables"]) > 1
-    tables = tuple(_table(directory, table, several) for table in raw["tables"])
+    tables = tuple(replace(_table(directory, table, several), commit=commit) for table in raw["tables"])
     return Pack(raw["area"], directory, tables)
 
 
@@ -157,3 +159,17 @@ def inside(pack: Path, name: str) -> Path:
     if not path.is_relative_to(pack.resolve()):
         raise ContractError(f"{pack}: {name} lies outside the pack")
     return path
+
+
+def commit_of(directory: Path) -> str | None:
+    """The commit a definition came from: $METRON_PACK_COMMIT, or what git says. ``-dirty``: it was changed since."""
+    if given := os.environ.get("METRON_PACK_COMMIT"):
+        return given
+    try:
+        def git(*command: str) -> str:
+            return subprocess.run(["git", "-C", str(directory), *command], capture_output=True, text=True, check=True,
+                                  timeout=10).stdout.strip()
+
+        return git("rev-parse", "HEAD") + ("-dirty" if git("status", "--porcelain", "--", ".") else "")
+    except (OSError, subprocess.SubprocessError):
+        return None

@@ -17,6 +17,7 @@ import json
 import os
 import shutil
 from collections.abc import Mapping
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -89,7 +90,8 @@ def prepare(assets: Mapping[str, Asset], catalog: Catalog, key: str, chosen: Cel
         if (asset.directory / "crosswalks").is_dir():
             shutil.copytree(asset.directory / "crosswalks", there / "crosswalks")
         partitions = _given(asset, chosen[name])
-        step: dict[str, Any] = {"partitions": partitions, "main": manifest["current"] if manifest else None,
+        step: dict[str, Any] = {"partitions": partitions, "commit": asset.commit,
+                                "main": manifest["current"] if manifest else None,
                                 "reads": sorted(parents(asset) & set(steps))}
         if not asset.inputs:
             (home / "raw").mkdir(exist_ok=True)
@@ -176,7 +178,8 @@ def adopt(catalog: Catalog, key: str, approved: Mapping[str, str]) -> dict[str, 
     catalog.create(branch)
     try:
         for name in wave["steps"]:
-            found[name] = _settle(catalog.on(branch), home, name, found[name] | {"branch": branch}, signing)
+            found[name] = _settle(catalog.on(branch), home, name, found[name] | {"branch": branch}, signing,
+                                  wave["steps"][name].get("commit"))
         _promote(catalog, branch)
     finally:
         if branch in catalog.branches():
@@ -194,13 +197,15 @@ def reject(catalog: Catalog, key: str, name: str) -> dict[str, Any] | None:
     return None if receipt["approved"] else _settle(catalog, home, name, receipt, receipts.signing_key())
 
 
-def _settle(view: Catalog, home: Path, name: str, receipt: dict[str, Any], key: bytes | None) -> dict[str, Any]:
+def _settle(view: Catalog, home: Path, name: str, receipt: dict[str, Any], key: bytes | None,
+            commit: str | None = None) -> dict[str, Any]:
     out = home / "out" / name
     with view.writing(name), refinery.staging(view, name) as work:
         for file in ("data.parquet", "quarantine.parquet"):
             if (out / file).exists():
                 os.link(out / file, work / file)
-        receipt = refinery.settle(load(home / "definitions" / name), view, receipt, work, key)
+        asset = replace(load(home / "definitions" / name), commit=commit)
+        receipt = refinery.settle(asset, view, receipt, work, key)
         if receipt["status"] == "published":
             view.publish(name, receipt)
     return receipt

@@ -16,7 +16,8 @@ def add(sub: Any) -> dict[str, Any]:
 
 def _validate(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalog, wrong: list[str]) -> int:
     for pack in options.packs_found:
-        print(f"{pack.area}: {len(pack.assets)} tables")
+        print(f"{pack.area}: {len(pack.assets)} tables, "
+              f"commit {pack.assets[0].commit or 'unknown'}")
     bad = [problem for problem in wrong if problem.startswith("pack ")]  # main() has printed them
     print(f"{len(options.packs_found)} packs, {len(bad)} set aside")
     if not options.packs_found and not bad:

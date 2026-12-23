@@ -1,7 +1,9 @@
-"""Packs: tables from staged SQL, isolation of broken packs, and connectors."""
+"""Packs: tables from staged SQL, isolation of broken packs, connectors, and what a manifest says."""
 
 import json
 import shutil
+import subprocess
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
@@ -59,6 +61,44 @@ def test_the_demo_pack_from_the_file_to_the_table(home, capsys):
         ("listed_on:not_date", "line 8")]
     assert receipt["checks"]["audit:2"] ["passed"]
     assert run(home, "doctor") == 0
+
+
+def test_a_manifest_says_when_from_where_and_which_files(home, monkeypatch):
+    monkeypatch.setenv("METRON_PACK_COMMIT", "abc123")
+    run(home, "build", "demo_firms", "demo_rates")
+    for name in ("demo_firms", "demo_rates"):
+        found = json.loads((home / "lake" / name / "current_manifest.json").read_text())
+        packs.validator("metron.manifest-v1").validate(found)
+        assert found["pack_commit_sha"] == "abc123" and set(found["files"]) == {"data.parquet"}
+        assert found["published_at"] == found["history"][-1]["recorded_at"]
+        if name == "demo_firms":
+            assert found["valid_as_of"] == "2021-07-07"  # the row of F7 was set aside
+
+
+def test_a_lakehouse_from_before_keeps_its_manifest(home):
+    run(home, "build", "demo_firms")
+    lake = Catalog(home / "lake")
+    path = lake.path("demo_firms").parent / "receipt.json"
+    old = {k: v for k, v in json.loads(path.read_text()).items() if k not in ("valid_as_of", "pack_commit_sha")}
+    path.write_text(json.dumps(old))
+    found = lake.manifest("demo_firms")
+    assert set(found) == {"contract", "asset", "current", "data", "history"}
+    packs.validator("metron.manifest-v1").validate(found)
+
+
+def test_the_commit_is_the_one_of_the_pack(home):
+    def git(*command):
+        subprocess.run(["git", "-C", str(home / "packs"), "-c", "user.name=t", "-c", "user.email=t@example.org", *command],
+                       check=True, capture_output=True)
+
+    assert packs.commit_of(area(home)) is None
+    git("init", "-q")
+    git("add", ".")
+    git("commit", "-qm", "x")
+    commit = packs.commit_of(area(home))
+    assert len(commit) == 40
+    (area(home) / "connector.py").unlink()
+    assert packs.commit_of(area(home)) == commit + "-dirty"
 
 
 @pytest.mark.parametrize(("file", "old", "new", "problem"), [
@@ -176,10 +216,12 @@ def test_new_code_of_a_connector_is_a_new_definition(home):
 def test_a_wave_for_praxis_takes_tables_of_packs(home):
     lake, assets = Catalog(home / "lake"), {a.id: a for a in packs.read(area(home)).assets}
     lake.init()
+    assets = {k: replace(a, commit="abc") for k, a in assets.items()}
     wave.prepare(assets, lake, "k", {"demo_firms": [], "demo_rates": []}, datetime(2026, 1, 1))
     approved = {name: wave.step(lake, "k", name, home)["receipt_sha256"] for name in assets}
     found = wave.adopt(lake, "k", approved)
     assert {k: r["rows"] for k, r in found.items()} == {"demo_firms": 6, "demo_rates": 2}
+    assert lake.manifest("demo_firms")["pack_commit_sha"] == "abc"
 
 
 def test_the_loop_builds(home, capsys):
