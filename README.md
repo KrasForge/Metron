@@ -5,7 +5,7 @@ result as a Parquet snapshot. Bad data is refused and kept for inspection; what 
 
 Metron is separate from [Noesis](https://github.com/KrasForge/Noesis), which holds documents and evidence.
 
-How it works inside: the [wiki](openwiki/quickstart.md), written with [OpenWiki](https://github.com/langchain-ai/openwiki)
+How it works inside: the [wiki](docs/quickstart.md), written with [OpenWiki](https://github.com/langchain-ai/openwiki)
 from the source and the tests.
 
 ## Use
@@ -59,8 +59,8 @@ metron ducklake                              # make the tables a DuckLake catalo
 `lakehouse/catalog.db` (SQLite) is the source of truth; `current_manifest.json` is written from it, and with
 `METRON_DUCKLAKE=on` also `ducklake.db`: then DuckDB reads the published tables by name, `FROM lake.prices AT (VERSION =>
 3)`, from the same Parquet files. Why it is built
-this way: [storage and catalog](openwiki/architecture/storage-and-catalog.md). How a crosswalk is written:
-[schema registry](openwiki/architecture/schema-registry.md).
+this way: [storage and catalog](docs/architecture/storage-and-catalog.md). How a crosswalk is written:
+[schema registry](docs/architecture/schema-registry.md).
 
 ## Tables
 
@@ -92,12 +92,12 @@ metron --packs ../my-packs match              # find rows that mean the same; pu
 metron --packs ../my-packs monitor            # are the published tables fresh, and like the ones before?
 ```
 
-`metron orchestrate` does all of it. How a pack is written: [packs](openwiki/workflows/packs.md). To run it on one host with
+`metron orchestrate` does all of it. How a pack is written: [packs](docs/workflows/packs.md). To run it on one host with
 Docker: [deploy/compose](deploy/compose/compose.yaml).
 
 ## Partitions
 
-A table can be built in parts. It stays one file ([why](openwiki/architecture/partitions.md)).
+A table can be built in parts. It stays one file ([why](docs/architecture/partitions.md)).
 
 ```toml
 [partitions]
@@ -141,7 +141,7 @@ url = "https://example.org/data"
 ```
 
 How they work, and how to run waves on a Praxis host:
-[orchestration](openwiki/workflows/orchestration.md). All settings of a sensor: `src/metron/orchestrator/sensors.py`.
+[orchestration](docs/workflows/orchestration.md). All settings of a sensor: `src/metron/orchestrator/sensors.py`.
 
 ## MCP servers
 
@@ -155,7 +155,7 @@ metron serve --http --tokens-file tokens.json  # both, at 127.0.0.1:8150/metron/
 `metron-mcp` has contracts, lineage, SQL over one old snapshot, quarantined rows, previews and promotion.
 `orchestrator-mcp` has the state of partitions, backfills and circuits. HTTP does not start without a token file, and
 on any address but loopback not without mutual TLS. Settings, scopes and limits:
-[MCP servers](openwiki/integrations/mcp-servers.md).
+[MCP servers](docs/integrations/mcp-servers.md).
 
 ## What a run guarantees
 

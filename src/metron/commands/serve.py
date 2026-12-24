@@ -78,7 +78,7 @@ def add(sub: Any) -> dict[str, Callable[..., int]]:
         (
             "--tokens-file",
             "METRON_MCP_AUTH_TOKENS_FILE",
-            "who may call: JSON, see openwiki/integrations/mcp-servers.md",
+            "who may call: JSON, see docs/integrations/mcp-servers.md",
         ),
         ("--tls-cert", "METRON_TLS_CERT_FILE", "certificate of the server"),
         ("--tls-key", "METRON_TLS_KEY_FILE", "its key"),
