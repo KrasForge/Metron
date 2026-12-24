@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:20648ec880231a1bf06d1c1c803e44a9d936b885627f44275f1486a82fc4414c",
+  "pageVersion": "sha256:e723f510fd324caf9e53c24787cfa06682dfd11b81136f3ee8ab84a356efbaa0",
   "claims": [
     {
       "id": "claim_1cf4322d763a4c95ac594a31d3a32cae",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://src/metron/partitions.py#L11-L12",
-          "version": "repo-lines-v1:sha256:7e2358257a783fb299b2708d313fe05037b588bde27a43915d56ff768dc70e70:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjAyYTc1ZjkwZWVhZDdjNzgyOTc4NGYyNDM3YmJlNDVjM2IyMmI0YTg4ODljYmNhNzE2YTlmMmQ5YzY4MDk3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjcxMDEzOWZlMmZkMDZjNWYyZjhhYjE3MDY3NTg5MzRhYmYwMzhhMjhiNTQ4OTU5ZDFkZTRjYTE5NjdiMmFmNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODU4OTkyYzgxNmI0MjNhMmY2NmU4Y2Y2NmQ2ZWViMmRlMjI2NmUzMDk0NzQ3ZWEzNzQ4ZjU4ZGRkN2YxOWUwNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWFhZjc2MzdjYjZlN2U1ZGI4NWQ2MzQyNzQ2MDE0ZGYwNDFjY2Q1NThhOTIwYjI5ZWI2YWM3MTlkN2JhZjVjMiJ9"
+          "version": "repo-lines-v1:sha256:84bd4cc1950df137c299377211bed1f84b3ccf5560d620d7e902f1d76fb55252:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTE2MmU2N2YwNzM5YWE0NmVmYzNiNjIxNDc3ZTc4N2Y5ZjUzNzg3ZDk2MDMxNWQwMzc3OGM5ZDYyMmM1ZmIwYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjcxMDEzOWZlMmZkMDZjNWYyZjhhYjE3MDY3NTg5MzRhYmYwMzhhMjhiNTQ4OTU5ZDFkZTRjYTE5NjdiMmFmNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODU4OTkyYzgxNmI0MjNhMmY2NmU4Y2Y2NmQ2ZWViMmRlMjI2NmUzMDk0NzQ3ZWEzNzQ4ZjU4ZGRkN2YxOWUwNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWFhZjc2MzdjYjZlN2U1ZGI4NWQ2MzQyNzQ2MDE0ZGYwNDFjY2Q1NThhOTIwYjI5ZWI2YWM3MTlkN2JhZjVjMiJ9"
         },
         {
           "resource": "repo://src/metron/refinery.py#L318-L327",
@@ -149,6 +149,6 @@
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-23T21:23:43.898Z"
+    "at": "2026-12-24T00:04:15.066Z"
   }
 }

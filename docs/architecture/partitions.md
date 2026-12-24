@@ -5,7 +5,7 @@ description: Why a partitioned table stays one Parquet file, how a run carries t
 tags: [partitions, staleness, planner, backfill]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-23T21:23:43.898Z
+    at: 2026-12-24T00:04:15.066Z
 sources:
   - id: openwiki-source-dae21735312ff10e9289f32f
     resource: repo://src/metron/cells.py
