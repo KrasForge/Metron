@@ -676,3 +676,10 @@ tests/unit/scraper_adaptive/test_escalation.py	imported/tests/unit/scraper_adapt
 tests/unit/scraper_adaptive/test_rate.py	imported/tests/unit/scraper_adaptive/test_rate.py	
 tests/unit/scraper_adaptive/test_selector_repair.py	imported/tests/unit/scraper_adaptive/test_selector_repair.py	
 tests/unit/scraper_adaptive/test_sources_config.py	imported/tests/unit/scraper_adaptive/test_sources_config.py	
+docs/archive/dbt_snowflake_parity.md	imported/docs/dbt_snowflake_parity.md	
+docs/data-platform/dbt-quickstart.md	imported/docs/dbt-quickstart.md	
+docs/development/airflow-3-migration.md	imported/docs/airflow-3-migration.md	
+docs/examples/ml/demo_airflow_mlflow.py	imported/scripts/demo_airflow_mlflow.py	same content
+docs/examples/tutorials/demo_custom_airflow_openlineage.py	imported/demo/demo_custom_airflow_openlineage.py	same content
+docs/examples/tutorials/demo_dbt_spark_iceberg.py	imported/scripts/demo_dbt_spark_iceberg.py	same content
+requirements/requirements-dbt.txt	imported/requirements-dbt.txt	same content
