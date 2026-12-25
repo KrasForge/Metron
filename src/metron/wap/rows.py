@@ -8,6 +8,7 @@ keeps the two apart, since a column name has none.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterator, Mapping
 from datetime import datetime
 from pathlib import Path
@@ -19,6 +20,29 @@ from ..contract import TYPES, WIDER, Asset, Column, ContractError
 from . import hygiene
 
 ROW = '"row no"'  # position in ``raw`` if that is known, else in the result of transform.sql; from 0
+LEI_PATTERN = r"^[A-Z0-9]{18}[0-9]{2}$"
+_LEI_RE = re.compile(LEI_PATTERN)
+
+
+def valid_lei(value: str) -> bool:
+    """Whether ``value`` is a valid 20-character ISO 17442 LEI with ISO 7064 MOD-97-10 checksum."""
+    if not isinstance(value, str) or not _LEI_RE.fullmatch(value):
+        return False
+    expanded = "".join(str(int(ch, 36)) for ch in value)
+    return int(expanded) % 97 == 1
+
+
+def _invalid_lei_sql(value: str) -> str:
+    """SQL predicate that is true when ``value`` is non-null and fails ISO 17442 format or MOD-97-10 checksum."""
+    expanded = (
+        f"array_to_string(list_transform(string_split({value}, ''), "
+        "lambda c: CASE WHEN ascii(c) BETWEEN 65 AND 90 THEN CAST(ascii(c) - 55 AS VARCHAR) ELSE c END), '')"
+    )
+    return (
+        f"CASE WHEN {value} IS NULL THEN FALSE "
+        f"WHEN NOT regexp_full_match({value}, {literal(LEI_PATTERN)}) THEN TRUE "
+        f"ELSE coalesce(TRY_CAST({expanded} AS HUGEINT) % 97 <> 1, TRUE) END"
+    )
 
 
 def quote(name: str) -> str:
@@ -227,6 +251,11 @@ def rules(asset: Asset, now: datetime, missing: list[str], hits: list[tuple[str,
         found.append((f"{column.name}:not_{column.type}", f"{text} IS NOT NULL AND {value} IS NULL"))
         if column.required or column.name in asset.key:
             found.append((f"{column.name}:missing", f"{text} IS NULL"))
+        if column.pattern is not None:
+            found.append((f"{column.name}:invalid_format",
+                          f"{value} IS NOT NULL AND NOT regexp_full_match({value}, {literal(column.pattern)})"))
+        if column.checksum == "iso_17442_lei":
+            found.append((f"{column.name}:invalid_lei", _invalid_lei_sql(value)))
     if asset.event_time:
         found.append((f"{asset.event_time}:in_the_future",
                       f"{quote(asset.event_time)} > TIMESTAMP '{now:%Y-%m-%d %H:%M:%S}'"))
@@ -239,7 +268,13 @@ def rules(asset: Asset, now: datetime, missing: list[str], hits: list[tuple[str,
         found.append((f"{'+'.join(key.columns)}:not_in_{key.asset}",
                       f'{given} AND NOT EXISTS (SELECT 1 FROM "key {number}" k WHERE {same})'))
     keys = ", ".join(quote(k) for k in asset.key)
-    return [*found, ("key:repeated", f"count(*) OVER (PARTITION BY {keys}) > 1")]
+    found.append(("key:repeated", f"count(*) OVER (PARTITION BY {keys}) > 1"))
+    for column in asset.columns:
+        if column.unique:
+            value = quote(column.name)
+            found.append((f"{column.name}:repeated",
+                          f"{value} IS NOT NULL AND count(*) OVER (PARTITION BY {value}) > 1"))
+    return found
 
 
 def judge(db: duckdb.DuckDBPyConnection, asset: Asset, now: datetime, missing: list[str]) -> None:

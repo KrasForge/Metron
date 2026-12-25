@@ -23,6 +23,8 @@ DECIMAL_ID = re.compile(r"d[0-9]{3}_[a-z][a-z0-9_]*")
 WIDER = {("integer", "number"), ("date", "timestamp")}
 #: What a text can hold that is refused unless ``may_contain`` allows it. See ``wap/hygiene.py``.
 HYGIENE = ("secrets", "random_text", "personal_data")
+#: Named checksum standards enforced on non-null text columns. See ``wap/rows.py``.
+CHECKSUMS = ("iso_17442_lei",)
 #: Columns the quarantine file adds to those of the table.
 RESERVED = {"violated_rule_id", "source_locator", "source_text"}
 CHECKS = {"event_time", "on_row_violation", "max_quarantine_ratio", "min_rows", "max_shrink_ratio",
@@ -43,6 +45,9 @@ class Column:
     unit: str | None = None
     max_null_ratio: float | None = None  # None: only a sudden rise against the last snapshot is refused
     may_contain: tuple[str, ...] = ()
+    pattern: str | None = None  # regex full-match for non-null text values
+    checksum: str | None = None  # named checksum for non-null text values (see CHECKSUMS)
+    unique: bool = False  # non-null values must be unique across the table
 
 
 @dataclass(frozen=True)
@@ -102,15 +107,25 @@ class Asset:
         }
 
     def digest(self) -> str:
+        constraints = [
+            {
+                "name": c.name,
+                **({"pattern": c.pattern} if c.pattern is not None else {}),
+                **({"checksum": c.checksum} if c.checksum is not None else {}),
+                **({"unique": True} if c.unique else {}),
+            }
+            for c in self.columns
+            if c.pattern is not None or c.checksum is not None or c.unique
+        ]
         parts = [self.schema(), self.source, self.transform, self.event_time, *([self.inputs] if self.inputs else []),
-                 *([self.partitions.shape()] if self.partitions else [])]
+                 *([self.partitions.shape()] if self.partitions else []), *([constraints] if constraints else [])]
         text = json.dumps(parts, sort_keys=True)
         return hashlib.sha256(text.encode()).hexdigest()
 
 
 def load(directory: Path) -> Asset:
-    """Read ``asset.toml`` and, where there is one, ``transform.sql`` beside it."""
-    path, sql = directory / "asset.toml", directory / "transform.sql"
+    """Read ``asset.toml`` and, where present, ``transform.sql`` and ``audits.sql`` beside it."""
+    path, sql, audits = directory / "asset.toml", directory / "transform.sql", directory / "audits.sql"
     if (directory / SAVED).is_file():
         saved = json.loads((directory / SAVED).read_text(encoding="utf-8"))
         return define(saved["raw"], saved["transform"], directory, directory / SAVED, saved["audits"])
@@ -118,7 +133,12 @@ def load(directory: Path) -> Asset:
         raw = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError) as error:
         raise ContractError(f"{path}: {error}") from error
-    return define(raw, sql.read_text(encoding="utf-8") if sql.is_file() else None, directory, path)
+    checks = audits.read_text(encoding="utf-8") if audits.is_file() else ""
+    if checks:
+        from .packs import statements
+
+        statements(checks, audits)
+    return define(raw, sql.read_text(encoding="utf-8") if sql.is_file() else None, directory, path, checks)
 
 
 def save(asset: Asset, directory: Path) -> None:
@@ -281,6 +301,23 @@ def _wrong_checks(asset: Asset, checks: dict[str, Any]) -> str | None:
         return "an asset that fails closed has no max_quarantine_ratio"
     if set(asset.may_contain).union(*(c.may_contain for c in asset.columns)) - set(HYGIENE):
         return f"may_contain is a list of {list(HYGIENE)}"
+    for column in asset.columns:
+        if column.pattern is not None:
+            if column.type != "text":
+                return f"pattern on {column.name} requires a text column"
+            if not isinstance(column.pattern, str) or not column.pattern:
+                return f"pattern on {column.name} is a non-empty regular expression"
+            try:
+                re.compile(column.pattern)
+            except re.error as error:
+                return f"pattern on {column.name} is not a valid regular expression: {error}"
+        if column.checksum is not None:
+            if column.type != "text":
+                return f"checksum on {column.name} requires a text column"
+            if column.checksum not in CHECKSUMS:
+                return f"checksum on {column.name} is one of {list(CHECKSUMS)}"
+        if not isinstance(column.unique, bool):
+            return f"unique on {column.name} is true or false"
     for key in asset.foreign_keys:
         if not key.columns or set(key.columns) - set(types) or len(key.columns) != len(key.references):
             return "a foreign key names columns of the table, and as many references"
