@@ -16,6 +16,7 @@ ASSETS_DIR = ROOT / "assets"
 CONSUMERS_DIR = ROOT / "consumers"
 
 EXPECTED_PUBLIC_MAPPINGS = {
+    "d000_identifiers": ("000", "000", "d000_identifiers"),
     "eurostat_unemployment": ("300", "330", "d330_economics_markets"),
     "eurostat_house_prices": ("300", "330", "d330_economics_markets"),
     "macro_vintages": ("300", "330", "d330_economics_markets"),
@@ -25,7 +26,7 @@ EXPECTED_PUBLIC_MAPPINGS = {
 }
 
 
-def test_six_shipped_public_assets_have_adr_008_decimal_mappings():
+def test_shipped_public_assets_have_adr_008_decimal_mappings():
     assets, wrong = cli.find([ASSETS_DIR])
     assert not wrong
     assert set(assets) == set(EXPECTED_PUBLIC_MAPPINGS)

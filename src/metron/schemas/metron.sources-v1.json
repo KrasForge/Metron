@@ -161,6 +161,18 @@
                       "personal_data"
                     ]
                   }
+                },
+                "pattern": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "checksum": {
+                  "enum": [
+                    "iso_17442_lei"
+                  ]
+                },
+                "unique": {
+                  "type": "boolean"
                 }
               },
               "required": [

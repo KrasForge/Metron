@@ -1,0 +1,80 @@
+id = "d000_identifiers"
+title = "Canonical entity identifier crosswalk (Wikidata QID, ISO 17442 LEI, ROR, ISO-3166, PURL)"
+version = 1
+key = ["entity_id"]
+decimal_class = "000"
+decimal_division = "000"
+decimal_id = "d000_identifiers"
+
+[source]
+path = "seed.csv"
+format = "csv"
+
+[[columns]]
+name = "entity_id"
+type = "text"
+required = true
+
+[[columns]]
+name = "entity_kind"
+type = "text"
+required = true
+pattern = "^(organization|person_public|location|software_pkg|statute|asset|concept|event)$"
+
+[[columns]]
+name = "canonical_name"
+type = "text"
+required = true
+
+[[columns]]
+name = "wikidata_qid"
+type = "text"
+pattern = "^Q[1-9][0-9]*$"
+unique = true
+
+[[columns]]
+name = "lei"
+type = "text"
+checksum = "iso_17442_lei"
+unique = true
+may_contain = ["personal_data"]
+
+[[columns]]
+name = "ror_id"
+type = "text"
+pattern = "^(https://ror\\.org/)?0[a-z0-9]{6}[0-9]{2}$"
+unique = true
+
+[[columns]]
+name = "iso_3166"
+type = "text"
+pattern = "^[A-Z]{2}$"
+
+[[columns]]
+name = "purl"
+type = "text"
+pattern = "^pkg:[a-z0-9.+-]+/.+$"
+unique = true
+
+[[columns]]
+name = "source_authority"
+type = "text"
+required = true
+
+[[columns]]
+name = "released_at"
+type = "timestamp"
+required = true
+
+[checks]
+event_time = "released_at"
+on_row_violation = "fail_closed"
+min_rows = 1
+max_shrink_ratio = 0.5
+
+[meta]
+publisher = "Metron d000 Crosswalk (GLEIF, Wikidata, ROR, ISO 3166, Package URL)"
+licence = "CC0 1.0 Universal (public domain identifier crosswalk)"
+licence_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+attribution = "Identifiers curated from GLEIF LEI (CC0), Wikidata (CC0), ROR (CC0), ISO 3166-1, and PURL."
+dataset = "https://www.gleif.org/en/lei-data/gleif-concatenated-file/download-the-concatenated-file"

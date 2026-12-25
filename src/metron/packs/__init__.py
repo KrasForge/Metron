@@ -109,11 +109,9 @@ def read(directory: Path) -> Pack:
     )
     matchers, monitors = tuple[dict[str, Any], ...](), tuple[dict[str, Any], ...]()
     if (directory / "match.toml").is_file():
-        from ..matcher import check
+        from ..matcher import load as load_matchers
 
-        matchers = tuple(document(directory / "match.toml", "metron.match-v1")["matchers"])
-        for one in matchers:
-            check(one, directory)
+        matchers = load_matchers(directory)
     if (directory / "monitors.toml").is_file():
         monitors = tuple(document(directory / "monitors.toml", "metron.monitors-v1")["monitors"])
     return Pack(

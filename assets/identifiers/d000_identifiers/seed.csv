@@ -1,0 +1,13 @@
+entity_id,entity_kind,canonical_name,wikidata_qid,lei,ror_id,iso_3166,purl,source_authority,released_at
+ent_gleif,organization,Global Legal Entity Identifier Foundation,Q30594173,506700GE1G29325QX363,,CH,,gleif,2026-12-01T00:00:00Z
+ent_ecb,organization,European Central Bank,Q8901,549300DTUYXVMJXZNY75,,DE,,gleif,2026-12-01T00:00:00Z
+ent_deutsche_bank,organization,Deutsche Bank AG,Q66048,7LTWFZYICNSX8D621K86,,DE,,gleif,2026-12-01T00:00:00Z
+ent_apple,organization,Apple Inc.,Q312,HWUPKR0MPOU8FGXBT394,,US,,gleif,2026-12-01T00:00:00Z
+ent_microsoft,organization,Microsoft Corporation,Q2283,INR2EJN1ERAN0W5ZP974,,US,,gleif,2026-12-01T00:00:00Z
+ent_eth_zurich,organization,ETH Zurich,Q11942,,https://ror.org/05a28rw58,CH,,ror,2026-12-01T00:00:00Z
+ent_mit,organization,Massachusetts Institute of Technology,Q49108,,https://ror.org/042nb2s44,US,,ror,2026-12-01T00:00:00Z
+ent_cern,organization,CERN,Q42944,,https://ror.org/01ggx4157,CH,,ror,2026-12-01T00:00:00Z
+ent_univie,organization,University of Vienna,Q165980,,https://ror.org/03prydq77,AT,,ror,2026-12-01T00:00:00Z
+ent_duckdb,software_pkg,DuckDB,Q111913063,,,NL,pkg:pypi/duckdb,purl,2026-12-01T00:00:00Z
+ent_python,software_pkg,Python,Q28865,,,US,pkg:github/python/cpython,purl,2026-12-01T00:00:00Z
+ent_austria,location,Austria,Q40,,,AT,,iso,2026-12-01T00:00:00Z

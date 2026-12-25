@@ -74,6 +74,17 @@ def check(matcher: Mapping[str, Any], pack: Path) -> None:
         raise ContractError(f"{pack}: {matcher['id']} names a function of hooks.py, which is not there")
 
 
+def load(path: Path) -> tuple[dict[str, Any], ...]:
+    """Read and validate ``match.toml`` (accepts either the file or its containing directory)."""
+    file = path / "match.toml" if path.is_dir() else path
+    from .packs import document
+
+    matchers = tuple(document(file, "metron.match-v1")["matchers"])
+    for one in matchers:
+        check(one, file.parent)
+    return matchers
+
+
 def digest(matcher: Mapping[str, Any], pack: Path) -> str:
     hooks = file_sha256(pack / "hooks.py") if any(c["method"] == "hook" for c in matcher["compare"]) else ""
     return hashlib.sha256(json.dumps([matcher, hooks], sort_keys=True).encode()).hexdigest()

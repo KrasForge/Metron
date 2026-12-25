@@ -152,6 +152,14 @@ def _doctor(options: argparse.Namespace, assets: dict[str, Asset], catalog: Cata
                 print(f"note: {key}: {ducklake.FILE} does not have the current snapshot yet. The next publication brings "
                       "it, or metron ducklake")
     for asset in assets.values():
+        if (asset.directory / "match.toml").is_file():
+            try:
+                from .matcher import load as load_matchers
+
+                load_matchers(asset.directory)
+            except ContractError as error:
+                failed += 1
+                print(f"{asset.id}: {error}", file=sys.stderr)
         if may_be_refused(asset):
             print(f"note: {asset.id}: its SQL can leave out rows of the source. A build that does is refused, unless "
                   "[checks] may_leave_out says why")

@@ -209,12 +209,21 @@ def test_d33_wildcard_grants_d330_pack_and_shipped_assets_and_denies_d710_and_pe
         for asset_id in ("eurostat_unemployment", "eurostat_house_prices", "macro_vintages", "market_equities"):
             assert caller.may_read(ns[asset_id], shipped[asset_id])
             assert caller.may_build(ns[asset_id], shipped[asset_id])
-        # Denies d710 urban spatial planning pack & both shipped Vienna assets.
+        # Denies d710 urban spatial planning pack, d000 identifiers crosswalk, & both shipped Vienna assets.
         assert not caller.may_read("d710_urban_spatial_planning")
         assert not caller.may_build("d710_urban_spatial_planning")
+        assert not caller.may_read(ns["d000_identifiers"], shipped["d000_identifiers"])
+        assert not caller.may_build(ns["d000_identifiers"], shipped["d000_identifiers"])
         for asset_id in ("vienna_josefstadt_buildings", "vienna_josefstadt_heights"):
             assert not caller.may_read(ns[asset_id], shipped[asset_id])
             assert not caller.may_build(ns[asset_id], shipped[asset_id])
+
+    for id_scope in ("d0*", "d00*", "d000*", "d000_identifiers", "identifiers"):
+        id_caller = Caller("id-agent", known_scopes([f"metron:read:{id_scope}", f"metron:materialize:{id_scope}"]))
+        assert id_caller.may_read(ns["d000_identifiers"], shipped["d000_identifiers"])
+        assert id_caller.may_build(ns["d000_identifiers"], shipped["d000_identifiers"])
+        assert not id_caller.may_read(ns["macro_vintages"], shipped["macro_vintages"])
+        assert not id_caller.may_read("personal_ledgers", personal)
         # Denies neighbouring division d340 in the same 300 class.
         assert not caller.may_read("d340_law_jurisprudence", law)
         assert not caller.may_build("d340_law_jurisprudence", law)

@@ -1,0 +1,59 @@
+# Entity resolution blocking and scoring rules for the d000_identifiers crosswalk (ADR-009 / METRON-204).
+# Exact authority identifiers (QID, LEI, ROR, PURL) auto-merge >= 0.92; fuzzy name + country candidates in
+# [0.75, 0.92) are routed to d000_identifiers_review for human adjudication in Modulo Inbox.
+
+[[matchers]]
+id = "d000_identifiers"
+asset = "d000_identifiers"
+version = 1
+blocking = [
+    ["wikidata_qid"],
+    ["lei"],
+    ["ror_id"],
+    ["purl"],
+    ["entity_kind", "iso_3166", "left(lower(canonical_name), 4)"],
+]
+auto_merge = 0.92
+review_band_min = 0.75
+max_block_size = 500
+max_pairs = 20000000
+
+[[matchers.compare]]
+column = "wikidata_qid"
+method = "exact_non_null"
+weight = 5
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "lei"
+method = "exact_non_null"
+weight = 5
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "ror_id"
+method = "exact_non_null"
+weight = 5
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "purl"
+method = "exact_non_null"
+weight = 5
+when_missing = "ignore"
+
+[[matchers.compare]]
+column = "canonical_name"
+method = "jaro_winkler"
+weight = 3
+
+[[matchers.compare]]
+column = "canonical_name"
+method = "token_set"
+weight = 1
+
+[[matchers.compare]]
+column = "iso_3166"
+method = "exact_non_null"
+weight = 1
+when_missing = "ignore"
