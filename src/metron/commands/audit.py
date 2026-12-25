@@ -22,7 +22,7 @@ def add(sub: Any) -> dict[str, Callable[..., int]]:
 def _audit(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catalog, wrong: list[str]) -> int:
     name, _ = snapshots.locate(catalog, options.snapshot_id)
     receipt, checks = snapshots.check(catalog, options.snapshot_id, assets.get(name), memory=options.memory)
-    signature = receipts.verdict(receipt, receipts.signing_key())
+    signature = receipts.verdict(receipt, receipts.verification_keys())
     print(f"{name} {options.snapshot_id}: {receipt['rows']} rows, {receipt['quarantined']} set aside, "
           f"signature: {signature}{' (no key here)' if signature == 'unchecked' else ''}")
     if not snapshots.recorded_asset(receipt, assets.get(name))[1]:

@@ -20,6 +20,14 @@ from pathlib import Path
 from typing import Any
 
 from .catalog import CatalogError
+from .trusted_keys import (
+    ACTIVE,
+    TrustedKey,
+    TrustedKeyRing,
+    key_id_of,
+    load_ring,
+    parse_ed25519_public_key_der,
+)
 
 FORMAT = "modulo.signoff-v1"
 ALGORITHM = "Ed25519"
@@ -43,6 +51,7 @@ FIELDS: tuple[str, ...] = (
 KEY_ENV = "METRON_MODULO_PUBLIC_KEY"
 KEY_FILE_ENV = "METRON_MODULO_PUBLIC_KEY_FILE"
 KEYS_DIR_ENV = "METRON_MODULO_PUBLIC_KEYS_DIR"
+TRUSTED_KEYS_FILE_ENV = "METRON_TRUSTED_KEYS_FILE"
 
 
 @dataclass(frozen=True)
@@ -132,75 +141,68 @@ def _quote(value: str) -> str:
     return "".join(parts)
 
 
-def key_id_of(public_key_der: bytes) -> str:
-    """Lowercase hex SHA-256 of the X.509 SubjectPublicKeyInfo DER bytes."""
-    return hashlib.sha256(public_key_der).hexdigest()
+def _active_key_from_bytes(raw: bytes) -> TrustedKey:
+    der = parse_ed25519_public_key_der(raw)
+    return TrustedKey(key_id=key_id_of(der), algorithm=ALGORITHM, material=der, status=ACTIVE)
 
 
-def _parse_public_key_bytes(raw: bytes) -> bytes:
-    """Accept raw X.509 DER, PEM, or base64-encoded X.509 DER and return canonical X.509 DER."""
-    from cryptography.hazmat.primitives import serialization
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+def load_trusted_key_ring(environ: Mapping[str, str] = os.environ) -> TrustedKeyRing:
+    """Load active and retired Modulo Ed25519 verification keys from environment variables."""
+    ring = TrustedKeyRing()
 
-    text = raw.strip()
-    if text.startswith(b"-----BEGIN "):
-        loaded = serialization.load_pem_public_key(text)
-    else:
-        try:
-            loaded = serialization.load_der_public_key(raw)
-        except ValueError:
-            try:
-                decoded = base64.b64decode(text, validate=True)
-            except (binascii.Error, ValueError) as error:
-                raise CatalogError("invalid Ed25519 public key encoding") from error
-            loaded = serialization.load_der_public_key(decoded)
-    if not isinstance(loaded, Ed25519PublicKey):
-        raise CatalogError("trusted Modulo signoff key must be Ed25519")
-    return loaded.public_bytes(
-        encoding=serialization.Encoding.DER,
-        format=serialization.PublicFormat.SubjectPublicKeyInfo,
-    )
-
-
-def load_trusted_keys(environ: Mapping[str, str] = os.environ) -> dict[str, bytes]:
-    """Load trusted Modulo Ed25519 public keys from environment variables: ``{key_id: der_bytes}``."""
-    keys: dict[str, bytes] = {}
-
-    def register(raw: bytes) -> None:
-        der = _parse_public_key_bytes(raw)
-        keys[key_id_of(der)] = der
+    if ring_path := environ.get(TRUSTED_KEYS_FILE_ENV, "").strip():
+        ring = ring.merge(load_ring(Path(ring_path), default_algorithm=ALGORITHM))
 
     if inline := environ.get(KEY_ENV, "").strip():
-        register(inline.encode("utf-8"))
+        ring = ring.merge(TrustedKeyRing([_active_key_from_bytes(inline.encode("utf-8"))]))
+
     if file_path := environ.get(KEY_FILE_ENV, "").strip():
         path = Path(file_path)
-        try:
-            raw = path.read_bytes()
-        except OSError as error:
-            raise CatalogError(f"{KEY_FILE_ENV}: {error}") from error
         if path.suffix.lower() == ".json":
-            try:
-                parsed = json.loads(raw.decode("utf-8"))
-            except (UnicodeDecodeError, json.JSONDecodeError) as error:
-                raise CatalogError(f"{KEY_FILE_ENV}: {error}") from error
-            entries = parsed.values() if isinstance(parsed, dict) else parsed if isinstance(parsed, list) else []
-            for entry in entries:
-                register(str(entry).encode("utf-8"))
+            ring = ring.merge(load_ring(path, default_algorithm=ALGORITHM))
         else:
-            register(raw)
+            try:
+                raw = path.read_bytes()
+            except OSError as error:
+                raise CatalogError(f"{KEY_FILE_ENV}: {error}") from error
+            ring = ring.merge(TrustedKeyRing([_active_key_from_bytes(raw)]))
+
     if dir_path := environ.get(KEYS_DIR_ENV, "").strip():
         directory = Path(dir_path)
         if not directory.is_dir():
             raise CatalogError(f"{KEYS_DIR_ENV}: {directory} is not a directory")
+        ring_file = directory / "trusted_keys.json"
+        if ring_file.is_file():
+            ring = ring.merge(load_ring(ring_file, default_algorithm=ALGORITHM))
         for child in sorted(directory.iterdir()):
             if child.is_file() and child.suffix.lower() in {".der", ".pem", ".pub", ".b64"}:
-                register(child.read_bytes())
-    return keys
+                ring = ring.merge(TrustedKeyRing([_active_key_from_bytes(child.read_bytes())]))
+
+    return ring
+
+
+def load_trusted_keys(environ: Mapping[str, str] = os.environ) -> dict[str, bytes]:
+    """Load trusted Modulo Ed25519 public keys from environment variables: ``{key_id: der_bytes}``."""
+    ring = load_trusted_key_ring(environ)
+    return {key.key_id: key.material for key in ring.keys_for(ALGORITHM)}
+
+
+def _ring_from_argument(trusted_keys: TrustedKeyRing | Mapping[str, bytes] | None) -> TrustedKeyRing:
+    if trusted_keys is None:
+        return load_trusted_key_ring()
+    if isinstance(trusted_keys, TrustedKeyRing):
+        return trusted_keys
+    entries: list[TrustedKey] = []
+    for kid, der in trusted_keys.items():
+        if key_id_of(der) != kid:
+            raise CatalogError(f"configured trusted key for {kid!r} does not match its SHA-256 key_id")
+        entries.append(TrustedKey(key_id=kid, algorithm=ALGORITHM, material=der, status=ACTIVE))
+    return TrustedKeyRing(entries)
 
 
 def verify(
     envelope: Mapping[str, Any],
-    trusted_keys: Mapping[str, bytes] | None = None,
+    trusted_keys: TrustedKeyRing | Mapping[str, bytes] | None = None,
     *,
     expected_source: str = "metron",
     expected_kind: str | None = None,
@@ -250,15 +252,16 @@ def verify(
     if (envelope_key_id := envelope.get("keyId")) is not None and envelope_key_id != key_id:
         raise CatalogError("signoff envelope keyId does not match statement key_id")
 
-    keys = dict(trusted_keys) if trusted_keys is not None else load_trusted_keys()
-    if not keys:
+    ring = _ring_from_argument(trusted_keys)
+    if not ring.keys_for(ALGORITHM):
         raise CatalogError(
             "no trusted Modulo Ed25519 public key is configured "
-            f"(set {KEY_ENV}, {KEY_FILE_ENV}, or {KEYS_DIR_ENV})"
+            f"(set {TRUSTED_KEYS_FILE_ENV}, {KEY_ENV}, {KEY_FILE_ENV}, or {KEYS_DIR_ENV})"
         )
-    if key_id not in keys:
+    trusted_entry = ring.get(key_id)
+    if trusted_entry is None or trusted_entry.algorithm != ALGORITHM:
         raise CatalogError(f"signoff key_id {key_id!r} is not trusted")
-    trusted_der = keys[key_id]
+    trusted_der = trusted_entry.material
     if key_id_of(trusted_der) != key_id:
         raise CatalogError(f"configured trusted key for {key_id!r} does not match its SHA-256 key_id")
 
@@ -284,6 +287,9 @@ def verify(
         public_key.verify(signature, statement_bytes)
     except InvalidSignature:
         raise CatalogError("signoff Ed25519 signature verification failed") from None
+
+    # Enforce retired_valid_until against the signed decided_at timestamp (fail closed).
+    trusted_entry.check_valid_at(parsed["decided_at"], require_tz=True)
 
     if parsed["source"] != expected_source:
         raise CatalogError(f"signoff source is {parsed['source']!r}, expected {expected_source!r}")

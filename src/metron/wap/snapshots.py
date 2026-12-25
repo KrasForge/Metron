@@ -68,7 +68,7 @@ def check(catalog: Catalog, snapshot_id: str, definition: Asset | None, *, memor
     if not data.is_file():
         raise CatalogError(f"{snapshot_id} has no data.parquet")
     asset, defined = recorded_asset(receipt, definition)
-    key = receipts.signing_key()
+    key = receipts.verification_keys()
     problem, found = receipts.trusted(receipt, key), []
     if problem or receipts.verdict(receipt, key) == "valid":  # nothing was checked otherwise, so nothing is "ok"
         found.append(audit.Check("signature", problem))

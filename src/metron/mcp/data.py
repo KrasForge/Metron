@@ -325,9 +325,9 @@ def promote(lake: Lake, caller: Caller, branch: str, snapshots: dict[str, str]) 
         raise CatalogError(f"there is no branch {branch}")
     if there != snapshots:
         raise CatalogError(f"{branch} holds other snapshots than you name: {json.dumps(there)}")
-    key = receipts.signing_key()
+    key = receipts.verification_keys()
     done = refinery.promote(lake.catalog, branch)
-    return {"branch": branch, "promoted": done, "signatures_checked": key is not None}
+    return {"branch": branch, "promoted": done, "signatures_checked": bool(key)}
 
 
 ASSET = text("asset id, for example eurostat_unemployment")

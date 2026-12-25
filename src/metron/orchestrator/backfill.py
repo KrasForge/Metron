@@ -19,6 +19,7 @@ from ..compiler.graph import downstream, order, parents
 from ..contract import Asset, ContractError
 from ..integrations import ModuloInbox, backfill_card
 from ..partitions import WHOLE, within
+from ..trusted_keys import TrustedKeyRing
 from . import circuit, planner
 from .ledger import APPROVED, DONE, FAILED, HELD, QUEUED, REJECTED, Ledger
 
@@ -110,7 +111,7 @@ def decide_with_signoff(
     key: str,
     envelope: Mapping[str, Any],
     *,
-    trusted_keys: Mapping[str, bytes] | None = None,
+    trusted_keys: TrustedKeyRing | Mapping[str, bytes] | None = None,
     verify_artifact: bool = False,
 ) -> dict[str, Any]:
     """Approve or reject a HELD backfill using a verified ``modulo.signoff-v1`` Ed25519 receipt."""

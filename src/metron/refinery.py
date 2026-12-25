@@ -97,7 +97,7 @@ def may_be_refused(asset: Asset) -> bool:
 
 def promote(catalog: Catalog, branch: str) -> dict[str, str]:
     """Make what ``branch`` holds current on main, if each receipt approves it and each file is the audited one."""
-    key = receipts.signing_key()
+    key = receipts.verification_keys()
     for asset, snapshot_id in catalog.branches().get(branch, {}).items():
         home = catalog.directory(asset) / "snapshots" / snapshot_id
         receipt = json.loads((home / "receipt.json").read_text(encoding="utf-8"))
