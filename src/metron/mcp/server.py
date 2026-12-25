@@ -43,10 +43,18 @@ from ..refinery import Refused
 from ..wap.hygiene import scrub
 from . import data, orchestration
 from .access import Caller, Denied, Tokens, record
-from .answers import SCHEME, Answers
+from .answers import ARTIFACT_SCHEME, ARTIFACTS_DIR, SCHEME, Answers
 from .tools import Lake, Tool
 
 SURFACES = {"metron": data.TOOLS, "orchestrator": orchestration.TOOLS}
+UNIFIED_SURFACE = "unified"
+#: Unified metron-mcp surface exposing all canonical METRON-009 spec tools alongside existing tools.
+UNIFIED_TOOLS: list[Tool] = list(
+    {
+        tool.name: tool
+        for tool in (*data.CANONICAL_TOOLS, *data.TOOLS, *orchestration.TOOLS)
+    }.values()
+)
 LARGEST_REQUEST = 2**20
 FOLLOW_SECONDS = 30.0
 #: What went wrong is the caller's business. Any other error is ours, and only the log says more.
@@ -57,10 +65,25 @@ logger = logging.getLogger("metron.mcp")
 answers = Answers()
 
 
+def _artifact_dir(lake: Lake) -> Path:
+    if lake.artifact_dir is not None:
+        return lake.artifact_dir
+    if env := os.environ.get("METRON_MCP_ARTIFACT_DIR", "").strip():
+        return Path(env)
+    return lake.catalog.root / ARTIFACTS_DIR
+
+
 def protocol(lake: Lake, surface: str, stdio: Caller | None = None) -> Protocol[Any, Any]:
     """``stdio``: who is at the other end of the pipe. Over HTTP each request says it."""
-    server: Protocol[Any, Any] = Protocol(f"{surface}-mcp", version=__version__)
-    tools = {tool.name: tool for tool in SURFACES[surface]}
+    server_name = "metron-mcp" if surface == UNIFIED_SURFACE else f"{surface}-mcp"
+    server: Protocol[Any, Any] = Protocol(server_name, version=__version__)
+    if surface == UNIFIED_SURFACE:
+        listed_tools = {tool.name: tool for tool in UNIFIED_TOOLS}
+        callable_tools = listed_tools
+    else:
+        listed_tools = {tool.name: tool for tool in SURFACES[surface]}
+        callable_tools = listed_tools | (data.ALIASES if surface == "metron" else {})
+    store = Answers(_artifact_dir(lake))
 
     def caller() -> Caller:
         if stdio:
@@ -77,26 +100,32 @@ def protocol(lake: Lake, surface: str, stdio: Caller | None = None) -> Protocol[
                 inputSchema=tool.schema,
                 annotations=types.ToolAnnotations(readOnlyHint=not tool.changes, openWorldHint=False),
             )
-            for tool in tools.values()
+            for tool in listed_tools.values()
             if tool.usable_by(who)
         ]
 
     async def called(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         who = caller()
-        found = await anyio.to_thread.run_sync(call, lake, who, tools.get(name), name, arguments)
-        return answers.fit(who, found, lake.spill_bytes)
+        found = await anyio.to_thread.run_sync(call, lake, who, callable_tools.get(name), name, arguments)
+        return store.fit(who, found, lake.spill_bytes)
 
     async def read(uri: Any) -> list[ReadResourceContents]:
-        return [ReadResourceContents(content=answers.get(caller(), str(uri)), mime_type="application/json")]
+        return [ReadResourceContents(content=store.get(caller(), str(uri)), mime_type="application/json")]
 
     async def templates() -> list[types.ResourceTemplate]:
         return [
             types.ResourceTemplate(
+                uriTemplate=ARTIFACT_SCHEME + "{sha256}",
+                name="artifact",
+                mimeType="application/json",
+                description="A persisted content-addressed answer that exceeded the spill limit (HARNESS-03).",
+            ),
+            types.ResourceTemplate(
                 uriTemplate=SCHEME + "{id}",
                 name="answer",
                 mimeType="application/json",
-                description="A whole answer that was too large to give at once. For an hour, for its caller.",
-            )
+                description="An in-memory fallback answer when artifact storage is read-only.",
+            ),
         ]
 
     server.list_tools()(listed)  # type: ignore[no-untyped-call]
@@ -194,11 +223,14 @@ class Http:
 
 
 def application(lake: Lake, surfaces: list[str], tokens: Tokens) -> Starlette:
+    mounted = list(surfaces)
+    if set(SURFACES).issubset(mounted) and UNIFIED_SURFACE not in mounted:
+        mounted.append(UNIFIED_SURFACE)
     managers = {
         name: StreamableHTTPSessionManager(
             protocol(lake, name), json_response=True, stateless=True, max_request_body_size=LARGEST_REQUEST
         )
-        for name in surfaces
+        for name in mounted
     }
 
     @contextlib.asynccontextmanager
@@ -208,12 +240,15 @@ def application(lake: Lake, surfaces: list[str], tokens: Tokens) -> Starlette:
                 await stack.enter_async_context(manager.run())
             yield
 
+    def route_path(name: str) -> str:
+        return "/mcp" if name == UNIFIED_SURFACE else f"/{name}/mcp"
+
     return Starlette(
         lifespan=lifespan,
         routes=[
             Route("/health", health(lake), methods=["GET"]),
             *(
-                Route(f"/{name}/mcp", Guard(manager.handle_request, tokens))
+                Route(route_path(name), Guard(manager.handle_request, tokens))
                 for name, manager in managers.items()
             ),
         ],
@@ -322,9 +357,17 @@ async def serve_http(lake: Lake, surfaces: list[str], http: Http, stop: asyncio.
         running.append(asyncio.create_task(listener.serve()))
         while not listener.started and not running[-1].done():
             await asyncio.sleep(0.02)
+    served = [
+        "/mcp" if name == UNIFIED_SURFACE else f"/{name}/mcp"
+        for name in (
+            [*surfaces, UNIFIED_SURFACE]
+            if set(SURFACES).issubset(surfaces) and UNIFIED_SURFACE not in surfaces
+            else surfaces
+        )
+    ]
     logger.info(
         "serving %s on %s://%s:%d",
-        " and ".join(f"/{name}/mcp" for name in surfaces),
+        " and ".join(served),
         "https" if http.tls else "http",
         http.host,
         http.port,
