@@ -1,6 +1,7 @@
-# Metron on one host: docker compose --env-file .env.compact up -d
-# Packs come from PACKS_DIR, a directory with areas/<area>/sources.toml, for example a clone. DATA_DIR gets the tables;
-# create it first, and give it to the user 1000. Another container reads them with DATA_DIR mounted read-only.
+# Metron + Noesis pilot on one host: docker compose --env-file .env.compact up -d
+# Packs come from PACKS_DIR, a directory with areas/<area>/sources.toml, for example a clone of noesis-packs.
+# DATA_DIR gets the tables (create it first and give it to user 1000). noesis-mcp reads them zero-copy with
+# /srv/data/metron:ro and /srv/packs:ro within the 15 GB compact host RAM envelope.
 name: metron
 services:
   metron-worker:
@@ -40,4 +41,36 @@ services:
       test: [CMD, metron, alive, --within, "1800"]
       interval: 60s
       start_period: 300s
+    restart: unless-stopped
+
+  # Zero-copy Gold Parquet reader sharing /srv/data/metron:ro and /srv/packs:ro within the compact 15 GB RAM budget.
+  noesis-mcp:
+    image: ${NOESIS_IMAGE:-noesis-engine:local}
+    depends_on:
+      - metron-worker
+    environment:
+      NOESIS_DUCKDB_MEM: ${NOESIS_DUCKDB_MEM:-2GB}
+      NOESIS_DUCKDB_THREADS: ${NOESIS_DUCKDB_THREADS:-3}
+      NOESIS_AREAS: ${NOESIS_AREAS:-demo}
+      NOESIS_METRON_ROOT: /srv/data/metron
+      NOESIS_PACKS: /srv/packs
+      NOESIS_MCP_AUTH_TOKENS_FILE: /run/noesis/tokens.json
+    volumes:
+      - ${PACKS_DIR:-../../tests/fixtures/demo_pack}:/srv/packs:ro
+      - ${DATA_DIR:-./data}:/srv/data/metron:ro
+      - ${NOESIS_DATA_DIR:-./noesis-data}:/srv/data/noesis
+      - ${NOESIS_COLD_DIR:-./cold-data}:/srv/data/cold:ro
+      - ${NOESIS_TOKENS:-./noesis-tokens.json}:/run/noesis/tokens.json:ro
+    ports:
+      - "127.0.0.1:${NOESIS_PORT:-8101}:8101"
+    mem_limit: ${NOESIS_MEM_LIMIT:-3500m}
+    memswap_limit: ${NOESIS_MEM_LIMIT:-3500m}
+    cpus: ${NOESIS_CPUS:-3}
+    pids_limit: 256
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 60s
     restart: unless-stopped
