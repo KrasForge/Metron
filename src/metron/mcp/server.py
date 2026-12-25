@@ -13,12 +13,13 @@ import json
 import logging
 import os
 import signal
+import socket
 import ssl
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Self
 
 import anyio
 import duckdb
@@ -206,7 +207,7 @@ async def serve_stdio(lake: Lake, surface: str, caller: Caller) -> None:
 
 @dataclass(frozen=True)
 class Tls:
-    """The files of mutual TLS. A renewed certificate counts for new connections; a new CA needs a restart."""
+    """The files of mutual TLS. Renewed certificates and rotated client CAs count for new connections."""
 
     cert: Path
     key: Path
@@ -300,9 +301,97 @@ class _Listener(uvicorn.Server):
         yield
 
 
-async def follow_certificate(context: ssl.SSLContext, tls: Tls) -> None:
+def _build_ssl_context(
+    tls: Tls,
+    *,
+    ssl_version: int = ssl.PROTOCOL_TLS_SERVER,
+    ciphers: str | None = None,
+    alpn_protocols: list[str] | None = None,
+) -> ssl.SSLContext:
+    """Build a fresh mutual-TLS ``SSLContext`` from disk, validating cert, key, and client CA store."""
+    context = ssl.SSLContext(ssl_version)
+    context.load_cert_chain(tls.cert, tls.key)
+    context.verify_mode = ssl.CERT_REQUIRED
+    context.load_verify_locations(cafile=str(tls.client_ca))
+    if not any(context.cert_store_stats().values()):
+        raise ssl.SSLError("client CA bundle contains no usable certificates")
+    if ciphers:
+        context.set_ciphers(ciphers)
+    if alpn_protocols:
+        context.set_alpn_protocols(alpn_protocols)
+    return context
+
+
+class ReloadingSSLContext(ssl.SSLContext):
+    """``ssl.SSLContext`` wrapper supporting atomic swaps to fresh contexts for new connections.
+
+    OpenSSL's ``load_verify_locations`` appends CAs and cannot evict removed ones from an existing
+    ``SSLContext``. Swapping the active ``SSLContext`` lets newly accepted connections authenticate
+    against a fresh CA trust store while already-established connections continue uninterrupted.
+    """
+
+    _active: ssl.SSLContext
+
+    def __new__(cls, initial: ssl.SSLContext) -> Self:
+        return super().__new__(cls, ssl.PROTOCOL_TLS_SERVER)
+
+    def __init__(self, initial: ssl.SSLContext) -> None:
+        self._active = initial
+
+    @property
+    def active(self) -> ssl.SSLContext:
+        return self._active
+
+    def swap(self, fresh: ssl.SSLContext) -> None:
+        self._active = fresh
+
+    def wrap_bio(
+        self,
+        incoming: ssl.MemoryBIO,
+        outgoing: ssl.MemoryBIO,
+        server_side: bool = False,
+        server_hostname: str | bytes | None = None,
+        session: ssl.SSLSession | None = None,
+    ) -> ssl.SSLObject:
+        return self._active.wrap_bio(
+            incoming,
+            outgoing,
+            server_side=server_side,
+            server_hostname=server_hostname,
+            session=session,
+        )
+
+    def wrap_socket(
+        self,
+        sock: socket.socket,
+        server_side: bool = False,
+        do_handshake_on_connect: bool = True,
+        suppress_ragged_eofs: bool = True,
+        server_hostname: str | bytes | None = None,
+        session: ssl.SSLSession | None = None,
+    ) -> ssl.SSLSocket:
+        return self._active.wrap_socket(
+            sock,
+            server_side=server_side,
+            do_handshake_on_connect=do_handshake_on_connect,
+            suppress_ragged_eofs=suppress_ragged_eofs,
+            server_hostname=server_hostname,
+            session=session,
+        )
+
+
+async def follow_certificate(
+    context: ssl.SSLContext,
+    tls: Tls,
+    *,
+    ssl_version: int = ssl.PROTOCOL_TLS_SERVER,
+    ciphers: str | None = None,
+    alpn_protocols: list[str] | None = None,
+) -> None:
+    watched = (tls.cert, tls.key, tls.client_ca)
+
     def stamp() -> list[tuple[int, int]]:
-        return [(found.st_mtime_ns, found.st_ino) for found in map(os.stat, (tls.cert, tls.key))]
+        return [(found.st_mtime_ns, found.st_ino) for found in map(os.stat, watched)]
 
     seen = stamp()
     while True:
@@ -310,14 +399,21 @@ async def follow_certificate(context: ssl.SSLContext, tls: Tls) -> None:
         try:
             if (now := stamp()) == seen:
                 continue
-            ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER).load_cert_chain(
-                tls.cert, tls.key
-            )  # only a matching pair counts
-            context.load_cert_chain(tls.cert, tls.key)
+            fresh = _build_ssl_context(
+                tls,
+                ssl_version=ssl_version,
+                ciphers=ciphers,
+                alpn_protocols=alpn_protocols,
+            )
+            if isinstance(context, ReloadingSSLContext):
+                context.swap(fresh)
+            else:
+                context.load_cert_chain(tls.cert, tls.key)
+                context.load_verify_locations(cafile=str(tls.client_ca))
             seen = now
-            logger.info("took over the renewed server certificate")
-        except OSError as error:
-            logger.warning("the renewed server certificate is not usable yet: %s", error)
+            logger.info("took over the renewed server certificate and client CA store")
+        except (OSError, ValueError) as error:
+            logger.warning("the renewed TLS material is not usable yet: %s", error)
 
 
 async def serve_http(lake: Lake, surfaces: list[str], http: Http, stop: asyncio.Event | None = None) -> None:
@@ -341,6 +437,8 @@ async def serve_http(lake: Lake, surfaces: list[str], http: Http, stop: asyncio.
         application(lake, surfaces, http.tokens), port=http.port, lifespan="on", **common, **files
     )
     config.load()  # reads the certificates: wrong ones end the start here
+    if http.tls and config.ssl:
+        config.ssl = ReloadingSSLContext(config.ssl)
     listeners = [_Listener(config)]
     if http.health_port is not None:
         probe = Starlette(routes=[Route("/health", health(lake), methods=["GET"])])
@@ -349,8 +447,19 @@ async def serve_http(lake: Lake, surfaces: list[str], http: Http, stop: asyncio.
     for number in (signal.SIGTERM, signal.SIGINT):
         with contextlib.suppress(ValueError, RuntimeError):  # a thread cannot, and does not have to
             asyncio.get_running_loop().add_signal_handler(number, stop.set)
+    alpn_protocols: list[str] | None = getattr(config.http_protocol_class, "alpn_protocols", None)
     follower = (
-        asyncio.create_task(follow_certificate(config.ssl, http.tls)) if http.tls and config.ssl else None
+        asyncio.create_task(
+            follow_certificate(
+                config.ssl,
+                http.tls,
+                ssl_version=config.ssl_version,
+                ciphers=config.ssl_ciphers,
+                alpn_protocols=alpn_protocols,
+            )
+        )
+        if http.tls and config.ssl
+        else None
     )
     stopping, running = asyncio.create_task(stop.wait()), list[asyncio.Task[None]]()
     for listener in listeners:  # that for health comes last: if it answers, the other one does too
