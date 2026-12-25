@@ -94,7 +94,7 @@ def due(matcher: Mapping[str, Any], pack: Path, catalog: Catalog) -> bool:
     return (before.get("snapshot_id"), before.get("digest")) != (manifest["current"], digest(matcher, pack))
 
 
-def match(matcher: Mapping[str, Any], pack: Path, catalog: Catalog, *, commit: str | None = None, memory: str = "2GB",
+def match(matcher: Mapping[str, Any], pack: Path, catalog: Catalog, *, commit: str | None = None, memory: str = "2.5GB",
           threads: int = 3, area: str | None = None, noesis: NoesisSink | None = None) -> dict[str, Any]:
     """Match the current snapshot and publish the result. Returns what was found."""
     name, table = matcher["id"], matcher["asset"]

@@ -47,7 +47,7 @@ def short(key: str) -> str:
     return "wave-" + hashlib.sha256(key.encode()).hexdigest()[:20]
 
 
-def run(assets: Mapping[str, Asset], catalog: Catalog, key: str, chosen: Cells, *, memory: str = "2GB",
+def run(assets: Mapping[str, Asset], catalog: Catalog, key: str, chosen: Cells, *, memory: str = "2.5GB",
         threads: int = 3) -> dict[str, dict[str, Any]]:
     """Build the wave on a branch of its own and promote it. Returns the receipts."""
     branch = fresh_branch(catalog, key)
@@ -66,7 +66,7 @@ def run(assets: Mapping[str, Asset], catalog: Catalog, key: str, chosen: Cells, 
 
 
 def prepare(assets: Mapping[str, Asset], catalog: Catalog, key: str, chosen: Cells, now: datetime, *,
-            memory: str = "2GB", threads: int = 3) -> dict[str, Any]:
+            memory: str = "2.5GB", threads: int = 3) -> dict[str, Any]:
     """Pin everything the wave reads. After a crash the same key gives the same wave: nothing is fetched again."""
     home = catalog.root / HOME / short(key)
     if (home / "wave.json").is_file():

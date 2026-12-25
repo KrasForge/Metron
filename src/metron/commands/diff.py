@@ -18,7 +18,7 @@ def add(sub: Any) -> dict[str, Callable[..., int]]:
     parser.add_argument("a", help="snapshot id, the older one")
     parser.add_argument("b", help="snapshot id, the newer one")
     parser.add_argument("--json", action="store_true")
-    parser.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2GB"))
+    parser.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2.5GB"))
     return {"diff": _diff}
 
 

@@ -54,7 +54,7 @@ class Busy(CatalogError):
 
 class Orchestrator:
     def __init__(self, catalog: Catalog, find: Callable[[], dict[str, Asset]], delivery: Delivery, *,
-                 every_minutes: float = 60, memory: str = "2GB", threads: int = 3,
+                 every_minutes: float = 60, memory: str = "2.5GB", threads: int = 3,
                  clock: Callable[[], float] = time.time, praxis: Praxis | None = None, workers: int = 1,
                  packs: Sequence[Pack] = (), modulo: ModuloInbox | None = None,
                  noesis: NoesisSink | None = None) -> None:

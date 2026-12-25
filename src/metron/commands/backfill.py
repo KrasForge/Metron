@@ -28,7 +28,7 @@ def add(sub: Any) -> dict[str, Callable[..., int]]:
     one.add_argument("--signoff", type=Path, metavar="FILE",
                      help="JSON file holding a Modulo modulo.signoff-v1 Ed25519 receipt for --approve/--reject")
     one.add_argument("--reason", default="", help="for --approve and --reject; it is kept")
-    one.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2GB"))
+    one.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2.5GB"))
     one.add_argument("--threads", type=int, default=int(os.environ.get("METRON_THREADS", "3")))
     return {"backfill": _backfill}
 

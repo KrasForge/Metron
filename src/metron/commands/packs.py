@@ -20,7 +20,7 @@ def add(sub: Any) -> dict[str, Any]:
     sub.add_parser("validate-packs", help="read every pack; exit 1 if one is set aside")
     one = sub.add_parser("match", help="run the matchers of the packs")
     one.add_argument("ids", nargs="*", help="matchers (default: those whose table has changed)")
-    one.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2GB"))
+    one.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2.5GB"))
     one.add_argument("--threads", type=int, default=int(os.environ.get("METRON_THREADS", "3")))
     sub.add_parser("monitor", help="look whether the published tables are well; exit 1 if one is not")
     return {"validate-packs": _validate, "match": _match, "monitor": _monitor}
