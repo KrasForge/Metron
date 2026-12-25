@@ -35,6 +35,7 @@ from ..catalog import Catalog, CatalogError
 from ..compiler.graph import order, parents
 from ..contract import Asset, ContractError
 from ..delivery import Delivery
+from ..integrations import ModuloInbox, NoesisSink
 from ..refinery import Refused, build
 from . import circuit, planner, sensors, wave
 from .backfill import status
@@ -55,13 +56,16 @@ class Orchestrator:
     def __init__(self, catalog: Catalog, find: Callable[[], dict[str, Asset]], delivery: Delivery, *,
                  every_minutes: float = 60, memory: str = "2GB", threads: int = 3,
                  clock: Callable[[], float] = time.time, praxis: Praxis | None = None, workers: int = 1,
-                 packs: Sequence[Pack] = ()) -> None:
+                 packs: Sequence[Pack] = (), modulo: ModuloInbox | None = None,
+                 noesis: NoesisSink | None = None) -> None:
         if workers < 1:
             raise CatalogError("there is at least one worker")
         self.workers, self.packs = workers, packs
         self.unmatched: dict[str, float] = {}  # matchers that failed, and when
         self.catalog, self.find, self.delivery = catalog, find, delivery
         self.every_minutes, self.memory, self.threads, self.clock = every_minutes, memory, threads, clock
+        self.modulo = modulo if modulo is not None else ModuloInbox.from_environment()
+        self.noesis = noesis if noesis is not None else NoesisSink.from_environment()
         catalog.root.mkdir(parents=True, exist_ok=True)
         self.ledger = Ledger(catalog.root)
         self.praxis = praxis or Praxis.from_environment(catalog, self.ledger)
@@ -97,8 +101,12 @@ class Orchestrator:
                 happened[key] = "; ".join(filter(None, [happened.get(key), f"not delivered: {error}"]))
         for key, row in self.ledger.tripped().items():
             try:
-                if self.delivery.send and not row["announced"]:
-                    self.delivery.send(circuit.event(assets, row))
+                has_sink = bool(self.delivery.send or self.modulo or self.noesis)
+                if has_sink and not row["announced"]:
+                    if self.delivery.send:
+                        self.delivery.send(circuit.event(assets, row))
+                    if self.modulo or self.noesis:
+                        circuit.escalate(assets, row, modulo=self.modulo, noesis=self.noesis)
                     self.ledger.announced(key)
             except Exception as error:  # noqa: BLE001
                 happened[key] = "; ".join(filter(None, [happened.get(key), f"circuit not announced: {error}"]))
@@ -127,7 +135,10 @@ class Orchestrator:
         from .. import monitors as watching
 
         happened: dict[str, str] = {}
+        stopped_packs = circuit.tripped_packs(assets, self.ledger)
         for pack in self.packs:
+            if pack.area in stopped_packs:
+                continue
             for matcher in pack.matchers:
                 name = matcher["id"]
                 try:
@@ -135,7 +146,8 @@ class Orchestrator:
                             matcher, pack.directory, self.catalog):
                         continue
                     found = matching.match(matcher, pack.directory, self.catalog, commit=pack.assets[0].commit,
-                                           memory=self.memory, threads=self.threads)
+                                           memory=self.memory, threads=self.threads, area=pack.area,
+                                           noesis=self.noesis)
                     happened[name] = matching.words(found)
                     self.unmatched.pop(name, None)
                 except ERRORS as error:

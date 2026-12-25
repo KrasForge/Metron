@@ -85,7 +85,7 @@ def read(directory: Path) -> Pack:
         raise ContractError(f"{directory}: the area is called {raw['area']} in sources.toml")
     commit = commit_of(directory)
     several = len(raw["tables"]) > 1
-    tables = tuple(replace(_table(directory, table, several), commit=commit) for table in raw["tables"])
+    tables = tuple(replace(_table(directory, table, several), commit=commit, pack=raw["area"]) for table in raw["tables"])
     matchers, monitors = tuple[dict[str, Any], ...](), tuple[dict[str, Any], ...]()
     if (directory / "match.toml").is_file():
         from ..matcher import check

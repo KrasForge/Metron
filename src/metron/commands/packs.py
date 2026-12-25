@@ -47,7 +47,7 @@ def _match(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catal
             continue
         try:
             found = matcher.match(one, pack.directory, catalog, commit=pack.assets[0].commit, memory=options.memory,
-                                  threads=options.threads)
+                                  threads=options.threads, area=pack.area)
             print(f"{name}: {matcher.words(found)}")
         except (CatalogError, ContractError, duckdb.Error, OSError) as error:
             failed += 1

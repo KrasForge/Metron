@@ -49,6 +49,8 @@ TABLES = (
        reset_reason TEXT, reset_at TEXT, announced INTEGER NOT NULL DEFAULT 0)""",
     """CREATE TABLE IF NOT EXISTS approvals (backfill_id TEXT PRIMARY KEY, requested_by TEXT NOT NULL,
        requested_at TEXT NOT NULL, decision TEXT, decided_by TEXT, decided_at TEXT, reason TEXT)""",
+    """CREATE TABLE IF NOT EXISTS signoff_receipts (backfill_id TEXT PRIMARY KEY, receipt_id TEXT NOT NULL,
+       key_id TEXT NOT NULL, digest TEXT NOT NULL, envelope TEXT NOT NULL, recorded_at TEXT NOT NULL)""",
 )
 
 
@@ -195,7 +197,8 @@ class Ledger:
             row = db.execute("SELECT * FROM approvals WHERE backfill_id = ?", [key]).fetchone()
             return dict(row) if row else None
 
-    def decide(self, key: str, decision: str, by: str, reason: str) -> None:
+    def decide(self, key: str, decision: str, by: str, reason: str,
+               signoff: Mapping[str, Any] | None = None) -> None:
         """Release a held backfill, or end it. Whoever asked for it cannot decide, and nobody can decide twice."""
         with self.database(write=True) as db:
             row = db.execute("SELECT * FROM approvals WHERE backfill_id = ?", [key]).fetchone()
@@ -203,11 +206,39 @@ class Ledger:
                 raise CatalogError(f"{key} does not wait for an approval")
             if row["requested_by"] == by:
                 raise CatalogError(f"{by} asked for {key}, so somebody else has to decide")
+            at = utc()
             db.execute("UPDATE approvals SET decision = ?, decided_by = ?, decided_at = ?, reason = ? "
-                       "WHERE backfill_id = ?", [decision, by, utc(), reason, key])
+                       "WHERE backfill_id = ?", [decision, by, at, reason, key])
+            if signoff is not None:
+                db.execute(
+                    "CREATE TABLE IF NOT EXISTS signoff_receipts (backfill_id TEXT PRIMARY KEY, "
+                    "receipt_id TEXT NOT NULL, key_id TEXT NOT NULL, digest TEXT NOT NULL, "
+                    "envelope TEXT NOT NULL, recorded_at TEXT NOT NULL)"
+                )
+                db.execute(
+                    "INSERT OR REPLACE INTO signoff_receipts VALUES (?, ?, ?, ?, ?, ?)",
+                    [
+                        key,
+                        str(signoff["receipt_id"]),
+                        str(signoff["key_id"]),
+                        str(signoff["digest"]),
+                        json.dumps(signoff["envelope"], sort_keys=True),
+                        at,
+                    ],
+                )
             state, problem = (QUEUED, None) if decision == APPROVED else (FAILED, f"rejected by {by}: {reason}")
             db.execute("UPDATE waves SET state = ?, problem = ? WHERE backfill_id = ? AND state = ?",
                        [state, problem, key, HELD])
+
+    def signoff(self, key: str) -> dict[str, Any] | None:
+        """The verified ``modulo.signoff-v1`` receipt recorded for ``key``, if any."""
+        with self.database() as db:
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE name = 'signoff_receipts'").fetchone():
+                return None
+            row = db.execute("SELECT * FROM signoff_receipts WHERE backfill_id = ?", [key]).fetchone()
+            if row is None:
+                return None
+            return dict(row) | {"envelope": json.loads(row["envelope"])}
 
     def backfills(self) -> list[str]:
         with self.database() as db:

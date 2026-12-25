@@ -34,6 +34,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import shutil
 import tempfile
 from collections.abc import Iterator, Mapping
 from dataclasses import replace
@@ -45,12 +47,15 @@ import duckdb
 from . import refinery
 from .catalog import Catalog, CatalogError, write_json
 from .contract import Asset, ContractError, define
+from .integrations import NoesisSink
 from .orchestrator import wave
 from .packs import code
 from .wap.receipts import file_sha256
 from .wap.rows import literal, quote, session
 
 HOME = "_matches"
+CLUSTERS_PARQUET = "entity_clusters.parquet"
+REVIEW_PARQUET = "match_review_candidates.parquet"
 MAX_BLOCK, MAX_PAIRS = 500, 20_000_000
 WORDS = "list_distinct(regexp_extract_all(lower({}), '[\\p{{L}}\\p{{N}}]+'))"
 COLUMNS = {
@@ -90,7 +95,7 @@ def due(matcher: Mapping[str, Any], pack: Path, catalog: Catalog) -> bool:
 
 
 def match(matcher: Mapping[str, Any], pack: Path, catalog: Catalog, *, commit: str | None = None, memory: str = "2GB",
-          threads: int = 3) -> dict[str, Any]:
+          threads: int = 3, area: str | None = None, noesis: NoesisSink | None = None) -> dict[str, Any]:
     """Match the current snapshot and publish the result. Returns what was found."""
     name, table = matcher["id"], matcher["asset"]
     entry = catalog.snapshot(table)
@@ -105,9 +110,72 @@ def match(matcher: Mapping[str, Any], pack: Path, catalog: Catalog, *, commit: s
                 raise CatalogError(f"{name}: the pairs do not fit into {memory}; make the blocking stricter") from None
         origin = {"asset": table, "snapshot_id": entry["snapshot_id"], "data_sha256": entry["data_sha256"]}
         _publish(catalog, matcher, work, origin, commit, memory, threads)
+        _export_aliases(catalog, name, work)
     found |= {"snapshot_id": entry["snapshot_id"], "digest": digest(matcher, pack)}
     write_json(catalog.root / HOME / f"{name}.json", found)
+    sink = noesis if noesis is not None else NoesisSink.from_environment()
+    if sink is not None:
+        resolved_area = area or pack.name
+        items = review_items(catalog, name, area=resolved_area, asset=table, snapshot_id=entry["snapshot_id"])
+        sink.push_review_items(name, resolved_area, items, snapshot_id=entry["snapshot_id"])
     return found
+
+
+def export_paths(catalog: Catalog, matcher_id: str) -> dict[str, Path]:
+    """Spec-compatible Parquet export paths beside each matcher table's manifest."""
+    return {
+        "entity_clusters": catalog.directory(f"{matcher_id}_clusters") / CLUSTERS_PARQUET,
+        "match_review_candidates": catalog.directory(f"{matcher_id}_review") / REVIEW_PARQUET,
+    }
+
+
+def _export_aliases(catalog: Catalog, matcher_id: str, work: Path) -> None:
+    """Atomically export ``entity_clusters.parquet`` and ``match_review_candidates.parquet``."""
+    paths = export_paths(catalog, matcher_id)
+    for src_name, target in (("clusters.parquet", paths["entity_clusters"]),
+                             ("review.parquet", paths["match_review_candidates"])):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        staging = target.with_name(f".{target.name}.{os.getpid()}.tmp")
+        shutil.copy2(work / src_name, staging)
+        os.replace(staging, target)
+
+
+def review_items(
+    catalog: Catalog,
+    matcher_id: str,
+    *,
+    area: str | None = None,
+    asset: str | None = None,
+    snapshot_id: str | None = None,
+) -> list[dict[str, Any]]:
+    """Read review-band candidates as structured Noesis ``review_items`` records."""
+    candidates = export_paths(catalog, matcher_id)["match_review_candidates"]
+    parquet = candidates if candidates.is_file() else catalog.path(f"{matcher_id}_review")
+    meta = last(catalog, matcher_id)
+    snap = snapshot_id or meta.get("snapshot_id")
+    with duckdb.connect() as db:
+        rows = db.execute(
+            "SELECT left_key, right_key, score, evidence FROM read_parquet(?) ORDER BY score DESC, left_key, right_key",
+            [str(parquet)],
+        ).fetchall()
+    return [
+        {
+            "kind": "entity_match_review",
+            "area": area,
+            "subject": f"{matcher_id}:{left_key}:{right_key}",
+            "priority": float(score),
+            "payload": {
+                "matcher_id": matcher_id,
+                **({"asset": asset} if asset else {}),
+                **({"snapshot_id": snap} if snap else {}),
+                "left_key": str(left_key),
+                "right_key": str(right_key),
+                "score": float(score),
+                "evidence": json.loads(evidence) if isinstance(evidence, str) else evidence,
+            },
+        }
+        for left_key, right_key, score, evidence in rows
+    ]
 
 
 def words(found: Mapping[str, Any]) -> str:

@@ -20,6 +20,7 @@ from ..catalog import Catalog
 from ..compiler.graph import downstream, order, parents
 from ..contract import Asset, ContractError
 from ..partitions import WHOLE
+from . import circuit as breaker
 from .ledger import QUARANTINED, VERIFIED, Ledger
 
 MISSING, STALE, IN_FLIGHT, CIRCUIT_TRIPPED = "MISSING", "STALE", "IN_FLIGHT", "CIRCUIT_TRIPPED"
@@ -122,12 +123,19 @@ def survey(assets: Mapping[str, Asset], catalog: Catalog, ledger: Ledger, now: d
 
 
 def circuits(assets: Mapping[str, Asset], ledger: Ledger) -> dict[str, tuple[dict[str, Any], ...]]:
-    """Every asset that an open circuit stops, with the reasons."""
+    """Every asset that an open circuit stops (including same-pack siblings and downstream), with the reasons."""
     found: dict[str, tuple[dict[str, Any], ...]] = {}
     for open_, row in ledger.tripped().items():
-        for key in downstream(assets, [open_]) if open_ in assets else []:
-            found[key] = (*found.get(key, ()), {"kind": "circuit", "asset": open_, "problem": row["reason"],
-                                                "at": row["tripped_at"]})
+        pack = breaker.pack_of(assets, open_)
+        reason: dict[str, Any] = {
+            "kind": "circuit",
+            "asset": open_,
+            "problem": row["reason"],
+            "at": row["tripped_at"],
+            **({"pack": pack} if pack else {}),
+        }
+        for key in breaker.stopped(assets, open_) if open_ in assets else []:
+            found[key] = (*found.get(key, ()), reason)
     return found
 
 

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import secrets
 import shlex
 import threading
@@ -29,6 +30,8 @@ from ..registry import Registry
 from ..wap.hygiene import scrub
 from .access import APPROVE, MATERIALIZE, READ, RESET, Caller, Denied
 from .tools import Lake, Tool, number, spans, text
+
+logger = logging.getLogger("metron.mcp")
 
 VALID_SECONDS = 600
 MOST_TOKENS = 1000
@@ -128,9 +131,20 @@ def execute(lake: Lake, caller: Caller, plan_token: str) -> dict[str, Any]:
             lake.assets, lake.catalog, lake.ledger, promise.ids, promise.range, promise.chunk_size, now, held
         )
     if held:
-        return _short(started) | {
+        extra: dict[str, Any] = {}
+        try:
+            card = backfill.escalate_held(lake.ledger, started["backfill"])
+            extra["inbox_card"] = {
+                "external_id": card["external_id"],
+                "kind": card["kind"],
+                "artifact_sha256": card["artifact_sha256"],
+            }
+        except OSError as error:
+            logger.warning("failed to escalate held backfill %s to Modulo Inbox: %s", started["backfill"], error)
+            extra["escalation_error"] = scrub(str(error))[:300]
+        return _short(started) | extra | {
             "waits_for": f"more than {lake.max_partitions_per_call} partitions: somebody else has to approve it, "
-            f"with decide_backfill or: {shlex.join(['metron', 'backfill', '--approve', started['backfill']])}"
+            f"with decide_backfill or: {shlex.join(['metron', 'backfill', '--approve', started['backfill']])}",
         }
     return _short(started) | _who_builds(lake)
 
@@ -155,8 +169,21 @@ def resume(lake: Lake, caller: Caller, backfill_id: str) -> dict[str, Any]:
         return _short(backfill.resume(lake.ledger, backfill_id)) | _who_builds(lake)
 
 
-def decide(lake: Lake, caller: Caller, backfill_id: str, approve: bool, reason: str) -> dict[str, Any]:
-    if not reason.strip():
+def decide(
+    lake: Lake,
+    caller: Caller,
+    backfill_id: str,
+    approve: bool | None = None,
+    reason: str | None = None,
+    signoff: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    if signoff is not None:
+        decided = backfill.decide_with_signoff(lake.ledger, backfill_id, signoff)
+        approved = decided["signoff"]["outcome"] == APPROVED
+        if approve is not None and approve != approved:
+            raise CatalogError("approve argument disagrees with the signed modulo.signoff-v1 outcome")
+        return _short(decided) | ({"signoff": decided["signoff"]}) | (_who_builds(lake) if approved else {})
+    if approve is None or reason is None or not reason.strip():
         raise CatalogError("say why; it is kept")
     lake.ledger.decide(backfill_id, APPROVED if approve else REJECTED, caller.id, scrub(reason.strip()))
     found = _short(backfill.status(lake.ledger, backfill_id))
@@ -164,14 +191,27 @@ def decide(lake: Lake, caller: Caller, backfill_id: str, approve: bool, reason: 
 
 
 def reset(lake: Lake, caller: Caller, asset: str, reason: str) -> dict[str, Any]:
-    if asset not in lake.ledger.tripped():
-        raise CatalogError(f"the circuit of {asset} is not open")
-    if asset in lake.assets and (
-        problems := Registry(lake.catalog).problems(
-            lake.asset(asset), lake.catalog.manifest(asset), register=False
-        )
-    ):
-        raise CatalogError("its definition could not be published yet: " + scrub("; ".join(problems)))
+    if asset.startswith("pack:"):
+        area = asset.removeprefix("pack:")
+        targets = circuit.tripped_packs(lake.assets, lake.ledger).get(area, [])
+        if not targets:
+            raise CatalogError(f"no circuit of pack {area} is open")
+        for target in targets:
+            if target in lake.assets and (
+                problems := Registry(lake.catalog).problems(
+                    lake.asset(target), lake.catalog.manifest(target), register=False
+                )
+            ):
+                raise CatalogError("its definition could not be published yet: " + scrub("; ".join(problems)))
+    else:
+        if asset not in lake.ledger.tripped():
+            raise CatalogError(f"the circuit of {asset} is not open")
+        if asset in lake.assets and (
+            problems := Registry(lake.catalog).problems(
+                lake.asset(asset), lake.catalog.manifest(asset), register=False
+            )
+        ):
+            raise CatalogError("its definition could not be published yet: " + scrub("; ".join(problems)))
     return circuit.reset(
         lake.assets,
         lake.ledger,
@@ -284,16 +324,21 @@ TOOLS = [
     ),
     Tool(
         "decide_backfill",
-        "Approve or reject a backfill that is HELD. Not for one you asked for yourself. What it would "
-        "build is in inspect_partition_matrix.",
+        "Approve or reject a backfill that is HELD. Not for one you asked for yourself. Accepts either "
+        "local approve/reason or a Modulo modulo.signoff-v1 Ed25519 signoff receipt. What it would build "
+        "is in inspect_partition_matrix.",
         APPROVE,
         decide,
         {
             "backfill_id": text("bf-...", 60),
             "approve": {"type": "boolean", "description": "false: reject it, for good"},
             "reason": text("why; it is kept", 500),
+            "signoff": {
+                "type": "object",
+                "description": "optional Modulo modulo.signoff-v1 Ed25519 signed receipt envelope",
+            },
         },
-        ("backfill_id", "approve", "reason"),
+        ("backfill_id",),
         changes=True,
     ),
     Tool(
