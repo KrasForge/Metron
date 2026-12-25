@@ -15,6 +15,7 @@ import os
 import signal
 import socket
 import ssl
+import time
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from dataclasses import dataclass
@@ -34,7 +35,7 @@ from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
-from starlette.types import Receive, Scope, Send
+from starlette.types import Message, Receive, Scope, Send
 
 from .. import __version__
 from ..catalog import CatalogError
@@ -42,7 +43,7 @@ from ..contract import ContractError
 from ..partitions import PartitionError
 from ..refinery import Refused
 from ..wap.hygiene import scrub
-from . import data, orchestration
+from . import data, orchestration, tracing
 from .access import Caller, Denied, Tokens, record
 from .answers import ARTIFACT_SCHEME, ARTIFACTS_DIR, SCHEME, Answers
 from .tools import Lake, Tool
@@ -61,6 +62,7 @@ FOLLOW_SECONDS = 30.0
 #: What went wrong is the caller's business. Any other error is ours, and only the log says more.
 EXPECTED = (CatalogError, ContractError, PartitionError, Refused, duckdb.Error)
 WHO = "metron.caller"
+TRACE_EMITTED = "metron.trace_emitted"
 
 logger = logging.getLogger("metron.mcp")
 answers = Answers()
@@ -74,7 +76,29 @@ def _artifact_dir(lake: Lake) -> Path:
     return lake.catalog.root / ARTIFACTS_DIR
 
 
-def protocol(lake: Lake, surface: str, stdio: Caller | None = None) -> Protocol[Any, Any]:
+def _request_trace_inputs(server: Protocol[Any, Any]) -> tuple[Any, Any, list[bool] | None]:
+    try:
+        ctx = server.request_context
+    except LookupError:
+        return None, None, None
+    request = ctx.request
+    emitted: list[bool] | None = None
+    if request is not None:
+        scope = getattr(request, "scope", None)
+        if isinstance(scope, dict):
+            marker = scope.get(TRACE_EMITTED)
+            if isinstance(marker, list):
+                emitted = marker
+    return ctx.meta, request, emitted
+
+
+def protocol(
+    lake: Lake,
+    surface: str,
+    stdio: Caller | None = None,
+    *,
+    tracer: tracing.Tracer | None = None,
+) -> Protocol[Any, Any]:
     """``stdio``: who is at the other end of the pipe. Over HTTP each request says it."""
     server_name = "metron-mcp" if surface == UNIFIED_SURFACE else f"{surface}-mcp"
     server: Protocol[Any, Any] = Protocol(server_name, version=__version__)
@@ -106,9 +130,62 @@ def protocol(lake: Lake, surface: str, stdio: Caller | None = None) -> Protocol[
         ]
 
     async def called(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        meta, request, emitted = _request_trace_inputs(server)
+        if emitted is not None:
+            emitted[0] = True
         who = caller()
-        found = await anyio.to_thread.run_sync(call, lake, who, callable_tools.get(name), name, arguments)
-        return store.fit(who, found, lake.spill_bytes)
+        trace_ctx = tracing.extract_trace_context(meta=meta, headers=request)
+        custody = tracing.resolve_custody_class(
+            lake=lake,
+            caller=who,
+            tool_name=name,
+            arguments=arguments,
+            meta=meta,
+            headers=request,
+        )
+        start_ns = time.time_ns()
+        attrs = tracing.base_tool_attributes(
+            method="tools/call",
+            tool_name=name,
+            surface=surface,
+            caller_id=who.id,
+            custody_class=custody,
+            arguments=arguments,
+            meta=meta,
+        )
+        outcome: tracing.ToolOutcome = tracing.OUTCOME_OK
+        status: tracing.SpanStatus = tracing.STATUS_OK
+        status_description = ""
+        try:
+            found = await anyio.to_thread.run_sync(call, lake, who, callable_tools.get(name), name, arguments)
+            fitted = store.fit(who, found, lake.spill_bytes)
+        except BaseException as exc:
+            outcome = tracing.classify_outcome(error=exc)
+            status = tracing.STATUS_ERROR
+            status_description = outcome
+            attrs[tracing.ATTR_ERROR_TYPE] = type(exc).__name__
+            raise
+        else:
+            outcome = tracing.classify_outcome(result=found)
+            if outcome in (tracing.OUTCOME_TOOL_ERROR, tracing.OUTCOME_PROTOCOL_ERROR):
+                status = tracing.STATUS_ERROR
+                status_description = outcome
+            attrs[tracing.ATTR_CUSTODY_CLASS] = tracing.refine_custody_from_result(lake, custody, found)
+            attrs.update(tracing.extract_result_metrics(found, fitted))
+            return fitted
+        finally:
+            attrs[tracing.ATTR_MCP_TOOL_OUTCOME] = outcome
+            span = tracing.build_span(
+                name=tracing.format_span_name("tools/call", name, surface),
+                trace_context=trace_ctx,
+                start_time_unix_nano=start_ns,
+                end_time_unix_nano=time.time_ns(),
+                status=status,
+                status_description=status_description,
+                attributes=attrs,
+                service_name=server_name,
+            )
+            (tracer or tracing.default_tracer()).emit(span)
 
     async def read(uri: Any) -> list[ReadResourceContents]:
         return [ReadResourceContents(content=store.get(caller(), str(uri)), mime_type="application/json")]
@@ -223,13 +300,22 @@ class Http:
     health_port: int | None = None
 
 
-def application(lake: Lake, surfaces: list[str], tokens: Tokens) -> Starlette:
+def application(
+    lake: Lake,
+    surfaces: list[str],
+    tokens: Tokens,
+    *,
+    tracer: tracing.Tracer | None = None,
+) -> Starlette:
     mounted = list(surfaces)
     if set(SURFACES).issubset(mounted) and UNIFIED_SURFACE not in mounted:
         mounted.append(UNIFIED_SURFACE)
     managers = {
         name: StreamableHTTPSessionManager(
-            protocol(lake, name), json_response=True, stateless=True, max_request_body_size=LARGEST_REQUEST
+            protocol(lake, name, tracer=tracer),
+            json_response=True,
+            stateless=True,
+            max_request_body_size=LARGEST_REQUEST,
         )
         for name in mounted
     }
@@ -249,29 +335,150 @@ def application(lake: Lake, surfaces: list[str], tokens: Tokens) -> Starlette:
         routes=[
             Route("/health", health(lake), methods=["GET"]),
             *(
-                Route(route_path(name), Guard(manager.handle_request, tokens))
+                Route(route_path(name), Guard(manager.handle_request, tokens, surface=name, tracer=tracer))
                 for name, manager in managers.items()
             ),
         ],
     )
 
 
+def _jsonrpc_error_code(raw_body: bytes) -> int | None:
+    if not raw_body:
+        return None
+    with contextlib.suppress(ValueError, TypeError):
+        parsed = json.loads(raw_body)
+        if isinstance(parsed, dict) and isinstance(parsed.get("error"), dict):
+            code = parsed["error"].get("code")
+            if isinstance(code, int) and not isinstance(code, bool):
+                return code
+    return None
+
+
 class Guard:
     """Lets a request through only with a token of the file, and notes whose it is. It reads no body."""
 
-    def __init__(self, inner: Callable[[Scope, Receive, Send], Awaitable[None]], tokens: Tokens) -> None:
-        self.inner, self.tokens = inner, tokens
+    def __init__(
+        self,
+        inner: Callable[[Scope, Receive, Send], Awaitable[None]],
+        tokens: Tokens,
+        *,
+        surface: str = "metron",
+        tracer: tracing.Tracer | None = None,
+    ) -> None:
+        self.inner, self.tokens, self.surface, self.tracer = inner, tokens, surface, tracer
+
+    def _emit_protocol_error(
+        self,
+        scope: Scope,
+        *,
+        start_ns: int,
+        error_type: str,
+        status_code: int | None = None,
+        jsonrpc_code: int | None = None,
+        caller_id: str | None = None,
+    ) -> None:
+        raw_headers = scope.get("headers", ())
+        trace_ctx = tracing.extract_trace_context(headers=raw_headers)
+        custody = tracing.resolve_custody_from_headers(headers=raw_headers)
+        server_name = "metron-mcp" if self.surface == UNIFIED_SURFACE else f"{self.surface}-mcp"
+        attrs: dict[str, Any] = {
+            tracing.ATTR_MCP_METHOD: "mcp/http",
+            tracing.ATTR_MCP_SURFACE: self.surface,
+            tracing.ATTR_MCP_TOOL_OUTCOME: tracing.OUTCOME_PROTOCOL_ERROR,
+            tracing.ATTR_CUSTODY_CLASS: custody,
+            tracing.ATTR_ERROR_TYPE: error_type,
+        }
+        if caller_id is not None:
+            attrs[tracing.ATTR_MCP_CALLER_ID] = caller_id
+        if status_code is not None:
+            attrs[tracing.ATTR_HTTP_STATUS_CODE] = status_code
+        if jsonrpc_code is not None:
+            attrs[tracing.ATTR_JSONRPC_ERROR_CODE] = jsonrpc_code
+        description = f"http_{status_code}" if status_code is not None else tracing.OUTCOME_PROTOCOL_ERROR
+        span = tracing.build_span(
+            name=f"mcp/http {server_name}",
+            trace_context=trace_ctx,
+            start_time_unix_nano=start_ns,
+            end_time_unix_nano=time.time_ns(),
+            status=tracing.STATUS_ERROR,
+            status_description=description,
+            attributes=attrs,
+            service_name=server_name,
+        )
+        (self.tracer or tracing.default_tracer()).emit(span)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        start_ns = time.time_ns()
         given = [value for name, value in scope["headers"] if name == b"authorization"]
         kind, _, token = (given[0] if len(given) == 1 else b"").decode("latin-1").partition(" ")
         caller = self.tokens.caller(token.strip()) if kind.lower() == "bearer" else None
         if caller is None:
+            self._emit_protocol_error(scope, start_ns=start_ns, error_type="Unauthorized", status_code=401)
             answer = Response(status_code=401, headers={"WWW-Authenticate": "Bearer"})
         elif scope["method"] != "POST":  # there is no stream of the server's own, and no session to end
+            self._emit_protocol_error(
+                scope,
+                start_ns=start_ns,
+                error_type="MethodNotAllowed",
+                status_code=405,
+                caller_id=caller.id,
+            )
             answer = Response(status_code=405, headers={"Allow": "POST"})
         else:
-            return await self.inner({**scope, WHO: caller}, receive, send)
+            emitted = [False]
+            status_code: int | None = None
+            is_json = False
+            body_chunks: list[bytes] = []
+            body_size = 0
+
+            async def tracked_send(message: Message) -> None:
+                nonlocal status_code, is_json, body_size
+                msg_type = message.get("type")
+                if msg_type == "http.response.start":
+                    status_code = int(message.get("status", 200))
+                    for hdr_name, hdr_val in message.get("headers", ()):
+                        if hdr_name.lower() == b"content-type" and b"application/json" in hdr_val.lower():
+                            is_json = True
+                elif msg_type == "http.response.body" and not emitted[0] and is_json and body_size <= 16384:
+                    chunk = message.get("body", b"")
+                    if isinstance(chunk, bytes) and chunk:
+                        body_size += len(chunk)
+                        if body_size <= 16384:
+                            body_chunks.append(chunk)
+                await send(message)
+
+            try:
+                await self.inner({**scope, WHO: caller, TRACE_EMITTED: emitted}, receive, tracked_send)
+            except BaseException as exc:
+                if not emitted[0]:
+                    self._emit_protocol_error(
+                        scope,
+                        start_ns=start_ns,
+                        error_type=type(exc).__name__,
+                        caller_id=caller.id,
+                    )
+                raise
+            if not emitted[0]:
+                jsonrpc_code = _jsonrpc_error_code(b"".join(body_chunks)) if is_json and body_chunks else None
+                if status_code is not None and status_code >= 400:
+                    self._emit_protocol_error(
+                        scope,
+                        start_ns=start_ns,
+                        error_type=f"Http{status_code}",
+                        status_code=status_code,
+                        jsonrpc_code=jsonrpc_code,
+                        caller_id=caller.id,
+                    )
+                elif jsonrpc_code is not None:
+                    self._emit_protocol_error(
+                        scope,
+                        start_ns=start_ns,
+                        error_type="JsonRpcError",
+                        status_code=status_code,
+                        jsonrpc_code=jsonrpc_code,
+                        caller_id=caller.id,
+                    )
+            return
         await answer(scope, receive, send)
 
 
