@@ -54,7 +54,8 @@ _promises: dict[bytes, Promise] = {}
 
 def partition_matrix(lake: Lake, caller: Caller, asset: str | None = None) -> dict[str, Any]:
     if asset:
-        lake.asset(asset)
+        known = lake.asset(asset)
+        caller.need_read(lake.namespaces[asset], known)
     found = matrix(lake.assets, lake.catalog, lake.ledger)
     found["assets"] = [
         row
@@ -62,15 +63,24 @@ def partition_matrix(lake: Lake, caller: Caller, asset: str | None = None) -> di
         | ({"cut_off": f"{len(row['runs']) - MOST_RUNS} older runs"} if len(row["runs"]) > MOST_RUNS else {})
         for row in found["assets"]
         if asset in (None, row["asset"])
+        and caller.may_read(lake.namespaces[row["asset"]], lake.assets.get(row["asset"]))
     ]
     names = reversed(lake.ledger.backfills())
-    known = (_short(backfill.status(lake.ledger, name)) for name in islice(names, 20))
-    found["backfills"] = [run for run in known if asset is None or asset in run["assets"]]
+    known_runs = (_short(backfill.status(lake.ledger, name)) for name in islice(names, 20))
+    found["backfills"] = [
+        run
+        for run in known_runs
+        if (asset is None or asset in run["assets"])
+        and all(
+            caller.may_read(lake.namespaces.get(a, a), lake.assets.get(a)) for a in run["assets"]
+        )
+    ]
     return found
 
 
 def staleness(lake: Lake, caller: Caller, asset: str, partition: str | None = None) -> dict[str, Any]:
-    lake.asset(asset)
+    known = lake.asset(asset)
+    caller.need_read(lake.namespaces[asset], known)
     found = explain(lake.assets, lake.catalog, lake.ledger, asset, partition)
     return found | {
         "cells": [
@@ -82,6 +92,7 @@ def staleness(lake: Lake, caller: Caller, asset: str, partition: str | None = No
 
 def plan(lake: Lake, caller: Caller, assets: str, range: str = "..", chunk_size: int = 12) -> dict[str, Any]:
     found, digest = _look(lake, assets, range, chunk_size, _now())
+    caller.need_read_assets(found["assets"], lake.namespaces, lake.assets)
     if not found["waves"]:
         raise ContractError(f"{range} names no partition")
     promise = Promise(caller.id, time.monotonic() + VALID_SECONDS, assets, range, chunk_size, digest)
@@ -91,8 +102,14 @@ def plan(lake: Lake, caller: Caller, assets: str, range: str = "..", chunk_size:
         if len(_promises) >= MOST_TOKENS:
             raise CatalogError("too many plans are open; try again in some minutes")
         _promises[_key(token := secrets.token_urlsafe(32))] = promise
-    needs = sorted({lake.namespaces[key] for key in found["assets"]})
-    problems = [f"needs the scope {MATERIALIZE}{name}" for name in needs if not caller.may_build(name)]
+    missing = sorted(
+        {
+            lake.namespaces[key]
+            for key in found["assets"]
+            if not caller.may_build(lake.namespaces[key], lake.assets.get(key))
+        }
+    )
+    problems = [f"needs the scope {MATERIALIZE}{name}" for name in missing]
     if found["blocked_by"]:
         problems.append(f"the circuit of {', '.join(found['blocked_by'])} is open")
     return {
@@ -123,7 +140,7 @@ def execute(lake: Lake, caller: Caller, plan_token: str) -> dict[str, Any]:
             raise Denied("this plan_token is too old. Call plan_backfill again")
         now = _now()
         found, digest = _look(lake, promise.ids, promise.range, promise.chunk_size, now)
-        caller.need_build(lake.namespaces[key] for key in found["assets"])
+        caller.need_build_assets(found["assets"], lake.namespaces, lake.assets)
         if digest != promise.digest:
             raise Denied("the lakehouse has changed since this plan was made. Call plan_backfill again")
         held = caller.id if found["partitions"] > lake.max_partitions_per_call else None
@@ -154,7 +171,7 @@ def resume(lake: Lake, caller: Caller, backfill_id: str) -> dict[str, Any]:
         found = backfill.status(lake.ledger, backfill_id)
         if unknown := sorted(set(found["assets"]) - set(lake.namespaces)):
             raise ContractError(f"there is no asset {', '.join(unknown)} any more")
-        caller.need_build(lake.namespaces[key] for key in found["assets"])
+        caller.need_build_assets(found["assets"], lake.namespaces, lake.assets)
         if found["state"] != FAILED:  # so no wave can fail while this one looks
             raise CatalogError(
                 f"{backfill_id} is {found['state']}: only one that has ended with failures is resumed"

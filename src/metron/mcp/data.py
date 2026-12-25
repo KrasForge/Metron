@@ -40,13 +40,17 @@ def list_assets(lake: Lake, caller: Caller, asset: str | None = None) -> dict[st
 
     usable, wrong = planner.complete(lake.assets)
     if asset:
-        lake.asset(asset)
+        known = lake.asset(asset)
+        caller.need_read(lake.namespaces[asset], known)
+        selected = [asset]
+    else:
+        selected = [key for key in order(usable) if caller.may_read(lake.namespaces[key], usable[key])]
     fresh = planner.freshness(usable, lake.ledger, time.time())
     rows = []
-    for key in [asset] if asset else order(usable):
+    for key in selected:
         manifest = lake.catalog.manifest(key)
         last = manifest["history"][-1] if manifest else None
-        row = {
+        row: dict[str, Any] = {
             "asset": key,
             "title": usable[key].title,
             "namespace": lake.namespaces[key],
@@ -56,6 +60,12 @@ def list_assets(lake: Lake, caller: Caller, asset: str | None = None) -> dict[st
             if last
             else None,
         }
+        if usable[key].decimal_id:
+            row["decimal_id"] = usable[key].decimal_id
+        if usable[key].decimal_class:
+            row["decimal_class"] = usable[key].decimal_class
+        if usable[key].decimal_division:
+            row["decimal_division"] = usable[key].decimal_division
         if last and (mark := cells.pin(lake.catalog, key).receipt.get("watermark")):
             row["watermark"] = mark
         if key in fresh:
@@ -76,9 +86,23 @@ def list_assets(lake: Lake, caller: Caller, asset: str | None = None) -> dict[st
         if lineage.unknown:
             found["origins_unknown"] = lineage.unknown
     else:
-        found["branches"] = {
-            n: tables for n, tables in lake.catalog.branches().items() if not OF_A_WAVE.fullmatch(n)
-        }
+        if READ in caller.scopes:
+            found["branches"] = {
+                n: tables for n, tables in lake.catalog.branches().items() if not OF_A_WAVE.fullmatch(n)
+            }
+        else:
+            found["branches"] = {
+                n: filtered
+                for n, tables in lake.catalog.branches().items()
+                if not OF_A_WAVE.fullmatch(n)
+                and (
+                    filtered := {
+                        t: snap
+                        for t, snap in tables.items()
+                        if caller.may_read(lake.namespaces.get(t, t), lake.assets.get(t))
+                    }
+                )
+            }
         found["problems"] = wrong | {f"unreadable {n}": what for n, what in enumerate(lake.unreadable, 1)}
     return found
 
@@ -91,6 +115,7 @@ def trace_column_lineage(
 
     usable, _ = planner.complete(lake.assets)
     known = lake.asset(asset)
+    caller.need_read(lake.namespaces[asset], known)
     compiled = compile_assets(usable)
     lineage = compiled[asset]
     inputs = known.inputs
@@ -147,10 +172,11 @@ def trace_column_lineage(
 
 def get_contract(lake: Lake, caller: Caller, asset: str, version: int | None = None) -> dict[str, Any]:
     known = lake.asset(asset)
+    caller.need_read(lake.namespaces[asset], known)
     registry = Registry(lake.catalog)
     published = registry.schemas(asset)
     spec = known.partitions
-    return {
+    found: dict[str, Any] = {
         "asset": asset,
         "title": known.title,
         "namespace": lake.namespaces[asset],
@@ -189,6 +215,13 @@ def get_contract(lake: Lake, caller: Caller, asset: str, version: int | None = N
         ],
         "compatibility": RULES,
     }
+    if known.decimal_id:
+        found["decimal_id"] = known.decimal_id
+    if known.decimal_class:
+        found["decimal_class"] = known.decimal_class
+    if known.decimal_division:
+        found["decimal_division"] = known.decimal_division
+    return found
 
 
 def validate_evolution(lake: Lake, caller: Caller, asset: str, schema: dict[str, Any]) -> dict[str, Any]:
@@ -196,7 +229,9 @@ def validate_evolution(lake: Lake, caller: Caller, asset: str, schema: dict[str,
     from ..compiler.plan import plan, select
 
     usable, _ = planner.complete(lake.assets)
-    proposed = _proposal(lake.asset(asset), schema)
+    known = lake.asset(asset)
+    caller.need_read(lake.namespaces[asset], known)
+    proposed = _proposal(known, schema)
     whole = plan({**usable, asset: proposed}, lake.catalog, load_all(lake.consumers))
     found = select(whole, set(downstream(usable, [asset]))).to_json()
     problems = [scrub(p["what"]) for p in found["problems"] if p["asset"] == asset]
@@ -237,8 +272,11 @@ def preview(
     lake: Lake, caller: Caller, asset: str, transform: str, sample_rows: int = 1000
 ) -> dict[str, Any]:
     known = lake.asset(asset)
-    if not known.inputs:  # its source is asked again, which somebody else pays for
-        caller.need_build([lake.namespaces[asset]])
+    caller.need_read(lake.namespaces[asset], known)
+    if known.inputs:
+        caller.need_read_assets(known.inputs.values(), lake.namespaces, lake.assets)
+    else:  # its source is asked again, which somebody else pays for
+        caller.need_build_assets([asset], lake.namespaces, lake.assets)
     return sandbox.preview(known, lake.catalog, transform, sample_rows)
 
 
@@ -253,6 +291,7 @@ def query(
 ) -> dict[str, Any]:
     if (as_of is None) == (snapshot_id is None):
         raise CatalogError("say which vintage: either as_of or snapshot_id")
+    caller.need_read(lake.namespaces.get(asset, asset), lake.assets.get(asset))
     if as_of:
         entry = lake.catalog.snapshot(asset, as_of)
     else:
@@ -276,6 +315,7 @@ def inspect_quarantine(
 ) -> dict[str, Any]:
     if not NAME.fullmatch(asset) or run_id and not refinery.RUN_ID.fullmatch(run_id):
         raise CatalogError("that is no asset id or no run id")
+    caller.need_read(lake.namespaces.get(asset, asset), lake.assets.get(asset))
     aside = lake.catalog.root / QUARANTINE / asset
     runs = sorted((path.stem for path in aside.glob("*.json")), reverse=True)
     if not runs or run_id and run_id not in runs:

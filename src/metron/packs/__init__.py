@@ -31,7 +31,7 @@ from typing import Any
 import duckdb
 import jsonschema
 
-from ..contract import Asset, ContractError, define
+from ..contract import DECIMAL_ID, Asset, ContractError, define
 from ..wap.receipts import file_sha256
 
 HOME = Path("/srv/packs")
@@ -46,6 +46,9 @@ class Pack:
     assets: tuple[Asset, ...]
     matchers: tuple[dict[str, Any], ...] = ()
     monitors: tuple[dict[str, Any], ...] = ()
+    decimal_id: str | None = None
+    decimal_class: str | None = None
+    decimal_division: str | None = None
 
 
 def find(roots: Iterable[Path], assets: Mapping[str, Asset]) -> tuple[list[Pack], list[str]]:
@@ -79,13 +82,31 @@ def _unknown(pack: Pack, packs: list[Pack], assets: Mapping[str, Asset]) -> str 
     return next((name for name in named if name not in known), None)
 
 
+def _pack_decimal(raw: dict[str, Any]) -> dict[str, str]:
+    """Derive ADR-008 decimal classification from sources.toml or a decimal pack area name."""
+    defaults: dict[str, str] = {}
+    area = raw["area"]
+    if DECIMAL_ID.fullmatch(area):
+        defaults["decimal_id"] = area
+        defaults["decimal_division"] = area[1:4]
+        defaults["decimal_class"] = f"{area[1]}00"
+    for key in ("decimal_id", "decimal_class", "decimal_division"):
+        if key in raw:
+            defaults[key] = raw[key]
+    return defaults
+
+
 def read(directory: Path) -> Pack:
     raw = document(directory / "sources.toml", "metron.sources-v1")
     if raw["area"] != directory.name:
         raise ContractError(f"{directory}: the area is called {raw['area']} in sources.toml")
     commit = commit_of(directory)
+    decimal = _pack_decimal(raw)
     several = len(raw["tables"]) > 1
-    tables = tuple(replace(_table(directory, table, several), commit=commit, pack=raw["area"]) for table in raw["tables"])
+    tables = tuple(
+        replace(_table(directory, table, several, decimal), commit=commit, pack=raw["area"])
+        for table in raw["tables"]
+    )
     matchers, monitors = tuple[dict[str, Any], ...](), tuple[dict[str, Any], ...]()
     if (directory / "match.toml").is_file():
         from ..matcher import check
@@ -95,7 +116,16 @@ def read(directory: Path) -> Pack:
             check(one, directory)
     if (directory / "monitors.toml").is_file():
         monitors = tuple(document(directory / "monitors.toml", "metron.monitors-v1")["monitors"])
-    return Pack(raw["area"], directory, tables, matchers, monitors)
+    return Pack(
+        raw["area"],
+        directory,
+        tables,
+        matchers,
+        monitors,
+        decimal_id=decimal.get("decimal_id"),
+        decimal_class=decimal.get("decimal_class"),
+        decimal_division=decimal.get("decimal_division"),
+    )
 
 
 def document(path: Path, schema: str) -> dict[str, Any]:
@@ -115,8 +145,13 @@ def validator(schema: str) -> jsonschema.Draft202012Validator:
     return jsonschema.Draft202012Validator(json.loads(text))
 
 
-def _table(pack: Path, raw: dict[str, Any], several: bool) -> Asset:
-    raw = dict(raw)
+def _table(
+    pack: Path,
+    raw: dict[str, Any],
+    several: bool,
+    decimal: Mapping[str, str] | None = None,
+) -> Asset:
+    raw = {**(decimal or {}), **raw}
     pack = pack.resolve()
     home = inside(pack, raw.pop("sql", f"sql/{raw['id']}" if several else "sql"))
     if not home.is_dir():

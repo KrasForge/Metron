@@ -2,6 +2,9 @@ id = "vienna_josefstadt_buildings"
 title = "Building parts with heights, a neighbourhood in Vienna-Josefstadt (Stadt Wien, FMZK)"
 version = 1
 key = ["part_id"]
+decimal_class = "700"
+decimal_division = "710"
+decimal_id = "d710_urban_spatial_planning"
 
 # The bounding box is west, south, east, north. The server returns whole shapes that touch it, it does not cut them.
 [source]

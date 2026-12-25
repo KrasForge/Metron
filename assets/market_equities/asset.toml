@@ -2,6 +2,9 @@ id = "market_equities"
 title = "Share prices, national indices, monthly, 2015 = 100 (OECD financial market indicators)"
 version = 1
 key = ["country", "month"]
+decimal_class = "300"
+decimal_division = "330"
+decimal_id = "d330_economics_markets"
 
 [source]
 url = "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/.M.SHARE......?startPeriod=2000-01&format=csvfile"

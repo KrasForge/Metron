@@ -2,6 +2,9 @@ id = "eurostat_house_prices"
 title = "House price index, quarterly, 2015 = 100 (Eurostat prc_hpi_q)"
 version = 1
 key = ["country", "quarter"]
+decimal_class = "300"
+decimal_division = "330"
+decimal_id = "d330_economics_markets"
 
 [source]
 url = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/prc_hpi_q/Q.TOTAL.I15_Q.?format=SDMX-CSV&startPeriod=2005-Q1"

@@ -4,6 +4,9 @@ id = "vienna_josefstadt_heights"
 title = "Buildings that stand on the ground, with their height, a neighbourhood in Vienna-Josefstadt"
 version = 1
 key = ["id"]
+decimal_class = "700"
+decimal_division = "710"
+decimal_id = "d710_urban_spatial_planning"
 
 [inputs]
 parts = "vienna_josefstadt_buildings"
