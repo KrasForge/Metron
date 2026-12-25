@@ -422,6 +422,79 @@ def test_a_renewed_certificate_is_used_without_a_restart(tmp_path, monkeypatch):
     assert not answers(port)
 
 
+def test_a_rotated_client_ca_is_reloaded_without_a_restart(tmp_path, monkeypatch):
+    """Rotating METRON_TLS_CLIENT_CA_FILE swaps the trust store atomically without dropping connections."""
+    monkeypatch.setattr(server, "FOLLOW_SECONDS", 0.05)
+    lake, port = make(tmp_path), free_port()
+    server_ca = Authority(tmp_path, "server-ca")
+    cert, key = server_ca.give("server")
+    client_ca_a = Authority(tmp_path, "client-ca-a")
+    client_ca_b = Authority(tmp_path, "client-ca-b")
+
+    active_ca = tmp_path / "client-ca.pem"
+    active_ca.write_bytes(client_ca_a.file.read_bytes())
+
+    client_a = trusting(server_ca, client_ca_a.give("client-a"))
+    client_b = trusting(server_ca, client_ca_b.give("client-b"))
+
+    write_tokens(tmp_path / "tokens.json", CALLERS)
+    tokens = server.Tokens(tmp_path / "tokens.json")
+    http = server.Http(tokens, "127.0.0.1", port, server.Tls(cert, key, active_ca))
+    health_url = f"https://localhost:{port}/health"
+
+    def can_connect(ctx: ssl.SSLContext) -> bool:
+        try:
+            response = httpx.get(health_url, verify=ctx, trust_env=False, timeout=2.0)
+            return response.status_code == 200
+        except httpx.TransportError:
+            return False
+
+    def swap_file(payload: bytes) -> None:
+        staged = tmp_path / f"client-ca.{time.monotonic_ns()}.tmp"
+        staged.write_bytes(payload)
+        os.replace(staged, active_ca)
+
+    async def scenario():
+        stop = asyncio.Event()
+        running = asyncio.create_task(server.serve_http(lake, ["metron"], http, stop))
+        await asyncio.to_thread(wait_for, lambda: can_connect(client_a))
+        assert not await asyncio.to_thread(can_connect, client_b)
+
+        # Keep an existing HTTP/1.1 keep-alive TLS connection open across the entire rotation.
+        async with httpx.AsyncClient(verify=client_a, trust_env=False, timeout=2.0) as persistent:
+            assert (await persistent.get(health_url)).status_code == 200
+
+            # 1. Partial / corrupted client CA file must fail safe without breaking existing or new handshakes.
+            swap_file(b"-----BEGIN CERTIFICATE-----\nTRUNCATED")
+            await asyncio.sleep(0.25)
+            assert await asyncio.to_thread(can_connect, client_a)
+            assert not await asyncio.to_thread(can_connect, client_b)
+            assert (await persistent.get(health_url)).status_code == 200
+
+            # 2. Dual-CA overlap bundle accepts clients signed by both CA-A and CA-B.
+            swap_file(client_ca_a.file.read_bytes() + client_ca_b.file.read_bytes())
+            await asyncio.to_thread(wait_for, lambda: can_connect(client_b), 5)
+            assert await asyncio.to_thread(can_connect, client_a)
+
+            # 3. Removing CA-A accepts CA-B and rejects new connections signed by removed CA-A,
+            #    while the already-established connection remains alive.
+            swap_file(client_ca_b.file.read_bytes())
+            await asyncio.to_thread(wait_for, lambda: not can_connect(client_a), 5)
+            assert await asyncio.to_thread(can_connect, client_b)
+            assert (await persistent.get(health_url)).status_code == 200
+
+        # New connections with CA-A remain rejected after reload; CA-B can execute MCP calls.
+        assert not await asyncio.to_thread(can_connect, client_a)
+        tools = await asyncio.to_thread(lambda: Client(f"https://localhost:{port}", READER, client_b).tools("metron"))
+        assert "list_assets_and_lineage" in tools
+
+        stop.set()
+        await asyncio.wait_for(running, 10)
+
+    asyncio.run(scenario())
+    assert not answers(port)
+
+
 def test_it_ends_when_it_is_told_to(tmp_path):
     make(tmp_path)
     write_tokens(tmp_path / "tokens.json", CALLERS)
