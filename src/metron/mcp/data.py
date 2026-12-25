@@ -11,7 +11,7 @@ from typing import Any
 
 import duckdb
 
-from .. import cells, refinery
+from .. import cells, chora_hydrator, refinery
 from ..catalog import QUARANTINE, CatalogError
 from ..compiler.graph import downstream, order
 from ..contract import NAME, TYPES, Asset, Column, ContractError
@@ -370,6 +370,77 @@ def promote(lake: Lake, caller: Caller, branch: str, snapshots: dict[str, str]) 
     return {"branch": branch, "promoted": done, "signatures_checked": bool(key)}
 
 
+def hydrate_chora(
+    lake: Lake,
+    caller: Caller,
+    model: dict[str, Any],
+    bindings: dict[str, dict[str, Any]],
+    hmac_key_id: str | None = None,
+) -> dict[str, Any]:
+    """Hydrate ``chora.model-v1`` parameter slots from published Metron WAP snapshots with HMAC attestation."""
+    datasets: list[str] = []
+    for raw_binding in bindings.values():
+        parsed = chora_hydrator.parse_metron_handle(raw_binding["source_ref"])
+        datasets.append(parsed.dataset)
+    for dataset in sorted(set(datasets)):
+        caller.need_read(lake.namespaces.get(dataset, dataset), lake.assets.get(dataset))
+
+    key = receipts.verification_keys()
+    if key is None:
+        raise chora_hydrator.HydrationError(
+            "no WAP HMAC signing key configured "
+            f"(set {receipts.KEY}, {receipts.KEY_FILE}, or {receipts.TRUSTED_KEYS_FILE})"
+        )
+    return chora_hydrator.hydrate_chora_model(
+        model,
+        bindings,
+        lake.catalog,
+        hmac_key=key,
+        hmac_key_id=hmac_key_id,
+    )
+
+
+def verify_chora(
+    lake: Lake,
+    caller: Caller,
+    model: dict[str, Any],
+    require_all_bound: bool = False,
+) -> dict[str, Any]:
+    """Recompute Parquet row digests, WAP HMAC attestations, and ``input_provenance_merkle_root``."""
+    params = model.get("parameters")
+    if isinstance(params, Mapping):
+        datasets: set[str] = set()
+        for slot in params.values():
+            if (
+                isinstance(slot, Mapping)
+                and slot.get("source_kind") == chora_hydrator.SOURCE_KIND_METRON
+                and isinstance(slot.get("source_ref"), str)
+            ):
+                datasets.add(chora_hydrator.parse_metron_handle(slot["source_ref"]).dataset)
+        for dataset in sorted(datasets):
+            caller.need_read(lake.namespaces.get(dataset, dataset), lake.assets.get(dataset))
+
+    key = receipts.verification_keys()
+    if key is None:
+        raise chora_hydrator.ProvenanceTamperError(
+            "no WAP HMAC verification key configured "
+            f"(set {receipts.KEY}, {receipts.KEY_FILE}, or {receipts.TRUSTED_KEYS_FILE})"
+        )
+    result = chora_hydrator.verify_hydrated_model_provenance(
+        model,
+        lake.catalog,
+        hmac_key=key,
+        require_all_bound=require_all_bound,
+    )
+    return {
+        "valid": result.valid,
+        "input_provenance_merkle_root": result.input_provenance_merkle_root,
+        "verified_parameters": list(result.verified_parameters),
+        "unbound_parameters": list(result.unbound_parameters),
+        "recomputed_digests": dict(result.recomputed_digests),
+    }
+
+
 ASSET = text("asset id, for example eurostat_unemployment")
 SCHEMA = {
     "type": "object",
@@ -530,6 +601,65 @@ CANONICAL_TOOLS = [
             "column": text("optional column name to trace", 100),
         },
         ("asset",),
+    ),
+    Tool(
+        "hydrate_chora_model",
+        "Hydrate chora.model-v1 parameter slots from metron://<dataset>/<query_sha256> handles with "
+        "empirical distribution/quantile/shock-vector estimates, canonical row-level SHA-256 digests, "
+        "WAP HMAC-SHA256 attestations, and input_provenance_merkle_root (ADR-0017 / METRON-180).",
+        READ,
+        hydrate_chora,
+        {
+            "model": {
+                "type": "object",
+                "description": "chora.model-v1 manifest whose parameter slots will be hydrated",
+            },
+            "bindings": {
+                "type": "object",
+                "description": "parameter_key -> binding spec (source_ref, column, kind, optional stat/order_by/transform/sql/snapshot_id/as_of)",
+                "additionalProperties": {
+                    "type": "object",
+                    "required": ["source_ref", "column", "kind"],
+                    "properties": {
+                        "source_ref": text("metron://<dataset>/<query_sha256> handle", 300),
+                        "column": text("numeric column to estimate from", 128),
+                        "kind": {
+                            "enum": ["lognormal", "student_t", "quantiles", "shock_vector", "scalar"],
+                        },
+                        "stat": text("scalar statistic name (e.g. p95, mean, median, std)", 32),
+                        "order_by": text("ordering column for shock_vector series", 128),
+                        "transform": {"enum": ["raw", "diff", "pct_change", "log_return"]},
+                        "limit": number("optional max length for shock_vector", 1, 100_000, 1000),
+                        "sql": text("optional read-only SELECT SQL matching source_ref query_sha256", 20_000),
+                        "snapshot_id": text("optional published snapshot_id pin", 128),
+                        "as_of": text("optional UTC ISO-8601 vintage timestamp", 40),
+                        "allow_overwrite": {"type": "boolean"},
+                    },
+                    "additionalProperties": False,
+                },
+            },
+            "hmac_key_id": text("optional active key_id from trusted key ring", 128),
+        },
+        ("model", "bindings"),
+    ),
+    Tool(
+        "verify_chora_provenance",
+        "Verify a hydrated chora.model-v1 manifest by recomputing underlying Parquet row-level SHA-256 "
+        "digests, WAP HMAC-SHA256 attestations, and input_provenance_merkle_root (ADR-0017 / METRON-180).",
+        READ,
+        verify_chora,
+        {
+            "model": {
+                "type": "object",
+                "description": "hydrated chora.model-v1 manifest to verify",
+            },
+            "require_all_bound": {
+                "type": "boolean",
+                "description": "fail closed if any parameter remains unbound",
+                "default": False,
+            },
+        },
+        ("model",),
     ),
 ]
 
