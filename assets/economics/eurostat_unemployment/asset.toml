@@ -2,6 +2,9 @@ id = "eurostat_unemployment"
 title = "Unemployment rate, monthly, seasonally adjusted (Eurostat une_rt_m)"
 version = 1
 key = ["country", "month"]
+decimal_class = "300"
+decimal_division = "330"
+decimal_id = "d330_economics_markets"
 
 [source]
 url = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/une_rt_m/M.SA.TOTAL.PC_ACT.T.?format=SDMX-CSV&startPeriod=2015-01"

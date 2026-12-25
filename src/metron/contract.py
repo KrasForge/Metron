@@ -16,6 +16,9 @@ from .wap.hygiene import found_in
 TYPES = {"text": "VARCHAR", "integer": "BIGINT", "number": "DOUBLE", "boolean": "BOOLEAN", "date": "DATE",
          "timestamp": "TIMESTAMP"}
 NAME = re.compile(r"[a-z][a-z0-9_]*")
+DECIMAL_CLASS = re.compile(r"[0-9]00")
+DECIMAL_DIVISION = re.compile(r"[0-9]{3}")
+DECIMAL_ID = re.compile(r"d[0-9]{3}_[a-z][a-z0-9_]*")
 #: Types a column may be changed to without losing a value.
 WIDER = {("integer", "number"), ("date", "timestamp")}
 #: What a text can hold that is refused unless ``may_contain`` allows it. See ``wap/hygiene.py``.
@@ -81,6 +84,9 @@ class Asset:
     audits: str = ""  # queries over the table ``gold``; a row that one returns is an error
     commit: str | None = None  # of the repository the definition came from
     pack: str | None = None  # pack area when loaded from areas/<area>/sources.toml
+    decimal_id: str | None = None  # ADR-008 decimal pack id, e.g. d330_economics_markets
+    decimal_class: str | None = None  # ADR-008 main class, e.g. "300"
+    decimal_division: str | None = None  # ADR-008 three-digit division, e.g. "330"
     raw: dict[str, Any] = field(default_factory=dict, repr=False)  # what the definition was read from
 
     @property
@@ -127,6 +133,7 @@ def define(raw: dict[str, Any], sql: str | None, directory: Path, path: Path, au
         columns = tuple(Column(**{**item, "may_contain": tuple(item.get("may_contain", ()))})
                         for item in raw["columns"])
         checks = raw.get("checks", {})
+        meta = dict(raw.get("meta", {}))
         asset = Asset(
             id=raw["id"], title=raw["title"], directory=directory, version=int(raw["version"]), columns=columns,
             key=tuple(raw["key"]), source=dict(raw.get("source", {})), event_time=checks.get("event_time"),
@@ -134,7 +141,7 @@ def define(raw: dict[str, Any], sql: str | None, directory: Path, path: Path, au
             min_rows=int(checks.get("min_rows", 1)), max_shrink_ratio=float(checks.get("max_shrink_ratio", 0.5)),
             transform="SELECT * FROM raw" if sql is None else sql, audits=audits, raw=raw,
             may_leave_out=checks.get("may_leave_out"),
-            meta=dict(raw.get("meta", {})), schedule=dict(raw.get("schedule", {})),
+            meta=meta, schedule=dict(raw.get("schedule", {})),
             inputs=dict(raw.get("inputs", {})),
             on_row_violation=checks.get("on_row_violation", "quarantine"),
             max_growth_ratio=float(checks["max_growth_ratio"]) if "max_growth_ratio" in checks else None,
@@ -144,6 +151,11 @@ def define(raw: dict[str, Any], sql: str | None, directory: Path, path: Path, au
                 for item in raw.get("foreign_keys", [])),
             partitions=_partitions(raw["partitions"]) if "partitions" in raw else None,
             max_lag_minutes=raw.get("freshness", {}).get("max_lag_minutes"), sensor=dict(raw.get("sensor", {})),
+            decimal_id=raw["decimal_id"] if "decimal_id" in raw else meta.get("decimal_id"),
+            decimal_class=raw["decimal_class"] if "decimal_class" in raw else meta.get("decimal_class"),
+            decimal_division=(
+                raw["decimal_division"] if "decimal_division" in raw else meta.get("decimal_division")
+            ),
         )
     except (KeyError, TypeError, ValueError) as error:
         raise ContractError(f"{path}: {type(error).__name__}: {error}") from error
@@ -169,7 +181,7 @@ def define(raw: dict[str, Any], sql: str | None, directory: Path, path: Path, au
         raise ContractError(f"{path}: a schedule is every_minutes, a number above zero")
     if asset.event_time and asset.event_time not in names:
         raise ContractError(f"{path}: event_time names a column of the table")
-    if wrong := _wrong_checks(asset, checks) or _wrong_partitions(asset):
+    if wrong := _wrong_checks(asset, checks) or _wrong_partitions(asset) or _wrong_decimal(asset):
         raise ContractError(f"{path}: {wrong}")
     if set(raw.get("freshness", {})) - {"max_lag_minutes"} or "freshness" in raw and (
             type(asset.max_lag_minutes) not in (int, float) or not asset.max_lag_minutes
@@ -182,6 +194,45 @@ def define(raw: dict[str, Any], sql: str | None, directory: Path, path: Path, au
 
         options(asset)
     return asset
+
+
+def _is_private_asset(asset: Asset) -> bool:
+    """Owner-private operational vaults (e.g. personal_ledgers) never map to public decimal packs."""
+    if asset.id in ("personal_ledger", "personal_ledgers") or asset.id.startswith("personal_ledger_"):
+        return True
+    if "personal_ledgers" in asset.directory.parts:
+        return True
+    if asset.meta.get("private") is True:
+        return True
+    if str(asset.meta.get("gate", "")).strip().lower() == "private":
+        return True
+    for key in ("licence", "license"):
+        if str(asset.meta.get(key, "")).strip().lower().startswith("private"):
+            return True
+    return False
+
+
+def _wrong_decimal(asset: Asset) -> str | None:
+    """Validate optional ADR-008 decimal classification fields and protect owner-private assets."""
+    fields = (asset.decimal_id, asset.decimal_class, asset.decimal_division)
+    if not any(value is not None for value in fields):
+        return None
+    if _is_private_asset(asset):
+        return "owner-private assets must not have a public decimal pack mapping"
+    for name, value, pattern, expected in (
+        ("decimal_class", asset.decimal_class, DECIMAL_CLASS, "a 3-digit class like '300'"),
+        ("decimal_division", asset.decimal_division, DECIMAL_DIVISION, "a 3-digit division like '330'"),
+        ("decimal_id", asset.decimal_id, DECIMAL_ID, "a decimal pack id like 'd330_economics_markets'"),
+    ):
+        if value is not None and (not isinstance(value, str) or not pattern.fullmatch(value)):
+            return f"{name} must be {expected}"
+    if asset.decimal_class and asset.decimal_division and asset.decimal_division[0] != asset.decimal_class[0]:
+        return f"decimal_division {asset.decimal_division} does not belong to decimal_class {asset.decimal_class}"
+    if asset.decimal_id and asset.decimal_division and not asset.decimal_id.startswith(f"d{asset.decimal_division}_"):
+        return f"decimal_id {asset.decimal_id} does not match decimal_division {asset.decimal_division}"
+    if asset.decimal_id and asset.decimal_class and asset.decimal_id[1] != asset.decimal_class[0]:
+        return f"decimal_id {asset.decimal_id} does not belong to decimal_class {asset.decimal_class}"
+    return None
 
 
 def _partitions(raw: dict[str, Any]) -> Partitions:

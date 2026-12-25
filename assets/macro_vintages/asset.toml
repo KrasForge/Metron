@@ -2,6 +2,9 @@ id = "macro_vintages"
 title = "Euro area GDP, unemployment and inflation, each release of each value (ECB Real Time Database)"
 version = 1
 key = ["series", "period_start", "released_at"]
+decimal_class = "300"
+decimal_division = "330"
+decimal_id = "d330_economics_markets"
 
 # includeHistory: every value the database ever showed, with the time from which it showed it. The server needs minutes
 # for the periods before 2010, and failed once with them, so they are left out.
