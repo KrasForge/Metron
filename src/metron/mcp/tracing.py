@@ -635,6 +635,28 @@ def _referenced_asset_ids(lake: Lake | None, arguments: Mapping[str, Any] | None
         for key in snapshots:
             if isinstance(key, str) and key.strip():
                 ids.append(key.strip())
+    # ADR-0017 (METRON-180): extract dataset names from metron://<dataset>/<query_sha256> handles
+    # in hydrate_chora_model / verify_chora_provenance so OBS-INV-02 custody escalation applies.
+    bindings = arguments.get("bindings")
+    if isinstance(bindings, Mapping):
+        for binding in bindings.values():
+            if isinstance(binding, Mapping):
+                ref = binding.get("source_ref")
+                if isinstance(ref, str) and ref.startswith("metron://"):
+                    dataset = ref.removeprefix("metron://").split("/", 1)[0].strip()
+                    if dataset:
+                        ids.append(dataset)
+    model = arguments.get("model")
+    if isinstance(model, Mapping):
+        params = model.get("parameters")
+        if isinstance(params, Mapping):
+            for slot in params.values():
+                if isinstance(slot, Mapping):
+                    ref = slot.get("source_ref")
+                    if isinstance(ref, str) and ref.startswith("metron://"):
+                        dataset = ref.removeprefix("metron://").split("/", 1)[0].strip()
+                        if dataset:
+                            ids.append(dataset)
     if lake is not None:
         branch = arguments.get("branch")
         if isinstance(branch, str) and branch.strip():
