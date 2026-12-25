@@ -83,6 +83,68 @@ def list_assets(lake: Lake, caller: Caller, asset: str | None = None) -> dict[st
     return found
 
 
+def trace_column_lineage(
+    lake: Lake, caller: Caller, asset: str, column: str | None = None
+) -> dict[str, Any]:
+    """Column-level upstream origins and downstream impact for ``asset`` (and optionally one ``column``)."""
+    from ..compiler.plan import compile_assets
+
+    usable, _ = planner.complete(lake.assets)
+    known = lake.asset(asset)
+    compiled = compile_assets(usable)
+    lineage = compiled[asset]
+    inputs = known.inputs
+    all_columns = {
+        name: {
+            how: sorted(f"{inputs.get(t, t)}.{c}" for t, c in sources)
+            for how, sources in (("made_of", origin.direct), ("influenced_by", origin.influence))
+        }
+        for name, origin in lineage.columns.items()
+    }
+    if column is not None:
+        if column not in all_columns and column not in {c.name for c in known.columns}:
+            raise ContractError(f"{asset} has no column {column}")
+        shown_columns = {column: all_columns[column]} if column in all_columns else {}
+    else:
+        shown_columns = all_columns
+
+    # Trace downstream columns that depend (directly or transitively) on this asset / column.
+    affected: dict[str, set[str]] = {asset: {column} if column is not None else set(all_columns)}
+    downstream_impacts: list[dict[str, Any]] = []
+    for down in downstream(usable, [asset])[1:]:
+        down_asset = usable[down]
+        down_lineage = compiled[down]
+        down_inputs = down_asset.inputs
+        hit_columns: dict[str, list[str]] = {}
+        row_hits = {
+            f"{down_inputs.get(t, t)}.{c}"
+            for t, c in down_lineage.rows
+            if (parent := down_inputs.get(t, t)) in affected and c in affected[parent]
+        }
+        for col_name, origin in down_lineage.columns.items():
+            sources = {
+                f"{down_inputs.get(t, t)}.{c}"
+                for t, c in (*origin.direct, *origin.influence)
+                if (parent := down_inputs.get(t, t)) in affected and c in affected[parent]
+            } | row_hits
+            if sources:
+                hit_columns[col_name] = sorted(sources)
+        if hit_columns:
+            affected[down] = set(hit_columns)
+            downstream_impacts.append({"asset": down, "columns": hit_columns})
+
+    found: dict[str, Any] = {
+        "asset": asset,
+        **({"column": column} if column is not None else {}),
+        "columns": shown_columns,
+        "every_column_is_influenced_by": sorted(f"{inputs.get(t, t)}.{c}" for t, c in lineage.rows),
+        "downstream": downstream_impacts,
+    }
+    if lineage.unknown:
+        found["origins_unknown"] = lineage.unknown
+    return found
+
+
 def get_contract(lake: Lake, caller: Caller, asset: str, version: int | None = None) -> dict[str, Any]:
     known = lake.asset(asset)
     registry = Registry(lake.catalog)
@@ -394,3 +456,41 @@ TOOLS = [
         changes=True,
     ),
 ]
+
+#: Canonical METRON-009 spec tool names for the data surface (exposed on the unified surface and as aliases on /metron/mcp).
+CANONICAL_TOOLS = [
+    Tool(
+        "list_assets",
+        "List all published and defined assets with their dependencies, current snapshots, freshness, "
+        "and open branches (canonical alias for list_assets_and_lineage).",
+        READ,
+        list_assets,
+        {"asset": ASSET},
+    ),
+    Tool(
+        "inspect_quarantine_sample",
+        "Inspect quarantined rows from a run, grouped by violated rule with secrets and personal data "
+        "scrubbed (canonical alias for inspect_quarantine).",
+        READ,
+        inspect_quarantine,
+        {
+            "asset": ASSET,
+            "run_id": text("default: the last run that has some", 40),
+            "max_rows": number("rows to show", 0, 100, 20),
+        },
+        ("asset",),
+    ),
+    Tool(
+        "trace_column_lineage",
+        "Trace sqlglot column-level upstream origins and downstream impact for an asset or a single column.",
+        READ,
+        trace_column_lineage,
+        {
+            "asset": ASSET,
+            "column": text("optional column name to trace", 100),
+        },
+        ("asset",),
+    ),
+]
+
+ALIASES = {tool.name: tool for tool in CANONICAL_TOOLS}

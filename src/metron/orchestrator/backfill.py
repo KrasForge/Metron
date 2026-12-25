@@ -13,12 +13,14 @@ from collections.abc import Mapping
 from datetime import UTC, datetime
 from typing import Any
 
+from .. import signoff
 from ..catalog import Catalog, CatalogError
 from ..compiler.graph import downstream, order, parents
 from ..contract import Asset, ContractError
+from ..integrations import ModuloInbox, backfill_card
 from ..partitions import WHOLE, within
-from . import planner
-from .ledger import APPROVED, DONE, FAILED, HELD, QUEUED, Ledger
+from . import circuit, planner
+from .ledger import APPROVED, DONE, FAILED, HELD, QUEUED, REJECTED, Ledger
 
 
 def select(assets: Mapping[str, Asset], text: str) -> list[str]:
@@ -72,7 +74,7 @@ def plan(assets: Mapping[str, Asset], catalog: Catalog, ledger: Ledger, ids: str
     return {"assets": names, "range": text, "chunk_size": chunk_size, "waves": waves,
             "partitions": sum(len(keys) for one in waves for keys in one.values()),
             "stale_afterwards": [k for k in downstream(usable, names) if k not in names],
-            "blocked_by": sorted({t for t in tripped if set(names) & set(downstream(usable, [t]))} if tripped else [])}
+            "blocked_by": sorted({t for t in tripped if set(names) & set(circuit.stopped(usable, t))} if tripped else [])}
 
 
 def start(assets: Mapping[str, Asset], catalog: Catalog, ledger: Ledger, ids: str, text: str = "..",
@@ -91,6 +93,54 @@ def start(assets: Mapping[str, Asset], catalog: Catalog, ledger: Ledger, ids: st
     return status(ledger, key)
 
 
+def escalate_held(ledger: Ledger, key: str, *, modulo: ModuloInbox | None = None) -> dict[str, Any]:
+    """Build (and optionally emit to Modulo Reviewer Inbox) the approval card for a HELD backfill."""
+    run = status(ledger, key)
+    if run["state"] != HELD:
+        raise CatalogError(f"{key} is {run['state']}, not HELD")
+    card = backfill_card(run)
+    sink = modulo if modulo is not None else ModuloInbox.from_environment()
+    if sink is not None:
+        card = sink.emit(card)
+    return card
+
+
+def decide_with_signoff(
+    ledger: Ledger,
+    key: str,
+    envelope: Mapping[str, Any],
+    *,
+    trusted_keys: Mapping[str, bytes] | None = None,
+    verify_artifact: bool = False,
+) -> dict[str, Any]:
+    """Approve or reject a HELD backfill using a verified ``modulo.signoff-v1`` Ed25519 receipt."""
+    run = status(ledger, key)
+    expected_artifact = backfill_card(run)["artifact_sha256"] if verify_artifact else None
+    verified = signoff.verify(
+        envelope,
+        trusted_keys,
+        expected_source="metron",
+        expected_kind="large_backfill",
+        expected_external_id=key,
+        expected_artifact_sha256=expected_artifact,
+    )
+    decision = APPROVED if verified.outcome == "APPROVED" else REJECTED
+    reason = f"{verified.rationale} [Modulo receipt {verified.receipt_id}]"
+    ledger.decide(
+        key,
+        decision,
+        verified.principal,
+        reason,
+        signoff={
+            "receipt_id": verified.receipt_id,
+            "key_id": verified.key_id,
+            "digest": verified.digest,
+            "envelope": dict(envelope),
+        },
+    )
+    return status(ledger, key) | {"signoff": verified.as_dict()}
+
+
 def status(ledger: Ledger, key: str) -> dict[str, Any]:
     run, waves = ledger.backfill(key)
     states = [w["state"] for w in waves]
@@ -98,7 +148,9 @@ def status(ledger: Ledger, key: str) -> dict[str, Any]:
     if HELD in states:
         state = HELD
     asked = ledger.approval(key)
+    receipt = ledger.signoff(key)
     return {"backfill": key, **({"approval": asked} if asked else {}),
+            **({"signoff_receipt_id": receipt["receipt_id"]} if receipt else {}),
             "assets": json.loads(run["target_assets"]), "range": run["range_expr"], "state": state,
             "waves": [{"number": w["number"], "state": w["state"], "attempts": w["attempt"], "problem": w["problem"],
                        "cells": json.loads(w["cells"])} for w in waves]}

@@ -60,7 +60,7 @@ def recorded_asset(receipt: dict[str, Any], definition: Asset | None) -> tuple[A
                  max_drift=1), False
 
 
-def check(catalog: Catalog, snapshot_id: str, definition: Asset | None, *, memory: str = "2GB",
+def check(catalog: Catalog, snapshot_id: str, definition: Asset | None, *, memory: str = "2.5GB",
           threads: int = 3) -> tuple[dict[str, Any], list[audit.Check]]:
     """Judge a written snapshot again: its receipt, its files, each row and the table."""
     name, directory = locate(catalog, snapshot_id)
@@ -161,7 +161,7 @@ def _previous(catalog: Catalog, name: str, receipt: dict[str, Any],
                           catalog.directory(name) / "snapshots" / before / "data.parquet")
 
 
-def diff(catalog: Catalog, a: str, b: str, *, memory: str = "2GB", threads: int = 3) -> dict[str, Any]:
+def diff(catalog: Catalog, a: str, b: str, *, memory: str = "2.5GB", threads: int = 3) -> dict[str, Any]:
     """What changed from snapshot ``a`` to ``b``. The same two snapshots always give the same answer."""
     (name, one), (other, two) = locate(catalog, a), locate(catalog, b)
     if name != other:

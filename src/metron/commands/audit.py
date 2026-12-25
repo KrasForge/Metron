@@ -15,7 +15,7 @@ from ..wap import receipts, snapshots
 def add(sub: Any) -> dict[str, Callable[..., int]]:
     parser = sub.add_parser("audit", help="run the checks again on a published snapshot, and check its signature")
     parser.add_argument("snapshot_id")
-    parser.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2GB"))
+    parser.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2.5GB"))
     return {"audit": _audit}
 
 

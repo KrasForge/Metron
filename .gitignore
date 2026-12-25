@@ -6,3 +6,4 @@ lakehouse/
 *.egg-info/
 dist/
 deploy/compose/data/
+uv.lock

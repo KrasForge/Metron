@@ -23,6 +23,7 @@ class Lake:
     consumers: Path
     max_partitions_per_call: int
     spill_bytes: int = 2048  # a larger answer is a resource; 0: never
+    artifact_dir: Path | None = None  # persisted spilled payloads; None: <catalog.root>/_artifacts
 
     def asset(self, key: str) -> Asset:
         usable, wrong = planner.complete(self.assets)

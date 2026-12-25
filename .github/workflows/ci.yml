@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.11", "3.14"]  # the oldest and the newest that work
+        python: ["3.12", "3.14"]  # the oldest and the newest that work
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -49,3 +49,26 @@ jobs:
         run: |
           docker compose -f deploy/compose/compose.yaml --env-file deploy/compose/.env.compact run --rm -T metron-worker metron build
           docker compose -f deploy/compose/compose.yaml --env-file deploy/compose/.env.compact run --rm -T metron-worker metron doctor
+      - name: Verify zero-copy Gold Parquet reads as noesis-mcp (read-only mount)
+        run: |
+          docker compose -f deploy/compose/compose.yaml --env-file deploy/compose/.env.compact run --rm -T --no-deps \
+            -v "$DATA_DIR:/srv/data/metron:ro" metron-worker python -c '
+          import hashlib, json
+          from pathlib import Path
+          import duckdb
+          root = Path("/srv/data/metron")
+          for asset in ("demo_firms", "demo_rates"):
+              manifest = json.loads((root / asset / "current_manifest.json").read_text())
+              assert manifest["contract"] == "metron-manifest-v1"
+              snap = root / asset / "snapshots" / manifest["current"]
+              parquet = snap / "data.parquet"
+              receipt = json.loads((snap / "receipt.json").read_text())
+              assert hashlib.sha256(parquet.read_bytes()).hexdigest() == receipt["files"]["data.parquet"]
+              db = duckdb.connect(config={"memory_limit": "512MB", "threads": "2"})
+              db.execute("SET allowed_paths = [" + repr(str(parquet)) + "]")
+              db.execute("SET enable_external_access = false")
+              rows = db.execute("SELECT count(*) FROM read_parquet(?)", [str(parquet)]).fetchone()[0]
+              assert rows == manifest["history"][-1]["rows"] > 0
+              db.close()
+          print("zero-copy Gold Parquet verification passed")
+          '

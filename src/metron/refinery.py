@@ -53,7 +53,7 @@ class Refused(Exception):
 
 
 def build(asset: Asset, catalog: Catalog, *, partitions: Sequence[str] | None = None, now: datetime | None = None,
-          memory: str = "2GB", threads: int = 3) -> dict[str, Any]:
+          memory: str = "2.5GB", threads: int = 3) -> dict[str, Any]:
     """Run ``asset`` once. Returns the receipt; its ``status`` is ``published`` or ``unchanged``.
 
     ``partitions``: build only these and take the others from the current snapshot. The default is all, or, for a
@@ -74,7 +74,7 @@ def build(asset: Asset, catalog: Catalog, *, partitions: Sequence[str] | None = 
 
 
 def stage(asset: Asset, catalog: Catalog, branch: str, *, partitions: Sequence[str] | None = None,
-          now: datetime | None = None, memory: str = "2GB", threads: int = 3) -> dict[str, Any]:
+          now: datetime | None = None, memory: str = "2.5GB", threads: int = 3) -> dict[str, Any]:
     """Run ``asset`` on ``branch``, which is made if it is new. Main does not change.
 
     Returns the receipt, also of a refused run: ask ``receipt["approved"]``.

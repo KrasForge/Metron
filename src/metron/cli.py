@@ -77,7 +77,7 @@ def main(arguments: list[str] | None = None) -> int:
     sub.add_parser("doctor", help="read every definition, table and database, and compare the files with receipts")
     one = sub.add_parser("build", help="run assets through the gate")
     one.add_argument("ids", nargs="*", help="asset ids (default: all)")
-    one.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2GB"))
+    one.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2.5GB"))
     one.add_argument("--threads", type=int, default=int(os.environ.get("METRON_THREADS", "3")))
     one.add_argument("--partitions", metavar="RANGE", help="only these, for example 2026-01..2026-03")
     one.add_argument("--branch", default="main", help="publish on a branch (metron branch create)")
@@ -86,7 +86,7 @@ def main(arguments: list[str] | None = None) -> int:
     how = loop.add_mutually_exclusive_group()
     how.add_argument("--daemon", action="store_true", help="round after round until it is stopped (the default)")
     how.add_argument("--once", action="store_true", help="one round, then exit")
-    loop.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2GB"))
+    loop.add_argument("--memory", default=os.environ.get("METRON_DUCKDB_MEM", "2.5GB"))
     loop.add_argument("--threads", type=int, default=int(os.environ.get("METRON_THREADS", "3")))
     loop.add_argument("--workers", type=int, default=int(os.environ.get("METRON_MAX_WORKERS", "1")),
                       help="tables built at the same time, each with --memory and --threads (default: 1)")

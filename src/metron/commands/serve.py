@@ -24,14 +24,21 @@ def add(sub: Any) -> dict[str, Callable[..., int]]:
     environ = os.environ
     one = sub.add_parser(
         "serve",
-        help="MCP servers: metron-mcp (data) and orchestrator-mcp",
-        description="Over stdio one of the two, for the program that starts it. With --http both, at "
-        "/metron/mcp and /orchestrator/mcp; needs a token file.",
+        help="MCP servers: unified metron-mcp (/mcp) plus legacy /metron/mcp and /orchestrator/mcp",
+        description="Over stdio one surface (metron, orchestrator, or unified), for the program that starts it. "
+        "With --http mounts unified /mcp alongside /metron/mcp and /orchestrator/mcp; needs a token file.",
     )
     one.add_argument(
         "--surface",
-        choices=["metron", "orchestrator"],
-        help="which one (default: metron over stdio, both over HTTP)",
+        choices=["metron", "orchestrator", "unified"],
+        help="which surface (default: metron over stdio, all including unified /mcp over HTTP)",
+    )
+    one.add_argument(
+        "--artifacts-dir",
+        type=Path,
+        default=environ.get("METRON_MCP_ARTIFACT_DIR") or None,
+        metavar="DIR",
+        help="directory for persisted >2 KiB spilled payloads ($METRON_MCP_ARTIFACT_DIR; default: <root>/_artifacts)",
     )
     one.add_argument(
         "--max-partitions-per-call",
@@ -119,6 +126,7 @@ def _serve(options: argparse.Namespace, assets: dict[str, Asset], catalog: Catal
         options.consumers,
         options.max_partitions_per_call,
         options.spill_bytes,
+        options.artifacts_dir,
     )
     if http:
         asyncio.run(
